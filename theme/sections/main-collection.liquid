@@ -242,7 +242,7 @@
               {%- capture band_n -%}<span data-band-count>{{ band_count }}</span>{%- endcapture -%}
               <h2 class="loot-band__head" id="Band-{{ section.id }}-{{ r }}">
                 <span class="loot-band__gem" aria-hidden="true"></span>
-                <span>{{ 'collections.loot.band' | t: rarity: rarity_name, n: band_n }}</span>
+                <span>{{ 'collections.loot.band_html' | t: rarity: rarity_name, n: band_n }}</span>
               </h2>
               <ul class="card-grid loot__grid" role="list">{{ band_items }}</ul>
             </section>

@@ -22,7 +22,8 @@
   background-position: 0 100%;
   transition: transform 100ms steps(2, end);
 }
-.floor-step__floors { font-size: var(--fs-sm); letter-spacing: 0.08em; text-transform: uppercase; color: var(--tier); }
+.floor-step__floors { color: var(--tier); }
+.floor-step__floors, .floor-step__n { white-space: nowrap; }
 .floor-step__plinth {
   --slot-rim: color-mix(in srgb, var(--tier) 50%, var(--c-surface-2));
   display: grid;
@@ -57,6 +58,6 @@
   }
   .floor-step__plinth { grid-row: 1 / span 3; grid-column: 1; width: calc(var(--px) * 18); height: calc(var(--px) * 18); margin: 0; }
   .floor-step__emblem { width: calc(var(--px) * 12); height: calc(var(--px) * 12); }
-  .floor-step__floors, .floor-step__name, .floor-step__count, .floor-step__hint { grid-column: 2; }
+  .floor-step__name, .floor-step__count, .floor-step__hint { grid-column: 2; }
   .floor-step__enter { grid-column: 3; grid-row: 1 / span 3; margin: 0; padding: 0; }
 }

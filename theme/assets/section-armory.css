@@ -16,7 +16,15 @@ armory-loadout { display: block; padding-block: var(--sp-7) var(--section-gap); 
 .armory__h1 { font-size: var(--fs-2xl); text-shadow: var(--px) var(--px) 0 var(--c-outline); }
 .armory__lore { margin-top: var(--sp-3); max-width: 52ch; font-family: var(--font-body); font-size: var(--fs-base); line-height: 1.5; color: var(--c-text-muted); }
 
-.armory__tab-list { display: flex; gap: var(--sp-2); list-style: none; margin: 0; padding: 0 0 var(--sp-2); overflow-x: auto; scrollbar-width: thin; }
+.armory__tabs { min-width: 0; max-width: 100%; }
+.armory__tab-list { display: flex; gap: var(--sp-2); list-style: none; margin: 0; padding: var(--px) var(--px) var(--sp-2); overflow-x: auto; scrollbar-width: thin; }
+.armory__tab-list > li { flex: none; }
+/* Phones: all four classes visible at once, no hidden scroll */
+@media (max-width: 749px) {
+  .armory__tabs { width: 100%; }
+  .armory__tab-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
+  .armory__tab { width: 100%; padding-inline: var(--sp-3); }
+}
 .armory__tab {
   display: inline-flex; align-items: center; gap: var(--sp-3);
   min-height: 3.25rem; padding: 0 var(--sp-4);
@@ -125,8 +133,8 @@ armory-loadout { display: block; padding-block: var(--sp-7) var(--section-gap); 
     0 0 0 calc(var(--px) * 2) var(--c-outline);
 }
 .socket__img { width: 100%; height: 100%; object-fit: cover; }
-.socket__plus { font-family: var(--font-display); font-size: var(--fs-lg); color: var(--c-fog); }
-.socket.is-filled .socket__plus { display: none; }
+.socket__glyph { width: calc(var(--px) * 12); height: calc(var(--px) * 12); color: var(--c-fog); }
+.socket.is-filled .socket__glyph { display: none; }
 .socket__text { display: grid; gap: 0.125rem; min-width: 0; }
 .socket__slot { font-family: var(--font-display); font-size: var(--fs-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--c-gold); }
 .socket__title { font-family: var(--font-display); font-size: var(--fs-base); color: var(--c-text-muted); }
@@ -166,8 +174,9 @@ armory-loadout { display: block; padding-block: var(--sp-7) var(--section-gap); 
   height: calc(100% + var(--px) * 5);
   background: var(--rarity-legendary);
 }
-.armory__bonus { font-family: var(--font-body); font-size: var(--fs-base); line-height: 1.45; color: var(--c-text-muted); }
-.is-unlocked .armory__bonus { color: var(--rarity-legendary); }
+.armory__bonus { font-family: var(--font-display); font-size: var(--fs-base); line-height: 1.45; color: var(--c-text-muted); }
+.armory__reward { font-weight: 600; color: var(--rarity-legendary); }
+.is-unlocked .armory__bonus { color: var(--c-text); }
 .armory__total {
   display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3);
   padding-top: var(--sp-4);
@@ -178,25 +187,48 @@ armory-loadout { display: block; padding-block: var(--sp-7) var(--section-gap); 
 .armory__total-label { color: var(--c-text-muted); white-space: nowrap; }
 .armory__total-price { margin-left: auto; }
 .armory__total-price { display: inline-flex; align-items: baseline; gap: var(--sp-2); font-size: var(--fs-lg); }
-.armory__total-was { font-size: var(--fs-sm); color: var(--c-text-muted); text-decoration-thickness: 2px; }
+/* the was-price says so in words: a strike through pixel digits makes them unreadable */
+.armory__total-was { font-size: var(--fs-sm); color: var(--c-text-muted); text-decoration: none; }
+.armory__total-was::before { content: attr(data-label) " "; }
 .armory__estimate { margin-top: calc(var(--sp-3) * -1); font-size: var(--fs-xs); color: var(--c-text-muted); text-align: right; font-family: var(--font-display); }
 .armory__error { color: #f0a08a; font-family: var(--font-display); font-size: var(--fs-sm); }
 .armory__to-cart { justify-self: center; font-family: var(--font-display); }
 .no-js .armory__summary :is(.armory__count, .armory__meter, .armory__total) { display: none; }
 
+.armory__mini { display: none; }
+.armory__mini-slot {
+  position: relative; display: grid; place-items: center;
+  width: calc(var(--px) * 9); height: calc(var(--px) * 9);
+  background: var(--c-bg-deep);
+  box-shadow: inset var(--px) var(--px) 0 var(--c-outline), 0 0 0 var(--px) var(--c-surface-2);
+}
+.armory__mini-slot img { width: 100%; height: 100%; object-fit: cover; }
+.armory__mini-slot.is-filled { box-shadow: 0 0 0 var(--px) var(--rarity), 0 0 0 calc(var(--px) * 2) var(--c-outline); }
+.armory__mini-slot.is-filled .armory__mini-glyph { display: none; }
+.armory__mini-glyph { width: calc(var(--px) * 6); height: calc(var(--px) * 6); color: var(--c-fog); }
+.armory__mini-slot.is-snapping { animation: armory-snap 220ms steps(3, end); }
+
 /* Phones and tablets: the summary docks to the bottom while you pick */
 @media (max-width: 989px) {
   .is-enhanced .armory__summary {
     position: sticky; bottom: 0; z-index: 5;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--sp-2) var(--sp-4);
-    padding: var(--sp-4);
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--sp-2) var(--sp-3);
+    padding: var(--sp-3) var(--sp-4);
   }
-  .is-enhanced .armory__summary > :not(.armory__count, .armory__bonus, .armory__add, .armory__total, .armory__error, .armory__to-cart) { display: none; }
-  .is-enhanced .armory__count { grid-column: 1; margin: 0; }
-  .is-enhanced .armory__count-n { font-size: var(--fs-lg); }
-  .is-enhanced .armory__bonus { grid-column: 1 / -1; font-size: var(--fs-sm); }
-  .is-enhanced .armory__total { grid-column: 2; grid-row: 1; padding: 0; box-shadow: none; }
+  .is-enhanced .armory__summary > :not(.armory__count, .armory__mini, .armory__bonus, .armory__add, .armory__total, .armory__error, .armory__to-cart) { display: none; }
+  .is-enhanced .armory__count { grid-column: 1; grid-row: 1; margin: 0; white-space: nowrap; align-self: center; }
+  .is-enhanced .armory__count-label { display: none; }
+  .is-enhanced .armory__mini { display: flex; grid-column: 2; grid-row: 1; align-self: center; justify-self: center; gap: calc(var(--px) * 2); list-style: none; margin: 0; padding: 0; }
+  .is-enhanced .armory__mini-slot.is-filled { box-shadow: 0 0 0 2px var(--rarity); }
+  .is-enhanced .armory__total-price { font-size: var(--fs-md); }
+  .is-enhanced .armory__mini-slot { flex: none; width: calc(var(--px) * 6); height: calc(var(--px) * 6); }
+  .is-enhanced .armory__mini-glyph { width: calc(var(--px) * 4); height: calc(var(--px) * 4); }
+  .is-enhanced .armory__total-price { flex-direction: column; align-items: flex-end; gap: 0; }
+  .is-enhanced .armory__total-was { font-size: var(--fs-xs); }
+  .is-enhanced .armory__count-n { font-size: var(--fs-md); margin-right: 0; }
+  .is-enhanced .armory__bonus { grid-column: 1 / -1; font-size: var(--fs-xs); line-height: 1.35; }
+  .is-enhanced .armory__total { grid-column: 3; grid-row: 1; padding: 0; box-shadow: none; }
   .is-enhanced .armory__total-label { display: none; }
   .is-enhanced .armory__add { grid-column: 1 / -1; }
   .is-enhanced .armory__error, .is-enhanced .armory__to-cart { grid-column: 1 / -1; }
@@ -217,7 +249,7 @@ armory-loadout { display: block; padding-block: var(--sp-7) var(--section-gap); 
 @media (min-width: 750px) { .armory__bag { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 1200px) { .armory__bag { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 
-.bag-item { --rarity: var(--rarity-common); position: relative; display: grid; align-content: start; gap: var(--sp-2); }
+.bag-item { position: relative; display: grid; align-content: start; gap: var(--sp-2); }
 .bag-item__check { position: absolute; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; }
 .bag-item__pick { display: grid; gap: var(--sp-2); cursor: pointer; }
 .bag-item__plate {
@@ -288,11 +320,16 @@ armory-loadout { display: block; padding-block: var(--sp-7) var(--section-gap); 
   inset var(--px) var(--px) 0 0 var(--c-outline),
   inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 0 var(--c-fog),
   0 0 0 var(--px) var(--rarity-legendary),
-  0 0 calc(var(--px) * 6) calc(var(--px) * 1) color-mix(in srgb, var(--rarity-legendary) 35%, transparent);
-  transition: box-shadow var(--dur-base) var(--ease-out);
+  0 0 0 calc(var(--px) * 2) var(--c-outline),
+  0 0 0 calc(var(--px) * 3) color-mix(in srgb, var(--rarity-legendary) 45%, var(--c-surface));
+  animation: armory-unlock 360ms steps(2, end);
+}
+@keyframes armory-unlock {
+  0%, 49% { filter: brightness(1.5); }
+  50%, 100% { filter: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .armory__layer.is-snapping, .socket.is-snapping .socket__plate { animation: none; }
+  .armory__layer.is-snapping, .socket.is-snapping .socket__plate, .armory__mini-slot.is-snapping, .is-unlocked .armory__doll { animation: none; }
   .bag-item__plate { transition: none; }
 }

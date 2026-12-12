@@ -44,17 +44,26 @@
         {%- endif -%}
       </span>
     {%- endif -%}
-    <div class="tier-sign__name">
+    <h1 class="tier-sign__title">{{ collection.title | escape }}</h1>
+    {%- liquid
+      assign lore = ''
+      if section.settings.show_description and collection.description != blank
+        assign lore = collection.description | strip_html | truncatewords: 32
+      elsif tier != blank
+        assign lore_key = 'tiers.' | append: tier | append: '.lore'
+        assign lore = lore_key | t
+      endif
+    -%}
+    {%- if lore != blank -%}
+      <p class="tier-sign__lore">{{ lore }}</p>
+    {%- endif -%}
+    <p class="tier-sign__count">
       {%- if tier != blank -%}
         {%- assign floors_key = 'tiers.' | append: tier | append: '.floors' -%}
-        <p class="tier-sign__floors">{{ floors_key | t }}</p>
+        <span class="tier-sign__floors">{{ floors_key | t }}</span><span aria-hidden="true"> · </span>
       {%- endif -%}
-      <h1 class="tier-sign__title">{{ collection.title | escape }}</h1>
-    </div>
-    {%- if section.settings.show_description and collection.description != blank -%}
-      <div class="tier-sign__lore">{{ collection.description | strip_html | truncatewords: 32 }}</div>
-    {%- endif -%}
-    <p class="tier-sign__count">{{ 'collections.general.relics' | t: count: collection.all_products_count }}</p>
+      {{- 'collections.general.relics' | t: count: collection.all_products_count -}}
+    </p>
   </header>
 </div>
 

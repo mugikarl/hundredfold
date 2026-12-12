@@ -35,15 +35,16 @@
         -%}
         <li class="floor-step" data-tier="{{ key }}" style="--step: {{ forloop.index0 }};" {{ block.shopify_attributes }}>
           <a class="floor-step__link window{% if sealed %} is-sealed{% endif %}" href="{{ tier_url }}">
-            <span class="floor-step__floors">{{ tier_floors }}</span>
             <span class="floor-step__plinth slot"><img class="floor-step__emblem pixel" src="{{ emblem | asset_url }}" alt="" width="64" height="64" loading="lazy"></span>
             <span class="floor-step__name">{{ tier_name }}</span>
             {%- if sealed -%}
-              <span class="floor-step__count">{{ 'sections.floor_tiers.sealed' | t }}</span>
+              <span class="floor-step__count"><span class="floor-step__floors">{{ tier_floors }}</span> · <span class="floor-step__n">{{ 'sections.floor_tiers.sealed' | t }}</span></span>
               <span class="floor-step__hint">{{ 'sections.floor_tiers.sealed_text' | t }}</span>
             {%- else -%}
               {%- if collection != blank -%}
-                <span class="floor-step__count">{{ 'sections.floor_tiers.items' | t: count: collection.all_products_count }}</span>
+                <span class="floor-step__count"><span class="floor-step__floors">{{ tier_floors }}</span> · <span class="floor-step__n">{{ 'sections.floor_tiers.items' | t: count: collection.all_products_count }}</span></span>
+              {%- else -%}
+                <span class="floor-step__count"><span class="floor-step__floors">{{ tier_floors }}</span></span>
               {%- endif -%}
               <span class="floor-step__enter">{{ 'sections.floor_tiers.enter' | t }} {% render 'icon', name: 'arrow-right', class: 'icon--sm' %}</span>
             {%- endif -%}

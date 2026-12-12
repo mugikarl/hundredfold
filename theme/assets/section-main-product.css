@@ -1,7 +1,7 @@
 /* ==========================================================================
    Product: the item-inspect screen
    ========================================================================== */
-.inspect { --rarity: var(--rarity-common); padding-block: var(--sp-6) var(--sp-8); }
+.inspect { padding-block: var(--sp-6) var(--sp-8); }
 product-gallery, product-form, variant-picker { display: block; }
 .inspect__crumbs { margin-bottom: var(--sp-5); }
 
@@ -82,6 +82,10 @@ product-gallery.is-enhanced .gallery__item.is-active { display: grid; animation:
 .variants__legend { padding: 0; margin-bottom: var(--sp-3); font-family: var(--font-display); font-size: var(--fs-sm); letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-gold); }
 .variants__chosen { color: var(--c-text); }
 .variants__values { display: flex; flex-wrap: wrap; gap: calc(var(--px) * 4); }
+@media (max-width: 749px) {
+  .variants__values { display: grid; grid-template-columns: repeat(auto-fill, minmax(3rem, 1fr)); }
+  .variants__slot { min-width: 0; padding-inline: 0.4rem; }
+}
 .variants__radio { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .variants__slot {
   display: inline-grid; place-items: center;
@@ -144,6 +148,8 @@ product-gallery.is-enhanced .gallery__item.is-active { display: grid; animation:
 /* ---------- Lore on vellum ---------- */
 .inspect__lore { margin-top: var(--section-gap); padding: var(--sp-6) var(--sp-5); max-width: 52rem; }
 @media (min-width: 750px) { .inspect__lore { padding: var(--sp-7) var(--sp-7); } }
+/* Lore lines up with the stage column (the 1.08fr track) */
+@media (min-width: 990px) { .inspect__lore { max-width: calc((100% - var(--sp-8)) * 1.08 / 2.08); } }
 .inspect__lore-title { font-size: var(--fs-xl); margin-bottom: var(--sp-4); }
 .inspect__lore .rte ul { list-style: none; padding-left: 0; }
 .inspect__lore .rte li { padding-left: 1.25em; position: relative; }

@@ -2,7 +2,8 @@
   Item stats window. Accepts: product, slot, class_name, tier (tag values), title.
   Reads custom.item_stats (JSON list of {label, value, max?}). Numeric values become
   segmented pip meters; text values become label/value rows. Tag rows always follow,
-  so the panel is never empty.
+  so the panel is never empty. The Class row only shows when there are no meters
+  (the buy window's chips already name the class).
 {%- endcomment -%}
 {%- liquid
   assign stats = product.metafields.custom.item_stats.value
@@ -54,7 +55,7 @@
       {%- assign slot_key = 'slots.' | append: slot -%}
       <div class="stats__row"><dt>{{ 'products.product.stats.slot' | t }}</dt><dd>{{ slot_key | t }}</dd></div>
     {%- endif -%}
-    {%- if class_name != blank -%}
+    {%- if class_name != blank and meters == blank -%}
       {%- assign class_key = 'classes.' | append: class_name | append: '.name' -%}
       <div class="stats__row"><dt>{{ 'products.product.stats.class' | t }}</dt><dd>{{ class_key | t }}</dd></div>
     {%- endif -%}

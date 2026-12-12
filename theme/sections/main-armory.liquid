@@ -27,6 +27,7 @@
   data-str-need-one="{{ 'sections.armory.need_js_one' | t | escape }}"
   data-str-need-other="{{ 'sections.armory.need_js_other' | t | escape }}"
   data-str-unlocked="{{ 'sections.armory.unlocked_js' | t | escape }}"
+  data-str-reward="{{ 'sections.armory.reward_js' | t | escape }}"
   data-str-count-one="{{ 'sections.armory.count_js_one' | t | escape }}"
   data-str-count-other="{{ 'sections.armory.count_js_other' | t | escape }}"
   data-str-equip="{{ 'sections.armory.equip' | t | escape }}"
@@ -124,10 +125,11 @@
             <ul class="armory__sockets {{ side_class }}" role="list">
               {%- for s in side_slots -%}
                 {%- assign slot_label_key = 'slots.' | append: s -%}
+                {%- assign slot_label = slot_label_key | t -%}
                 <li>
-                  <button type="button" class="socket" data-socket="{{ s }}" aria-label="{{ 'sections.armory.socket_empty_label' | t: slot: slot_label_key | t }}">
+                  <button type="button" class="socket" data-socket="{{ s }}" aria-label="{{ 'sections.armory.socket_empty_label' | t: slot: slot_label | escape }}">
                     <span class="socket__plate slot" aria-hidden="true">
-                      <span class="socket__plus">+</span>
+                      {% render 'slot-glyph', slot: s, class: 'socket__glyph' %}
                     </span>
                     <span class="socket__text">
                       <span class="socket__slot">{{ slot_label_key | t }}</span>
@@ -149,13 +151,20 @@
               <span class="armory__pip{% if i == threshold %} is-notch{% endif %}"></span>
             {%- endfor -%}
           </div>
+          <ol class="armory__mini" role="list" aria-hidden="true">
+            {%- assign slot_keys = left_slots | concat: right_slots -%}
+            {%- for s in slot_keys -%}
+              <li class="armory__mini-slot" data-mini-socket="{{ s }}"><img alt="" width="48" height="48" hidden>{% render 'slot-glyph', slot: s, class: 'armory__mini-glyph' %}</li>
+            {%- endfor -%}
+          </ol>
           <p class="armory__bonus" data-armory-bonus aria-live="polite">
-            {{- 'sections.armory.need' | t: count: threshold, class: class_name, percent: percent -}}
+            {%- capture reward -%}<strong class="armory__reward">{{ 'sections.armory.reward' | t: percent: percent }}</strong>{%- endcapture -%}
+            {{- 'sections.armory.need_html' | t: count: threshold, class: class_name, reward: reward -}}
           </p>
           <div class="armory__total">
             <span class="armory__total-label" data-armory-pieces>{{ 'sections.armory.count_js_other' | t | replace: '[count]', '0' }}</span>
             <span class="armory__total-price tabular">
-              <s class="armory__total-was" data-armory-was hidden></s>
+              <s class="armory__total-was" data-armory-was data-label="{{ 'sections.armory.was' | t | escape }}" hidden></s>
               <span data-armory-total>{{ 0 | money }}</span>
             </span>
           </div>

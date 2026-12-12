@@ -1,7 +1,6 @@
 <div class="page-width section">
   <div class="lost">
     <img class="lost__pip pixel" src="{{ 'pip-lost.svg' | asset_url }}" alt="" width="128" height="184" loading="eager">
-    <p class="lost__code display" aria-hidden="true">404</p>
     <h1 class="lost__title">{{ 'templates.404.title' | t }}</h1>
     <p class="lore lost__text">{{ 'templates.404.subtext' | t }}</p>
     <a class="btn btn--primary" href="{{ routes.root_url }}">{{ 'templates.404.cta' | t }}</a>
@@ -17,16 +16,17 @@
 
 {% stylesheet %}
   .lost { display: grid; justify-items: center; gap: var(--sp-4); text-align: center; padding-block: var(--sp-6); }
-  .lost__pip { width: 96px; height: auto; image-rendering: pixelated; animation: pip-wander 2.4s steps(4, jump-none) infinite; }
-  .lost__code { font-size: var(--fs-sm); letter-spacing: 0.4em; color: var(--c-gold); }
+  /* 16x24 sprite at 2 --px per sprite pixel */
+  .lost__pip { width: calc(var(--px) * 32); height: calc(var(--px) * 48); image-rendering: pixelated; animation: pip-wander 2.4s steps(1, end) infinite; }
   .lost__title { font-size: var(--fs-3xl); }
   .lost__text { max-width: 44ch; }
+  @media (max-width: 599px) { .lost__search .search-row { flex-direction: column; } }
   .lost__search { width: min(32rem, 100%); display: grid; gap: var(--sp-2); margin-top: var(--sp-6); text-align: left; }
   @keyframes pip-wander {
-    0%, 100% { transform: translate(0, 0) rotate(0); }
-    25% { transform: translate(-8px, -4px) rotate(-4deg); }
-    50% { transform: translate(0, -8px) rotate(0); }
-    75% { transform: translate(8px, -4px) rotate(4deg); }
+    0%, 100% { transform: translate(0, 0); }
+    25% { transform: translate(calc(var(--px) * -2), calc(var(--px) * -1)); }
+    50% { transform: translate(0, calc(var(--px) * -2)); }
+    75% { transform: translate(calc(var(--px) * 2), calc(var(--px) * -1)); }
   }
 {% endstylesheet %}
 

@@ -10,6 +10,7 @@
 {
   "current": {
     "armory_page": "the-armory",
+    "cart_type": "drawer",
     "content_for_index": []
   },
   "presets": {

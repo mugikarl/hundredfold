@@ -27,15 +27,17 @@
     {%- endunless -%}
   </div>
   <div class="relic-card__body">
-    {%- if settings.card_show_rarity -%}
-      <div class="relic-card__meta">{% render 'rarity-badge', product: product %}</div>
-    {%- endif -%}
     <h3 class="relic-card__title">
       <a class="relic-card__link" href="{{ product.url }}">{{ product.title | escape }}</a>
     </h3>
     {%- if show_flavor and flavor != blank -%}
       <p class="relic-card__flavor">{{ flavor | escape }}</p>
     {%- endif -%}
-    {% render 'price', product: product, class: 'relic-card__price' %}
+    <div class="relic-card__foot">
+      {% render 'price', product: product, class: 'relic-card__price' %}
+      {%- if settings.card_show_rarity -%}
+        <span class="relic-card__meta">{% render 'rarity-badge', product: product %}</span>
+      {%- endif -%}
+    </div>
   </div>
 </article>

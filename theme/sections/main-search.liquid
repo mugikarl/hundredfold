@@ -31,14 +31,14 @@
                   {% render 'product-card', product: item %}
                 {%- when 'article' -%}
                   <a class="search-hit frame" href="{{ item.url }}">
-                    <span class="label muted">{{ 'templates.search.type_article' | t }}</span>
                     <span class="h4">{{ item.title | escape }}</span>
+                    <span class="muted search-hit__type">{{ 'templates.search.type_article' | t }}</span>
                     <span class="muted">{{ item.excerpt_or_content | strip_html | truncatewords: 20 }}</span>
                   </a>
                 {%- when 'page' -%}
                   <a class="search-hit frame" href="{{ item.url }}">
-                    <span class="label muted">{{ 'templates.search.type_page' | t }}</span>
                     <span class="h4">{{ item.title | escape }}</span>
+                    <span class="muted search-hit__type">{{ 'templates.search.type_page' | t }}</span>
                     <span class="muted">{{ item.content | strip_html | truncatewords: 20 }}</span>
                   </a>
               {%- endcase -%}

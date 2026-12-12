@@ -1,0 +1,14 @@
+{%- comment -%}
+  Empty-slot silhouette, drawn on a 12x12 pixel grid (1 art pixel = 1 --px).
+  Accepts: slot (head, body, cloak, weapon, trinket, companion), class.
+{%- endcomment -%}
+{%- case slot -%}
+  {%- when 'head' -%}{%- assign d = 'M4 2h4v1h1v1h1v5h-2v-2h-4v2h-2v-5h1v-1h1z' -%}
+  {%- when 'body' -%}{%- assign d = 'M3 2h2v1h2v-1h2v1h1v1h1v3h-2v5h-6v-5h-2v-3h1v-1h1z' -%}
+  {%- when 'cloak' -%}{%- assign d = 'M4 1h4v2h1v3h1v3h1v2h-10v-2h1v-3h1v-3h1z' -%}
+  {%- when 'weapon' -%}{%- assign d = 'M5 1h2v7h2v1h-2v2h1v1h-4v-1h1v-2h-2v-1h2z' -%}
+  {%- when 'trinket' -%}{%- assign d = 'M5 2h2v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-2v-1h-1v-1h-1v-1h-1v-2h1v-1h1v-1h1zM5 5h2v2h-2z' -%}
+  {%- when 'companion' -%}{%- assign d = 'M2 3h2v1h4v-1h2v3h1v4h-1v1h-8v-1h-1v-4h1zM4 7h1v1h-1zM7 7h1v1h-1z' -%}
+  {%- else -%}{%- assign d = 'M5 3h2v2h2v2h-2v2h-2v-2h-2v-2h2z' -%}
+{%- endcase -%}
+<svg class="slot-glyph {{ class }}" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="{{ d }}"/></svg>

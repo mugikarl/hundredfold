@@ -197,7 +197,9 @@
     grid-template-columns: minmax(0, 1fr) calc(320 * var(--u)) minmax(0, 1fr);
     align-items: start;
     column-gap: var(--gap);
-    padding-inline: var(--sp-6);
+    /* gutters line up with the header and section container */
+    --edge: max(var(--gutter), (100vw - var(--page-width)) / 2);
+    padding-inline: var(--edge);
   }
   .title-screen__title,
   .title-screen__stage,
@@ -205,13 +207,16 @@
   /* both panels sit on the middle floors (art rows ~105-150), hugging the citadel column */
   .title-screen__title { grid-column: 1; justify-self: end; justify-items: start; text-align: left; padding: 0; margin-top: calc(118 * var(--u)); }
   /* the logotype is sized to its gutter: "HUNDRED" is ~4.4em wide */
-  .title-screen__title .title-screen__logo { font-size: clamp(2.5rem, (100vw - 320 * var(--u) - 2 * var(--gap) - 2 * var(--sp-6)) / 2 / 4.6, 6rem); }
+  .title-screen__title .title-screen__logo { font-size: clamp(2.5rem, (100vw - 320 * var(--u) - 2 * var(--gap) - 2 * var(--edge)) / 2 / 4.6, 6rem); }
   .title-screen__stage { grid-column: 2; }
   .title-menu { grid-column: 3; justify-self: start; width: min(22rem, 100%); margin-top: calc(104 * var(--u)); }
 }
-@media (min-width: 1280px) and (max-width: 1439px) {
+@media (min-width: 1280px) and (max-width: 1599px) {
   .title-menu { padding: var(--sp-4) var(--sp-4) var(--sp-4) var(--sp-3); }
   .title-menu .title-menu__item { font-size: var(--fs-base); min-height: 2.5rem; }
+}
+@media (min-width: 1440px) and (max-width: 1599px) {
+  .title-menu .title-menu__item { font-size: var(--fs-md); }
 }
 
 /* ---------- Title + menu ---------- */
@@ -298,11 +303,23 @@
   color: var(--c-text-muted);
 }
 .title-screen__readout { color: var(--c-gold); }
+.title-screen__cue-text { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.title-screen__cue-arrow { width: calc(var(--px) * 2.5); height: calc(var(--px) * 1.5); color: var(--c-gold); }
 
 /* ---------- Small screens ---------- */
 @media (max-width: 989px) {
   .title-screen__logo { font-size: clamp(2.25rem, 1rem + 7vw, 4rem); }
   .title-screen__cue { display: none; }
+  /* the menu window rides up over the cloud bank under the keel, so the primary row lands in the first viewport */
+  .title-menu { margin-top: calc(-24 * var(--u)); }
+  /* phones: the horizon bank sits low behind the stacked menu, so a second bank hangs under the keel */
+  .title-screen__stage::after {
+    content: ""; position: absolute; z-index: -1;
+    left: 50%; bottom: calc(-5 * var(--u)); width: 100vw; transform: translateX(-50%);
+    height: calc(60 * var(--u));
+    background: url("cloud-bank.svg") repeat-x 0 100% / calc(400 * var(--u)) 100%;
+    image-rendering: pixelated; pointer-events: none;
+  }
   .floor-plaque__floors, .floor-plaque__enter { display: none; }
   .floor-plaque__name { font-size: var(--fs-xs); }
   .floor-plaque { padding: var(--px) calc(var(--px) * 2); }

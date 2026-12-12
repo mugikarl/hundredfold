@@ -1,6 +1,6 @@
 <article class="page-width page-width--narrow section">
+  <a class="link article-back" href="{{ blog.url }}">{% render 'icon', name: 'chevron-left', class: 'icon--sm' %}{{ 'blogs.article.back' | t: title: blog.title }}</a>
   <header class="page-header">
-    <a class="link label" href="{{ blog.url }}">{{ 'blogs.article.back' | t: title: blog.title }}</a>
     <h1 class="page-header__title">{{ article.title | escape }}</h1>
     <p class="muted">
       {{ article.published_at | time_tag: format: 'date' }}
@@ -16,6 +16,7 @@
 </article>
 
 {% stylesheet %}
+  .article-back { display: inline-flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-6); font-family: var(--font-display); font-size: var(--fs-sm); }
   .article-image { margin-bottom: var(--sp-7); }
   .page-header .link + .page-header__title { margin-top: var(--sp-4); }
   .page-header__title + .muted { margin-top: var(--sp-3); }

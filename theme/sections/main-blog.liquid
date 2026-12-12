@@ -3,22 +3,33 @@
     <h1 class="page-header__title">{{ blog.title | escape }}</h1>
   </header>
   {%- paginate blog.articles by 10 -%}
+    {%- if blog.articles.size == 0 -%}
+      <div class="empty-state window">
+        <img class="empty-state__pip pixel" src="{{ 'pip.svg' | asset_url }}" alt="" width="72" height="72" loading="lazy">
+        <p class="empty-state__title">{{ 'blogs.general.empty_title' | t }}</p>
+        <p class="muted">{{ 'blogs.general.empty_text' | t }}</p>
+        <a class="btn btn--primary" href="{{ routes.all_products_collection_url }}">{{ 'blogs.general.empty_cta' | t }}</a>
+      </div>
+    {%- else -%}
     <ol class="blog-list" role="list">
       {%- for article in blog.articles -%}
         <li class="blog-list__item">
-          <time class="label muted" datetime="{{ article.published_at | date: '%Y-%m-%d' }}">{{ article.published_at | time_tag: format: 'date' }}</time>
           <h2 class="h3"><a class="link" href="{{ article.url }}">{{ article.title | escape }}</a></h2>
+          <time class="muted blog-list__date" datetime="{{ article.published_at | date: '%Y-%m-%d' }}">{{ article.published_at | time_tag: format: 'date' }}</time>
           <p class="muted">{{ article.excerpt_or_content | strip_html | truncatewords: 32 }}</p>
         </li>
       {%- endfor -%}
     </ol>
+    {%- endif -%}
     {% render 'pagination', paginate: paginate %}
   {%- endpaginate -%}
 </div>
 
 {% stylesheet %}
   .blog-list { display: grid; gap: var(--sp-7); }
-  .blog-list__item { display: grid; gap: var(--sp-2); padding-bottom: var(--sp-7); border-bottom: var(--hairline-faint); }
+  .blog-list__item { display: grid; gap: var(--sp-2); padding-bottom: var(--sp-7); box-shadow: 0 var(--px) 0 var(--c-surface-2); }
+  .blog-list__item:last-child { box-shadow: none; padding-bottom: 0; }
+  .blog-list__date { font-family: var(--font-display); font-size: var(--fs-sm); }
   .blog-list__item h2 a { text-decoration-color: transparent; }
 {% endstylesheet %}
 
