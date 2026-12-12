@@ -1,0 +1,248 @@
+/* ==========================================================================
+   Cart drawer: the Inventory, pocket size.
+   The newest (or just-added) line opens as the "looted" window; the rest of the
+   bag sits below as compact slot rows; Floor Progress and Check out are pinned.
+   Shell (.drawer, overlay, slide) comes from components.css.
+   ========================================================================== */
+
+html.has-cart-drawer { overflow: hidden; }
+
+.cart-drawer__panel { width: min(30rem, 100%); }
+.cart-drawer__panel:focus { outline: none; }
+.cart-drawer__inner { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.cart-drawer__inner.is-busy .cart-drawer__form { opacity: 0.6; pointer-events: none; }
+
+/* ---------- Head ---------- */
+.cart-drawer__head {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-5);
+  box-shadow: 0 var(--px) 0 var(--c-bg-deep);
+  position: relative; z-index: 1;
+}
+.cart-drawer__title {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 var(--sp-3);
+  font-size: var(--fs-xl);
+  text-shadow: var(--px) var(--px) 0 var(--c-outline);
+}
+.cart-drawer__count { font-size: var(--fs-sm); color: var(--c-text-muted); text-shadow: none; }
+.cart-drawer__close {
+  display: grid; place-items: center; flex: none;
+  width: 2.75rem; height: 2.75rem;
+  color: var(--c-text);
+  background: var(--c-surface);
+  box-shadow: inset var(--px) var(--px) 0 var(--c-fog), inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 var(--c-bg-deep), 0 0 0 calc(var(--px) * 0.75) var(--c-outline);
+}
+.cart-drawer__close:hover { color: var(--c-ember); }
+.cart-drawer__close:active { transform: translateY(var(--px)); }
+
+/* ---------- Body ---------- */
+.cart-drawer__form { display: flex; flex-direction: column; flex: 1; min-height: 0; transition: opacity var(--dur-fast) steps(2, end); }
+.cart-drawer__body {
+  flex: 1; min-height: 0;
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: calc(var(--sp-5) + var(--sp-3)) var(--sp-5) var(--sp-6);
+}
+.cart-drawer__lines { display: grid; gap: var(--sp-4); }
+.cd-lines__also {
+  margin-top: var(--sp-4);
+  font-size: var(--fs-xs); letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--c-gold); text-shadow: none;
+}
+
+/* ---------- A line: compact slot row by default ---------- */
+.cd-line {
+  --cell: 4rem;
+  display: grid;
+  grid-template-columns: var(--cell) minmax(0, 1fr);
+  gap: var(--sp-2) var(--sp-4);
+  align-items: start;
+}
+.cd-line > .cd-line__slot { grid-row: 1 / span 2; }
+.cd-line.is-looted > .cd-line__slot { grid-row: auto; }
+.cd-line__plate, .cd-line__meta, .cd-line__set { display: none; }
+
+.cd-line__slot {
+  position: relative; display: block;
+  width: var(--cell); height: var(--cell);
+  margin: calc(var(--px) * 2);
+  overflow: hidden;
+  background-color: var(--c-bg-deep);
+  background-image: repeating-conic-gradient(color-mix(in srgb, var(--rarity) 12%, var(--c-bg-deep)) 0 25%, transparent 0 50%);
+  background-size: calc(var(--px) * 2) calc(var(--px) * 2);
+  box-shadow:
+    inset var(--px) var(--px) 0 0 var(--c-outline),
+    0 0 0 var(--px) var(--rarity),
+    0 0 0 calc(var(--px) * 2) var(--c-outline);
+}
+.cd-line__img, .cd-line__placeholder { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cd-line__placeholder { padding: 18%; fill: color-mix(in srgb, var(--rarity) 45%, var(--c-fog)); }
+.cd-line__qty {
+  position: absolute; right: var(--px); bottom: var(--px);
+  min-width: calc(var(--px) * 6); padding: 0 var(--px);
+  font-family: var(--font-display); font-size: var(--fs-xs); line-height: 1.4; text-align: center;
+  color: var(--c-text); background: var(--c-bg-deep);
+  box-shadow: 0 0 0 calc(var(--px) * 0.75) var(--c-outline);
+}
+
+.cd-line__info { display: grid; gap: var(--sp-1); min-width: 0; padding-top: var(--sp-1); }
+.cd-line__title { font-family: var(--font-display); font-size: var(--fs-base); line-height: 1.2; }
+.cd-line__title a { color: var(--c-text); text-decoration: none; }
+.cd-line__title a:hover { color: var(--c-ember); }
+.cd-line__variant { font-family: var(--font-display); font-size: var(--fs-xs); color: var(--c-text-muted); }
+.cd-line__row { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
+.cd-line__stepper .qty__btn { width: 2.5rem; min-height: 2.5rem; }
+.cd-line__stepper .qty__input { width: 2.5rem; }
+.cd-line .cd-line__price--info { display: none; }
+.cd-line__price { margin-left: auto; display: inline-flex; align-items: baseline; gap: var(--sp-2); font-family: var(--font-display); font-size: var(--fs-base); }
+.cd-line__was { font-size: var(--fs-xs); color: var(--c-text-muted); text-decoration-thickness: 2px; }
+.cd-line__remove {
+  display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem;
+  color: var(--c-text-muted);
+}
+.cd-line__remove:hover { color: var(--c-ember); }
+.cd-line__remove:active { transform: translateY(var(--px)); }
+.cd-line__error, .cart-drawer__error { font-family: var(--font-display); font-size: var(--fs-sm); color: #f0a08a; }
+
+/* ---------- The looted window ---------- */
+.cd-line.is-looted {
+  --cell: 7.5rem;
+  --win-bg: var(--c-surface);
+  position: relative;
+  gap: var(--sp-4) var(--sp-5);
+  padding: calc(var(--sp-5) + var(--sp-1)) var(--sp-5) var(--sp-5);
+  background: var(--win-bg);
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 0 var(--c-gold),
+    0 var(--px) 0 0 var(--c-gold),
+    calc(-1 * var(--px)) 0 0 0 var(--c-gold),
+    var(--px) 0 0 0 var(--c-gold),
+    0 calc(-2 * var(--px)) 0 0 var(--c-outline),
+    0 calc(2 * var(--px)) 0 0 var(--c-outline),
+    calc(-2 * var(--px)) 0 0 0 var(--c-outline),
+    calc(2 * var(--px)) 0 0 0 var(--c-outline),
+    inset var(--px) var(--px) 0 0 var(--c-fog),
+    inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 0 var(--c-bg-deep),
+    calc(-1 * var(--px)) calc(-1 * var(--px)) 0 0 var(--c-outline),
+    var(--px) calc(-1 * var(--px)) 0 0 var(--c-outline),
+    calc(-1 * var(--px)) var(--px) 0 0 var(--c-outline),
+    var(--px) var(--px) 0 0 var(--c-outline),
+    calc(var(--px) * 3) calc(var(--px) * 3) 0 calc(var(--px) * 2) rgba(0, 0, 0, 0.42);
+}
+/* Iron rivets (the world's .window--rivets recipe), on the top-right and bottom-right so the plate keeps the top-left. */
+.cd-line.is-looted::before,
+.cd-line.is-looted::after {
+  content: "";
+  position: absolute; right: calc(var(--px) * 2);
+  width: calc(var(--px) * 2); height: calc(var(--px) * 2);
+  background: var(--c-iron);
+  box-shadow: inset calc(-0.5 * var(--px)) calc(-0.5 * var(--px)) 0 rgba(0, 0, 0, 0.5), inset calc(0.5 * var(--px)) calc(0.5 * var(--px)) 0 rgba(255, 255, 255, 0.3);
+}
+.cd-line.is-looted::before { top: calc(var(--px) * 2); }
+.cd-line.is-looted::after { bottom: calc(var(--px) * 2); }
+.cd-line.is-looted .cd-line__plate {
+  display: block;
+  position: absolute; top: calc(var(--sp-4) * -1); left: var(--sp-4);
+  padding: 0 var(--sp-3);
+  font-family: var(--font-display); font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; line-height: 1.6;
+  color: var(--c-on-ember); background: var(--c-ember);
+  box-shadow: inset var(--px) var(--px) 0 color-mix(in srgb, var(--c-ember) 60%, #fff3d6), 0 0 0 var(--px) var(--c-outline);
+}
+.cd-line__plate-fresh { display: none; }
+.cart-drawer.is-fresh .cd-line__plate-fresh { display: inline; }
+.cart-drawer.is-fresh .cd-line__plate-last { display: none; }
+
+.cd-line.is-looted .cd-line__meta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-3);
+  font-family: var(--font-display); font-size: var(--fs-xs); color: var(--c-text-muted);
+}
+.cd-line__class { color: color-mix(in srgb, var(--class-accent) 65%, var(--c-text)); }
+/* slot · class: a pixel dot between them */
+.cd-line__slot-name + .cd-line__class::before {
+  content: ""; display: inline-block; vertical-align: middle;
+  width: var(--px); height: var(--px); margin-right: var(--sp-3);
+  background: var(--c-text-muted);
+}
+.cd-line.is-looted .cd-line__title { font-size: var(--fs-md); margin-top: var(--sp-1); }
+.cd-line.is-looted .cd-line__price { font-size: var(--fs-md); }
+/* From 480px the looted window has room to keep the price under the title, as in the chosen layout. */
+@media (min-width: 480px) {
+  .cd-line.is-looted .cd-line__price--info { display: inline-flex; margin: var(--sp-2) 0 0; }
+  .cd-line.is-looted .cd-line__row .cd-line__price { display: none; }
+}
+.cd-line.is-looted .cd-line__row { grid-column: 1 / -1; margin-top: 0; }
+.cd-line.is-looted .cd-line__set { display: grid; grid-column: 1 / -1; margin: 0; }
+.cd-line.is-looted .set-row__tick { max-width: calc(var(--px) * 7); }
+
+/* Signature move: the looted piece drops into its slot, and its new set tick lands. */
+.cart-drawer.is-fresh.is-open .cd-line.is-looted .cd-line__slot { animation: cd-drop 420ms steps(6, end) 160ms both; }
+.cart-drawer.is-fresh.is-open .cd-line.is-looted .set-row__tick.is-latest { animation: cd-tick 360ms steps(3, end) 520ms both; }
+@keyframes cd-drop {
+  0% { transform: translateY(calc(var(--px) * -10)); opacity: 0; }
+  60% { transform: translateY(calc(var(--px) * 1)); opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes cd-tick {
+  0% { transform: scaleY(0.2); background: var(--c-bg-deep); }
+  100% { transform: none; }
+}
+
+/* ---------- Pinned footer ---------- */
+.cart-drawer__foot {
+  position: relative;
+  display: grid; gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-5) var(--sp-4);
+  background: var(--c-bg-deep);
+  box-shadow: 0 calc(-1 * var(--px)) 0 var(--c-outline);
+}
+.cart-drawer__foot .floor-progress { gap: var(--sp-1); }
+/* More bag below: a dithered band steps the list into the footer */
+.cart-drawer__foot::before {
+  content: "";
+  position: absolute; left: 0; right: 0; bottom: 100%;
+  height: calc(var(--px) * 6);
+  background:
+    repeating-conic-gradient(var(--c-bg-deep) 0 25%, transparent 0 50%) 0 0 / calc(var(--px) * 2) calc(var(--px) * 2),
+    linear-gradient(var(--c-bg-deep), var(--c-bg-deep)) 0 100% / 100% calc(var(--px) * 2) no-repeat;
+  pointer-events: none;
+  opacity: 0;
+}
+.cart-drawer.has-more .cart-drawer__foot::before { opacity: 1; }
+.cart-drawer__foot .floor-progress__track { margin-top: calc(var(--px) * 7); height: calc(var(--px) * 5); }
+.cart-drawer__foot .floor-progress__text { font-size: var(--fs-xs); }
+.cart-drawer__totals { display: grid; gap: var(--sp-1); margin: 0; font-family: var(--font-display); }
+.cart-drawer__total-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-4); }
+.cart-drawer__total-row dd { margin: 0; }
+.cart-drawer__total-row--save { color: var(--rarity-legendary); font-size: var(--fs-sm); }
+.cart-drawer__total-row--sub dt { color: var(--c-text-muted); }
+.cart-drawer__total-row--sub dd { font-size: var(--fs-md); color: var(--c-text); }
+.cart-drawer__checkout { margin-top: var(--sp-1); }
+.cart-drawer__more {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-1) var(--sp-4);
+  font-family: var(--font-display); font-size: var(--fs-xs); color: var(--c-text-muted);
+}
+
+/* ---------- Empty ---------- */
+.cart-drawer__empty { display: grid; justify-items: center; align-content: center; gap: var(--sp-3); flex: 1; padding: var(--sp-6) var(--sp-5); text-align: center; }
+.cart-drawer__empty-title { font-family: var(--font-display); font-size: var(--fs-lg); }
+.cart-drawer__empty-text { max-width: 30ch; font-family: var(--font-body); color: var(--c-text-muted); }
+.cart-drawer__empty-actions { display: grid; grid-template-columns: minmax(0, 16rem); gap: var(--sp-3); margin-top: var(--sp-2); }
+.cart-drawer__empty-actions .btn { width: 100%; }
+
+@media (max-width: 479px) {
+  .cd-line { --cell: 3.5rem; column-gap: var(--sp-3); }
+  .cd-line.is-looted { --cell: 4.5rem; gap: var(--sp-3); padding: var(--sp-5) var(--sp-4) var(--sp-4); }
+  .cd-line.is-looted .cd-line__title { font-size: var(--fs-base); }
+  .cd-line.is-looted .cd-line__price { font-size: var(--fs-base); }
+  .cart-drawer__head { padding-block: var(--sp-3); }
+  .cart-drawer__body { padding: calc(var(--sp-5) + var(--sp-2)) var(--sp-4) var(--sp-5); }
+  .cart-drawer__foot { padding-inline: var(--sp-4); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cart-drawer .drawer__panel, .cart-drawer .drawer__overlay, .cart-drawer__form { transition: none; }
+  .cart-drawer.is-fresh.is-open .cd-line.is-looted .cd-line__slot,
+  .cart-drawer.is-fresh.is-open .cd-line.is-looted .set-row__tick.is-latest { animation: none; }
+}
+
+/* The ember ring marks the piece that just landed; opened from the header, the meter is plain. */
+.cart-drawer:not(.is-fresh) .set-row__tick.is-latest { box-shadow: inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 color-mix(in srgb, var(--class-accent) 50%, #000), 0 0 0 calc(var(--px) * 0.75) var(--c-outline); }

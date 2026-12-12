@@ -154,6 +154,22 @@
         if (animate && slot === changedSlot && box && !reduceMotion()) this.snap(socket);
       });
 
+      panel.querySelectorAll('[data-mini-socket]').forEach((mini) => {
+        const slot = mini.dataset.miniSocket;
+        const box = panel.querySelector(`[data-equip][data-slot="${slot}"]:checked`);
+        const img = mini.querySelector('img');
+        mini.classList.toggle('is-filled', !!box);
+        if (box) {
+          mini.dataset.rarity = box.closest('.bag-item')?.dataset.rarity || 'common';
+          if (box.dataset.img) { img.src = box.dataset.img; img.hidden = false; }
+        } else {
+          delete mini.dataset.rarity;
+          img.hidden = true;
+          img.removeAttribute('src');
+        }
+        if (animate && slot === changedSlot && box && !reduceMotion()) this.snap(mini);
+      });
+
       panel.querySelectorAll('[data-layer]').forEach((layer) => {
         const on = !!panel.querySelector(`[data-equip][data-slot="${layer.dataset.layer}"]:checked`);
         layer.classList.toggle('is-on', on);
@@ -171,9 +187,15 @@
       const bonus = panel.querySelector('[data-armory-bonus]');
       if (bonus) {
         const left = this.threshold - count;
-        bonus.textContent = unlocked
+        const text = unlocked
           ? fill(this.dataset.strUnlocked, { percent: this.percent, class: className })
           : fill(left === 1 ? this.dataset.strNeedOne : this.dataset.strNeedOther, { n: left, class: className, percent: this.percent });
+        const reward = fill(this.dataset.strReward, { percent: this.percent });
+        const [before, ...rest] = text.split('[reward]');
+        const strong = document.createElement('strong');
+        strong.className = 'armory__reward';
+        strong.textContent = reward;
+        bonus.replaceChildren(before, ...(rest.length ? [strong, rest.join('[reward]')] : []));
       }
 
       const pieces = panel.querySelector('[data-armory-pieces]');
@@ -197,7 +219,8 @@
       const add = panel.querySelector('[data-armory-add]');
       const label = panel.querySelector('[data-armory-add-label]');
       if (add && !add.hasAttribute('aria-busy')) {
-        add.disabled = count === 0;
+        add.disabled = false;
+        add.setAttribute('aria-disabled', count === 0 ? 'true' : 'false');
         label.textContent = count === 0 ? this.dataset.strEmptyButton : this.dataset.strAdd;
       }
       panel.querySelector('[data-armory-error]')?.setAttribute('hidden', '');
@@ -216,7 +239,13 @@
       const items = Array.from(panel.querySelectorAll('.bag-item'))
         .filter((item) => item.querySelector('[data-equip]')?.checked)
         .map((item) => ({ id: Number(item.querySelector('[data-variant]').value), quantity: 1 }));
-      if (!items.length) return;
+      if (!items.length) {
+        // Nothing equipped yet: the primary still answers by taking you to the first piece.
+        const first = panel.querySelector('[data-equip]:not([disabled])');
+        first?.closest('.bag-item')?.scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' });
+        first?.focus({ preventScroll: true });
+        return;
+      }
 
       const add = panel.querySelector('[data-armory-add]');
       const label = panel.querySelector('[data-armory-add-label]');
@@ -227,7 +256,7 @@
       try {
         await H.cart.add(items);
         label.textContent = this.dataset.strAdded;
-        toCart.hidden = false;
+        if (!document.querySelector('cart-drawer')) toCart.hidden = false;
         H.announce?.(`${this.dataset.strAdded}. ${toCart.textContent.trim()}`);
         window.setTimeout(() => {
           if (label.textContent === this.dataset.strAdded) label.textContent = this.dataset.strAdd;

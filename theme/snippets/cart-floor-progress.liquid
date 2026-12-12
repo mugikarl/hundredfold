@@ -1,0 +1,37 @@
+{%- comment -%}
+  Floor Progress: how far the cart is toward free shipping (Theme settings → Cart).
+  Shared by the Inventory page and the cart drawer.
+  Accepts:
+  - label_class {String}: class for the visible heading. Omit to keep the heading visually hidden.
+{%- endcomment -%}
+{%- liquid
+  assign free_cents = settings.free_shipping_threshold | times: 100
+  assign progress = 0
+  if free_cents > 0
+    assign progress = cart.total_price | times: 1.0 | divided_by: free_cents
+  endif
+  if progress > 1 or free_cents <= 0
+    assign progress = 1
+  endif
+  assign floor = progress | times: 100 | ceil
+  if floor < 1 and cart.item_count > 0
+    assign floor = 1
+  endif
+  assign remaining = free_cents | minus: cart.total_price
+-%}
+<div class="floor-progress{% if progress >= 1 %} is-summit{% endif %}">
+  <h3 class="{{ label_class | default: 'visually-hidden' }}">{{ 'cart.inventory.floor_progress' | t }}</h3>
+  <div class="floor-progress__track" style="--progress: {{ progress }};" role="img" aria-label="{{ 'cart.inventory.floor_label' | t: floor: floor }}">
+    <span class="floor-progress__fill"></span>
+    <span class="floor-progress__ticks" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
+    <span class="floor-progress__climber" aria-hidden="true"><img src="{{ 'climber-mini.svg' | asset_url }}" alt="" width="12" height="14"></span>
+  </div>
+  <p class="floor-progress__text">
+    {%- if progress >= 1 -%}
+      <strong>{{ 'cart.inventory.summit' | t }}</strong>
+    {%- else -%}
+      {%- assign remaining_money = remaining | money -%}
+      {{ 'cart.inventory.to_summit_html' | t: amount: remaining_money, floor: floor }}
+    {%- endif -%}
+  </p>
+</div>

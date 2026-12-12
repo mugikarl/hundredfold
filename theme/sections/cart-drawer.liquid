@@ -1,0 +1,175 @@
+{{ 'section-cart-drawer.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'cart-drawer.js' | asset_url }}" defer></script>
+
+{%- comment -%}
+  The cart drawer: the Inventory, pocket size. Rendered from layout/theme.liquid when
+  Theme settings → Cart → Cart type is "Drawer" (never on /cart itself).
+  The first line (Shopify puts the newest line first) is the "looted" window at the top;
+  cart-drawer.js promotes whichever line was just added and re-renders [data-cart-section]
+  after every cart change. The shell (<cart-drawer>, overlay, dialog) never re-renders.
+{%- endcomment -%}
+<cart-drawer class="drawer cart-drawer" id="CartDrawer">
+  <div class="drawer__overlay" data-cart-drawer-close></div>
+  <div class="drawer__panel cart-drawer__panel" role="dialog" aria-modal="true" aria-labelledby="CartDrawerTitle" tabindex="-1">
+    <div class="cart-drawer__inner" data-cart-section="{{ section.id }}">
+      <header class="cart-drawer__head">
+        <h2 class="cart-drawer__title" id="CartDrawerTitle">
+          {{- 'cart.general.title' | t -}}
+          <span class="cart-drawer__count tabular">{{ 'cart.drawer.count' | t: count: cart.item_count }}</span>
+        </h2>
+        <button type="button" class="cart-drawer__close" data-cart-drawer-close aria-label="{{ 'cart.drawer.close' | t }}">
+          {% render 'icon', name: 'close' %}
+        </button>
+      </header>
+
+      {%- if cart.item_count == 0 -%}
+        <div class="cart-drawer__empty">
+          <img class="pixel" src="{{ 'pip.svg' | asset_url }}" alt="" width="72" height="72" loading="lazy">
+          <p class="cart-drawer__empty-title">{{ 'cart.inventory.empty_title' | t }}</p>
+          <p class="cart-drawer__empty-text">{{ 'cart.inventory.empty_text' | t }}</p>
+          <div class="cart-drawer__empty-actions">
+            <a class="btn btn--primary" href="{{ routes.all_products_collection_url }}">{{ 'cart.inventory.browse' | t }}</a>
+            {%- if settings.armory_page != blank -%}
+              <a class="btn btn--ghost" href="{{ settings.armory_page.url }}">{{ 'cart.inventory.armory' | t }}</a>
+            {%- endif -%}
+          </div>
+        </div>
+      {%- else -%}
+        <form class="cart-drawer__form" action="{{ routes.cart_url }}" method="post" id="CartDrawerForm" novalidate>
+          <div class="cart-drawer__body" data-cart-drawer-body>
+            <div class="cart-drawer__lines">
+              {%- for item in cart.items -%}
+                {%- liquid
+                  assign rarity = 'common'
+                  assign slot = ''
+                  assign p_class = ''
+                  for tag in item.product.tags
+                    assign tg = tag | downcase | strip
+                    if tg contains 'rarity:'
+                      assign rarity = tg | remove_first: 'rarity:' | strip
+                    elsif tg contains 'slot:'
+                      assign slot = tg | remove_first: 'slot:' | strip
+                    elsif tg contains 'class:'
+                      assign p_class = tg | remove_first: 'class:' | strip
+                    endif
+                  endfor
+                  assign rarity_key = 'products.rarity.' | append: rarity
+                  assign title = item.product.title | escape
+                -%}
+                <article
+                  class="cd-line{% if forloop.first %} is-looted{% endif %}"
+                  data-rarity="{{ rarity }}"
+                  data-key="{{ item.key }}"
+                  data-line="{{ forloop.index }}"
+                  aria-labelledby="CartDrawerLine-{{ forloop.index }}"
+                >
+                  <p class="cd-line__plate" aria-hidden="true">
+                    <span class="cd-line__plate-fresh">{{ 'cart.drawer.looted' | t }}</span>
+                    <span class="cd-line__plate-last">{{ 'cart.drawer.last_looted' | t }}</span>
+                  </p>
+                  <a class="cd-line__slot" href="{{ item.url }}" tabindex="-1" aria-hidden="true">
+                    {%- if item.image -%}
+                      {{ item.image | image_url: width: 240 | image_tag: widths: '80, 120, 160, 240', sizes: '(min-width: 990px) 120px, 96px', loading: 'lazy', alt: '', class: 'cd-line__img' }}
+                    {%- else -%}
+                      {{ 'product-1' | placeholder_svg_tag: 'cd-line__placeholder' }}
+                    {%- endif -%}
+                    <span class="cd-line__qty tabular">{{ item.quantity }}</span>
+                  </a>
+
+                  <div class="cd-line__info">
+                    <p class="cd-line__meta">
+                      <span class="badge rarity-badge" data-rarity="{{ rarity }}">{{ rarity_key | t }}</span>
+                      {%- if slot != blank -%}
+                        {%- assign slot_key = 'slots.' | append: slot -%}
+                        <span class="cd-line__slot-name">{{ slot_key | t }}</span>
+                      {%- endif -%}
+                      {%- if p_class != blank -%}
+                        {%- assign c_key = 'classes.' | append: p_class | append: '.name' -%}
+                        <span class="cd-line__class" data-class="{{ p_class }}">{{ c_key | t }}</span>
+                      {%- endif -%}
+                    </p>
+                    <p class="cd-line__title" id="CartDrawerLine-{{ forloop.index }}"><a href="{{ item.url }}">{{ title }}</a></p>
+                    {%- unless item.product.has_only_default_variant -%}
+                      <p class="cd-line__variant">
+                        {%- for option in item.options_with_values -%}
+                          {{ option.name | escape }}: {{ option.value | escape }}{% unless forloop.last %} · {% endunless %}
+                        {%- endfor -%}
+                      </p>
+                    {%- endunless -%}
+                    <p class="cd-line__price cd-line__price--info tabular">
+                      {%- if item.original_line_price > item.final_line_price -%}
+                        <s class="cd-line__was">{{ item.original_line_price | money }}</s>
+                      {%- endif -%}
+                      {{ item.final_line_price | money }}
+                    </p>
+
+                    <p class="cd-line__error" role="alert" data-line-error hidden></p>
+                  </div>
+                  <div class="cd-line__row">
+                    <div class="qty cd-line__stepper" data-qty>
+                      <button type="button" class="qty__btn" id="CDQty-{{ forloop.index }}-dec" data-qty-step="-1" aria-label="{{ 'cart.inventory.decrease' | t: title: title }}">{% render 'icon', name: 'minus', class: 'icon--sm' %}</button>
+                      <label class="visually-hidden" for="CDQty-{{ forloop.index }}">{{ 'cart.inventory.quantity' | t: title: title }}</label>
+                      <input class="qty__input" type="number" inputmode="numeric" id="CDQty-{{ forloop.index }}" name="updates[]" value="{{ item.quantity }}" min="0" data-qty-input data-line="{{ forloop.index }}">
+                      <button type="button" class="qty__btn" id="CDQty-{{ forloop.index }}-inc" data-qty-step="1" aria-label="{{ 'cart.inventory.increase' | t: title: title }}">{% render 'icon', name: 'plus', class: 'icon--sm' %}</button>
+                    </div>
+                    <a class="cd-line__remove" href="{{ item.url_to_remove }}" data-remove-line="{{ forloop.index }}" aria-label="{{ 'cart.inventory.remove' | t }}: {{ title }}" title="{{ 'cart.inventory.remove' | t }}">
+                      {%- render 'icon', name: 'trash', class: 'icon--sm' -%}
+                    </a>
+                    <span class="cd-line__price tabular">
+                      {%- if item.original_line_price > item.final_line_price -%}
+                        <s class="cd-line__was">{{ item.original_line_price | money }}</s>
+                      {%- endif -%}
+                      {{ item.final_line_price | money }}
+                    </span>
+                  </div>
+
+                  {%- if p_class != blank -%}
+                    <ul class="set-rows cd-line__set" role="list">{% render 'cart-set-rows', only: p_class, mark_latest: true %}</ul>
+                  {%- endif -%}
+
+                </article>
+                {%- if forloop.first and forloop.length > 1 -%}
+                  <h3 class="cd-lines__also" data-cart-drawer-also>{{ 'cart.drawer.also' | t }}</h3>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+          </div>
+
+          <footer class="cart-drawer__foot">
+            {%- if settings.cart_show_progress -%}
+              {% render 'cart-floor-progress' %}
+            {%- endif -%}
+            <dl class="cart-drawer__totals">
+              {%- for application in cart.discount_applications -%}
+                <div class="cart-drawer__total-row cart-drawer__total-row--save">
+                  <dt>{{ application.title | escape }}</dt>
+                  <dd class="tabular">−{{ application.total_allocated_amount | money }}</dd>
+                </div>
+              {%- endfor -%}
+              <div class="cart-drawer__total-row cart-drawer__total-row--sub">
+                <dt>{{ 'cart.inventory.subtotal' | t }}</dt>
+                <dd class="tabular">{{ cart.total_price | money_with_currency }}</dd>
+              </div>
+            </dl>
+            <button type="submit" name="checkout" class="btn btn--primary btn--block cart-drawer__checkout">{{ 'cart.inventory.checkout' | t }}</button>
+            <p class="cart-drawer__error" role="alert" data-cart-error hidden></p>
+            <div class="cart-drawer__more">
+              <a class="link" href="{{ routes.cart_url }}">{{ 'cart.drawer.view_full' | t }}</a>
+              <span>{{ 'cart.drawer.taxes' | t }}</span>
+            </div>
+          </footer>
+        </form>
+      {%- endif -%}
+    </div>
+  </div>
+</cart-drawer>
+
+{% schema %}
+{
+  "name": "Cart drawer",
+  "class": "section-cart-drawer",
+  "settings": [
+    { "type": "paragraph", "content": "Shown when Theme settings → Cart → Cart type is Drawer. Floor Progress and the set bonus come from Theme settings." }
+  ]
+}
+{% endschema %}

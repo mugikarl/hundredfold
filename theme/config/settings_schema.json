@@ -60,8 +60,9 @@
         "type": "select",
         "id": "cart_type",
         "label": "Cart type",
-        "info": "The Inventory opens as a full page. A slide-out drawer is planned.",
+        "info": "Drawer slides the Inventory in from the right after adding loot and from the header. Page always goes to the full Inventory.",
         "options": [
+          { "value": "drawer", "label": "Drawer" },
           { "value": "page", "label": "Page" }
         ],
         "default": "page"

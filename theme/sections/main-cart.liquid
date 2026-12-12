@@ -9,8 +9,6 @@
   quantity changes through the AJAX Cart API and re-renders this section in place.
 {%- endcomment -%}
 {%- liquid
-  assign class_keys = 'vanguard,arcanist,warden,chaplain' | split: ','
-  assign threshold = settings.set_bonus_threshold
   assign line_count = cart.items.size
   assign slot_rows = line_count | plus: 5 | divided_by: 6
   assign slot_total = slot_rows | times: 6
@@ -18,20 +16,6 @@
     assign slot_total = 24
   endif
   assign empty_slots = slot_total | minus: line_count
-
-  assign free_cents = settings.free_shipping_threshold | times: 100
-  assign progress = 0
-  if free_cents > 0
-    assign progress = cart.total_price | times: 1.0 | divided_by: free_cents
-  endif
-  if progress > 1 or free_cents <= 0
-    assign progress = 1
-  endif
-  assign floor = progress | times: 100 | ceil
-  if floor < 1 and cart.item_count > 0
-    assign floor = 1
-  endif
-  assign remaining = free_cents | minus: cart.total_price
 -%}
 
 <div class="inventory page-width" data-cart-section="{{ section.id }}">
@@ -193,71 +177,19 @@
             </div>
           {%- else -%}
             {%- if settings.cart_show_progress -%}
-              <div class="floor-progress{% if progress >= 1 %} is-summit{% endif %}">
-                <h3 class="inventory__label">{{ 'cart.inventory.floor_progress' | t }}</h3>
-                <div class="floor-progress__track" style="--progress: {{ progress }};" role="img" aria-label="{{ 'cart.inventory.floor_label' | t: floor: floor }}">
-                  <span class="floor-progress__fill"></span>
-                  <span class="floor-progress__ticks" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
-                  <span class="floor-progress__climber" aria-hidden="true"><img src="{{ 'climber-mini.svg' | asset_url }}" alt="" width="12" height="14"></span>
-                </div>
-                <p class="floor-progress__text">
-                  {%- if progress >= 1 -%}
-                    <strong>{{ 'cart.inventory.summit' | t }}</strong>
-                  {%- else -%}
-                    {%- assign remaining_money = remaining | money -%}
-                    {{ 'cart.inventory.to_summit_html' | t: amount: remaining_money, floor: floor }}
-                  {%- endif -%}
-                </p>
-              </div>
+              {% render 'cart-floor-progress', label_class: 'inventory__label' %}
             {%- endif -%}
 
-            {%- capture set_rows -%}
-              {%- for key in class_keys -%}
-                {%- liquid
-                  assign class_tag = 'class:' | append: key
-                  assign have = 0
-                  for item in cart.items
-                    for tag in item.product.tags
-                      assign tg = tag | downcase | strip
-                      if tg == class_tag
-                        assign have = have | plus: item.quantity
-                      endif
-                    endfor
-                  endfor
-                -%}
-                {%- if have > 0 -%}
-                  {%- liquid
-                    assign name_key = 'classes.' | append: key | append: '.name'
-                    assign class_name = name_key | t
-                    assign shown = have
-                    if shown > threshold
-                      assign shown = threshold
-                    endif
-                    assign left = threshold | minus: have
-                  -%}
-                  <li class="set-row{% if have >= threshold %} is-complete{% endif %}" data-class="{{ key }}">
-                    <span class="set-row__name">{{ class_name }} <span class="tabular">{{ shown }}/{{ threshold }}</span></span>
-                    <span class="set-row__ticks" aria-hidden="true">
-                      {%- for i in (1..threshold) -%}<span class="set-row__tick{% if i <= shown %} is-on{% endif %}"></span>{%- endfor -%}
-                    </span>
-                    <span class="set-row__text">
-                      {%- if have >= threshold -%}
-                        {{ 'cart.inventory.set_done' | t: percent: settings.set_bonus_percent }}
-                      {%- else -%}
-                        {{ 'cart.inventory.set_need' | t: count: left, class: class_name, percent: settings.set_bonus_percent }}
-                      {%- endif -%}
-                    </span>
-                  </li>
-                {%- endif -%}
-              {%- endfor -%}
-            {%- endcapture -%}
+            {%- capture set_rows -%}{% render 'cart-set-rows' %}{%- endcapture -%}
             {%- if set_rows != blank -%}
               <div class="inventory__sets">
-                <h3 class="inventory__label">{{ 'cart.inventory.set_bonus' | t }}</h3>
+                <div class="inventory__sets-head">
+                  <h3 class="inventory__label">{{ 'cart.inventory.set_bonus' | t }}</h3>
+                  {%- if settings.armory_page != blank -%}
+                    <a class="link inventory__armory" href="{{ settings.armory_page.url }}">{{ 'cart.inventory.armory' | t }}</a>
+                  {%- endif -%}
+                </div>
                 <ul class="set-rows" role="list">{{ set_rows }}</ul>
-                {%- if settings.armory_page != blank -%}
-                  <a class="link inventory__armory" href="{{ settings.armory_page.url }}">{{ 'cart.inventory.armory' | t }}</a>
-                {%- endif -%}
               </div>
             {%- endif -%}
 
@@ -270,21 +202,21 @@
               {%- endfor -%}
               <div class="inventory__total-row inventory__total-row--sub">
                 <dt>{{ 'cart.inventory.subtotal' | t }}</dt>
-                <dd class="tabular">{{ cart.total_price | money_with_currency }}</dd>
+                <dd class="tabular">{{ cart.total_price | money }} <span class="inventory__currency">{{ cart.currency.iso_code }}</span></dd>
               </div>
             </dl>
             <p class="inventory__taxes">{{ 'cart.inventory.taxes' | t }}</p>
 
+
+            <button type="submit" name="checkout" class="btn btn--primary btn--block inventory__checkout">{{ 'cart.inventory.checkout' | t }}</button>
+            <button type="submit" class="btn btn--quiet btn--block no-js-only">{{ 'cart.inventory.update' | t }}</button>
             {%- if settings.cart_show_notes -%}
               <details class="inventory__note"{% if cart.note != blank %} open{% endif %}>
-                <summary>{{ 'cart.inventory.note' | t }}</summary>
+                <summary>{% render 'icon', name: 'plus', class: 'icon--sm inventory__note-icon inventory__note-icon--plus' %}{% render 'icon', name: 'minus', class: 'icon--sm inventory__note-icon inventory__note-icon--minus' %}{{ 'cart.inventory.note' | t }}</summary>
                 <label class="visually-hidden" for="CartNote">{{ 'cart.inventory.note' | t }}</label>
                 <textarea class="input inventory__note-input" id="CartNote" name="note" rows="3" data-cart-note placeholder="{{ 'cart.inventory.note_placeholder' | t | escape }}">{{ cart.note }}</textarea>
               </details>
             {%- endif -%}
-
-            <button type="submit" name="checkout" class="btn btn--primary btn--block inventory__checkout">{{ 'cart.inventory.checkout' | t }}</button>
-            <button type="submit" class="btn btn--quiet btn--block no-js-only">{{ 'cart.inventory.update' | t }}</button>
             <p class="inventory__error" role="alert" data-cart-error hidden></p>
           {%- endif -%}
         </section>
