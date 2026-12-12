@@ -1,0 +1,6 @@
+.DS_Store
+# Impeccable working material (decision rounds); surface briefs stay tracked
+.impeccable/decision-payload*.json
+# Python
+__pycache__/
+*.pyc
