@@ -1,0 +1,82 @@
+{{ 'section-quest-board.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign tilts = '-1.4,0.9,-0.6,1.3,-1.1,0.7' | split: ','
+-%}
+
+<section class="quest-board section" aria-labelledby="QuestBoard-{{ section.id }}">
+  <div class="page-width">
+    <div class="section-head">
+      <div class="section-head__text">
+        <h2 id="QuestBoard-{{ section.id }}">{{ section.settings.title | escape }}</h2>
+        {%- if section.settings.subtitle != blank -%}
+          <p class="lore">{{ section.settings.subtitle | escape }}</p>
+        {%- endif -%}
+      </div>
+      {%- if settings.armory_page != blank -%}
+        <a class="btn btn--quiet" href="{{ settings.armory_page.url }}">{{ 'sections.quest_board.view_all' | t }} {% render 'icon', name: 'arrow-right', class: 'icon--sm' %}</a>
+      {%- endif -%}
+    </div>
+
+    {%- comment -%} data-cart-section: global.js re-renders this board after cart changes so progress stays live. {%- endcomment -%}
+    <div class="quest-board__wood window window--rivets" data-cart-section="{{ section.id }}">
+      {%- if section.blocks.size > 0 -%}
+        <ul class="quest-board__list" role="list">
+          {%- for block in section.blocks -%}
+            {%- assign tilt_index = forloop.index0 | modulo: 6 -%}
+            {% render 'quest-notice', class_key: block.settings.class, tilt: tilts[tilt_index], block: block %}
+          {%- endfor -%}
+        </ul>
+      {%- else -%}
+        <div class="empty-state">
+          <img class="empty-state__pip pixel" src="{{ 'pip.svg' | asset_url }}" alt="" width="72" height="72" loading="lazy">
+          <p class="empty-state__text">{{ 'sections.quest_board.empty' | t }}</p>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Set bounties",
+  "tag": "div",
+  "settings": [
+    { "type": "paragraph", "content": "Each bounty asks for a full class set and pays out the set bonus. Pieces, threshold and reward come from Theme settings → Set bonus." },
+    { "type": "text", "id": "title", "label": "Title", "default": "Guild bounties" },
+    { "type": "text", "id": "subtitle", "label": "Subtitle", "default": "Pinned by the Quartermaster. Gear up as one class and the Guild pays you back." }
+  ],
+  "max_blocks": 4,
+  "blocks": [
+    {
+      "type": "bounty",
+      "name": "Bounty (class set)",
+      "settings": [
+        {
+          "type": "select",
+          "id": "class",
+          "label": "Class",
+          "options": [
+            { "value": "vanguard", "label": "Vanguard" },
+            { "value": "arcanist", "label": "Arcanist" },
+            { "value": "warden", "label": "Warden" },
+            { "value": "chaplain", "label": "Chaplain" }
+          ],
+          "default": "vanguard"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Set bounties",
+      "blocks": [
+        { "type": "bounty", "settings": { "class": "vanguard" } },
+        { "type": "bounty", "settings": { "class": "arcanist" } },
+        { "type": "bounty", "settings": { "class": "warden" } },
+        { "type": "bounty", "settings": { "class": "chaplain" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

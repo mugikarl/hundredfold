@@ -1,0 +1,83 @@
+.quest-board__wood {
+  --win-bg: #2b221b;
+  --win-hi: #3d3127;
+  --win-lo: #1c1612;
+  --win-rim: var(--c-iron);
+  padding: clamp(2rem, 1rem + 3vw, 3.5rem) clamp(1rem, 0.5rem + 2.5vw, 3rem);
+  background-image: url("tex-wood.svg");
+  background-size: calc(var(--px) * 32) calc(var(--px) * 32);
+  image-rendering: pixelated;
+}
+.quest-board__list {
+  display: grid;
+  gap: clamp(2rem, 1rem + 2vw, 3rem) clamp(1.5rem, 0.75rem + 1.5vw, 2.25rem);
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  image-rendering: auto;
+}
+
+.quest__notice {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: calc(var(--sp-5) + var(--px) * 2) var(--sp-5) var(--sp-5);
+  transform: rotate(var(--tilt));
+  transition: transform 120ms steps(2, end);
+}
+/* Pixel nail */
+.quest__pin {
+  position: absolute;
+  top: calc(var(--px) * 2);
+  left: 50%;
+  width: calc(var(--px) * 3);
+  height: calc(var(--px) * 3);
+  margin-left: calc(var(--px) * -1.5);
+  background: var(--c-iron);
+  box-shadow: 0 0 0 var(--px) var(--c-outline), inset calc(var(--px) * -1) calc(var(--px) * -1) 0 #4a463e;
+}
+/* Wax-sealed crest: class sigil on a seal tinted with the class accent */
+.quest__crest { display: flex; align-items: center; gap: var(--sp-3); }
+.quest__sigil {
+  display: grid; place-items: center;
+  width: calc(var(--px) * 18); height: calc(var(--px) * 18);
+  background: color-mix(in srgb, var(--class-accent) 30%, var(--c-ink));
+  box-shadow: inset var(--px) var(--px) 0 color-mix(in srgb, var(--class-accent) 55%, var(--c-ink)), inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 color-mix(in srgb, var(--class-accent) 15%, #000), 0 0 0 var(--px) var(--c-ink);
+}
+.quest__sigil img { width: 70%; height: 70%; image-rendering: pixelated; }
+.quest__kind { font-family: var(--font-display); font-size: var(--fs-xs); letter-spacing: 0.12em; text-transform: uppercase; color: var(--c-ink-muted); }
+.quest__body { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-2); flex: 1; padding-top: var(--sp-4); }
+.quest__title { font-size: var(--fs-md); line-height: 1.2; }
+.quest__flavor { font-size: var(--fs-sm); color: var(--c-ink-muted); }
+.quest__reward {
+  display: grid; gap: 0.125rem;
+  width: 100%;
+  margin-top: var(--sp-2);
+  padding: var(--sp-3);
+  font-family: var(--font-display); font-weight: 600; color: var(--c-ink);
+  background: color-mix(in srgb, var(--class-accent) 18%, var(--c-vellum));
+  box-shadow: inset var(--px) var(--px) 0 color-mix(in srgb, var(--c-ink) 18%, var(--c-vellum));
+}
+.quest__reward-label { font-size: var(--fs-xs); font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--c-ink-muted); }
+.quest__progress { display: grid; gap: var(--sp-2); width: 100%; margin-top: auto; padding-top: var(--sp-3); }
+.quest__ticks { display: flex; gap: calc(var(--px) * 1.5); }
+.quest__tick {
+  flex: 1; height: calc(var(--px) * 4);
+  background: color-mix(in srgb, var(--c-ink) 12%, var(--c-vellum));
+  box-shadow: inset var(--px) var(--px) 0 color-mix(in srgb, var(--c-ink) 30%, var(--c-vellum));
+}
+.quest__tick.is-on { background: color-mix(in srgb, var(--class-accent) 70%, var(--c-ink)); box-shadow: 0 0 0 calc(var(--px) * 0.5) var(--c-ink); }
+.quest__progress-text { font-family: var(--font-display); font-size: var(--fs-xs); color: var(--c-ink-muted); }
+.quest.is-complete .quest__progress-text { color: var(--c-ink); font-weight: 600; }
+.quest__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-4); margin-top: var(--sp-3); }
+.quest__browse { font-family: var(--font-display); font-size: var(--fs-xs); }
+
+@media (hover: hover) and (pointer: fine) {
+  .quest__notice:hover { transform: rotate(0deg) translateY(calc(var(--px) * -2)); }
+}
+.quest__notice:focus-within { transform: rotate(0deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .quest__notice { transition: none; }
+}

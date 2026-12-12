@@ -1,0 +1,75 @@
+{%- comment -%}
+  A pinned set bounty. Accepts: class_key, tilt (deg), block (optional).
+  Objective: equip settings.set_bonus_threshold pieces of one class. Reward: the set bonus.
+  Progress counts that class's pieces already in the cart (the same quantity the discount counts).
+{%- endcomment -%}
+{%- liquid
+  assign threshold = settings.set_bonus_threshold
+  assign name_key = 'classes.' | append: class_key | append: '.name'
+  assign role_key = 'classes.' | append: class_key | append: '.role'
+  assign class_name = name_key | t
+  assign class_tag = 'class:' | append: class_key
+  assign icon_file = 'class-' | append: class_key | append: '.svg'
+  assign set_handle = settings.class_collection_prefix | append: class_key
+  assign set = collections[set_handle]
+
+  assign have = 0
+  for item in cart.items
+    for tag in item.product.tags
+      assign tg = tag | downcase | strip
+      if tg == class_tag
+        assign have = have | plus: item.quantity
+      endif
+    endfor
+  endfor
+  assign shown = have
+  if shown > threshold
+    assign shown = threshold
+  endif
+
+  assign bounty_url = set.url | default: routes.all_products_collection_url
+  if settings.armory_page != blank
+    assign bounty_url = settings.armory_page.url | append: '#' | append: class_key
+  endif
+  if have >= threshold
+    assign bounty_url = routes.cart_url
+  endif
+-%}
+<li class="quest{% if have >= threshold %} is-complete{% endif %}" style="--tilt: {{ tilt | default: 0 }}deg;" data-class="{{ class_key }}"{% if block %} {{ block.shopify_attributes }}{% endif %}>
+  <article class="quest__notice window vellum" aria-labelledby="Bounty-{{ class_key }}">
+    <span class="quest__pin" aria-hidden="true"></span>
+    <div class="quest__crest">
+      <span class="quest__sigil" aria-hidden="true"><img class="pixel" src="{{ icon_file | asset_url }}" alt="" width="56" height="56" loading="lazy"></span>
+      <span class="quest__kind">{{ 'sections.quest_board.bounty' | t }}</span>
+    </div>
+    <div class="quest__body">
+      <h3 class="quest__title" id="Bounty-{{ class_key }}">{{ 'sections.quest_board.objective' | t: count: threshold, class: class_name }}</h3>
+      <p class="quest__flavor">{{ role_key | t }}</p>
+      <p class="quest__reward">
+        <span class="quest__reward-label">{{ 'sections.quest_board.reward_label' | t }}</span>
+        {{ 'sections.quest_board.reward' | t: percent: settings.set_bonus_percent, class: class_name }}
+      </p>
+      <div class="quest__progress">
+        <span class="quest__ticks" aria-hidden="true">
+          {%- for i in (1..threshold) -%}<span class="quest__tick{% if i <= shown %} is-on{% endif %}"></span>{%- endfor -%}
+        </span>
+        <span class="quest__progress-text tabular">
+          {%- if have >= threshold -%}
+            {{ 'sections.quest_board.complete' | t }}
+          {%- else -%}
+            {{ 'sections.quest_board.progress' | t: have: shown, count: threshold }}
+          {%- endif -%}
+        </span>
+      </div>
+      <div class="quest__actions">
+        <a class="btn btn--primary btn--small quest__cta" href="{{ bounty_url }}">
+          {%- if have >= threshold -%}{{ 'sections.quest_board.claim' | t }}{%- else -%}{{ 'sections.quest_board.accept' | t }}{%- endif -%}
+          <span class="visually-hidden">: {{ class_name }}</span>
+        </a>
+        {%- if set != blank -%}
+          <a class="link quest__browse" href="{{ set.url }}">{{ 'sections.quest_board.browse' | t: class: class_name }}</a>
+        {%- endif -%}
+      </div>
+    </div>
+  </article>
+</li>
