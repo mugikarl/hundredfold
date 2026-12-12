@@ -1,0 +1,12 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-armory",
+      "settings": {
+        "heading": "Equip your Climber",
+        "lore": "Pick your class, slot your gear, and walk out of the Armory dressed for the Spire."
+      }
+    }
+  },
+  "order": ["main"]
+}

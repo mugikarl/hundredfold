@@ -1,0 +1,269 @@
+{{ 'section-armory.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'armory.js' | asset_url }}" defer></script>
+
+{%- comment -%}
+  The Armory: Equip Your Climber.
+  One panel per class, built from the class collection (settings.class_collection_prefix + class).
+  Each panel is a real /cart/add form: every satchel piece posts items[n][quantity]=0 unless its
+  Equip box is ticked (the later =1 wins), so the loadout adds without JS. armory.js turns the
+  panels into tabs, snaps pieces onto the climber and previews the set bonus.
+{%- endcomment -%}
+{%- liquid
+  assign class_keys = 'vanguard,arcanist,warden,chaplain' | split: ','
+  assign slot_keys = 'head,body,cloak,weapon,trinket,companion' | split: ','
+  assign left_slots = 'head,body,cloak' | split: ','
+  assign right_slots = 'weapon,trinket,companion' | split: ','
+  assign layer_order = 'cloak,body,head,weapon,trinket,companion' | split: ','
+  assign threshold = settings.set_bonus_threshold
+  assign percent = settings.set_bonus_percent
+  assign item_index = 0
+-%}
+
+<armory-loadout
+  class="armory page-width"
+  data-threshold="{{ threshold }}"
+  data-percent="{{ percent }}"
+  data-str-progress="{{ 'sections.armory.progress_js' | t | escape }}"
+  data-str-need-one="{{ 'sections.armory.need_js_one' | t | escape }}"
+  data-str-need-other="{{ 'sections.armory.need_js_other' | t | escape }}"
+  data-str-unlocked="{{ 'sections.armory.unlocked_js' | t | escape }}"
+  data-str-count-one="{{ 'sections.armory.count_js_one' | t | escape }}"
+  data-str-count-other="{{ 'sections.armory.count_js_other' | t | escape }}"
+  data-str-equip="{{ 'sections.armory.equip' | t | escape }}"
+  data-str-equipped="{{ 'sections.armory.equipped' | t | escape }}"
+  data-str-empty-button="{{ 'sections.armory.empty_button' | t | escape }}"
+  data-str-add="{{ 'sections.armory.add' | t | escape }}"
+  data-str-added="{{ 'sections.armory.added' | t | escape }}"
+  data-str-snap="{{ 'sections.armory.snap_js' | t | escape }}"
+  data-str-unsnap="{{ 'sections.armory.unsnap_js' | t | escape }}"
+>
+  <header class="armory__head">
+    <div class="armory__title">
+      <h1 class="armory__h1">{{ section.settings.heading | escape }}</h1>
+      {%- if section.settings.lore != blank -%}
+        <p class="armory__lore">{{ section.settings.lore | escape }}</p>
+      {%- endif -%}
+    </div>
+    <nav class="armory__tabs" aria-label="{{ 'sections.armory.tabs_label' | t }}">
+      <ul class="armory__tab-list" role="list">
+        {%- for key in class_keys -%}
+          {%- assign name_key = 'classes.' | append: key | append: '.name' -%}
+          {%- assign icon_file = 'class-' | append: key | append: '.svg' -%}
+          <li>
+            <a class="armory__tab" href="#{{ key }}" data-armory-tab="{{ key }}" data-class="{{ key }}"{% if forloop.first %} aria-current="true"{% endif %}>
+              <img class="armory__tab-sigil pixel" src="{{ icon_file | asset_url }}" alt="" width="28" height="28">
+              <span>{{ name_key | t }}</span>
+            </a>
+          </li>
+        {%- endfor -%}
+      </ul>
+    </nav>
+  </header>
+
+  {%- for key in class_keys -%}
+    {%- liquid
+      assign handle = settings.class_collection_prefix | append: key
+      assign set = collections[handle]
+      assign name_key = 'classes.' | append: key | append: '.name'
+      assign role_key = 'classes.' | append: key | append: '.role'
+      assign class_name = name_key | t
+      assign class_role = role_key | t
+      assign piece_count = 0
+      for p in set.products
+        for tag in p.tags
+          assign tg = tag | downcase | strip
+          if tg contains 'slot:'
+            assign piece_count = piece_count | plus: 1
+          endif
+        endfor
+      endfor
+    -%}
+    <form
+      class="armory__panel"
+      id="{{ key }}"
+      data-armory-panel="{{ key }}"
+      data-class="{{ key }}"
+      data-class-name="{{ class_name | escape }}"
+      action="{{ routes.cart_add_url }}"
+      method="post"
+      aria-labelledby="ArmoryPanel-{{ key }}"
+    >
+      <h2 class="visually-hidden" id="ArmoryPanel-{{ key }}">{{ 'sections.armory.panel_title' | t: class: class_name }}</h2>
+      <input type="hidden" name="return_to" value="{{ routes.cart_url }}">
+
+      {%- if set == blank or piece_count == 0 -%}
+        <div class="armory__empty empty-state window">
+          <img class="empty-state__pip pixel" src="{{ 'pip.svg' | asset_url }}" alt="" width="72" height="72" loading="lazy">
+          <p class="empty-state__title">{{ 'sections.armory.no_set_title' | t: class: class_name }}</p>
+          <p class="empty-state__text">{{ 'sections.armory.no_set_text' | t }}</p>
+        </div>
+      {%- else -%}
+        <div class="armory__stage window window--rivets">
+          {%- for side in (1..2) -%}
+            {%- liquid
+              if side == 1
+                assign side_slots = left_slots
+                assign side_class = 'armory__sockets--left'
+              else
+                assign side_slots = right_slots
+                assign side_class = 'armory__sockets--right'
+              endif
+            -%}
+            {%- if side == 2 -%}
+              <div class="armory__climber">
+                <div class="armory__doll slot" data-armory-doll>
+                  <img class="armory__layer armory__layer--base pixel" src="{{ 'climber-base.svg' | asset_url }}" alt="" width="192" height="240">
+                  {%- for layer in layer_order -%}
+                    {%- assign layer_file = 'layer-' | append: layer | append: '.svg' -%}
+                    <img class="armory__layer pixel" src="{{ layer_file | asset_url }}" alt="" width="192" height="240" data-layer="{{ layer }}" loading="lazy">
+                  {%- endfor -%}
+                </div>
+                <p class="armory__who"><span>{{ class_name }}</span> · {{ class_role }}</p>
+              </div>
+            {%- endif -%}
+            <ul class="armory__sockets {{ side_class }}" role="list">
+              {%- for s in side_slots -%}
+                {%- assign slot_label_key = 'slots.' | append: s -%}
+                <li>
+                  <button type="button" class="socket" data-socket="{{ s }}" aria-label="{{ 'sections.armory.socket_empty_label' | t: slot: slot_label_key | t }}">
+                    <span class="socket__plate slot" aria-hidden="true">
+                      <span class="socket__plus">+</span>
+                    </span>
+                    <span class="socket__text">
+                      <span class="socket__slot">{{ slot_label_key | t }}</span>
+                      <span class="socket__title" data-socket-title>{{ 'sections.armory.socket_empty' | t }}</span>
+                      <span class="socket__meta" data-socket-meta></span>
+                    </span>
+                  </button>
+                </li>
+              {%- endfor -%}
+            </ul>
+          {%- endfor -%}
+        </div>
+
+        <aside class="armory__summary window" aria-labelledby="ArmorySummary-{{ key }}">
+          <h3 class="armory__summary-title" id="ArmorySummary-{{ key }}">{{ 'sections.armory.set_bonus' | t }}</h3>
+          <p class="armory__count"><span class="armory__count-n tabular" data-armory-count>0 / {{ threshold }}</span> <span class="armory__count-label">{{ 'sections.armory.pieces' | t: class: class_name }}</span></p>
+          <div class="armory__meter" aria-hidden="true">
+            {%- for i in (1..piece_count) -%}
+              <span class="armory__pip{% if i == threshold %} is-notch{% endif %}"></span>
+            {%- endfor -%}
+          </div>
+          <p class="armory__bonus" data-armory-bonus aria-live="polite">
+            {{- 'sections.armory.need' | t: count: threshold, class: class_name, percent: percent -}}
+          </p>
+          <div class="armory__total">
+            <span class="armory__total-label" data-armory-pieces>{{ 'sections.armory.count_js_other' | t | replace: '[count]', '0' }}</span>
+            <span class="armory__total-price tabular">
+              <s class="armory__total-was" data-armory-was hidden></s>
+              <span data-armory-total>{{ 0 | money }}</span>
+            </span>
+          </div>
+          <p class="armory__estimate" data-armory-estimate hidden>{{ 'sections.armory.estimate' | t }}</p>
+          <button type="submit" class="btn btn--primary btn--block armory__add" data-armory-add>
+            <span data-armory-add-label>{{ 'sections.armory.add' | t }}</span>
+          </button>
+          <p class="armory__error" role="alert" data-armory-error hidden></p>
+          <a class="link armory__to-cart" href="{{ routes.cart_url }}" data-armory-to-cart hidden>{{ 'sections.armory.view_inventory' | t }}</a>
+        </aside>
+
+        <section class="armory__satchel" aria-labelledby="Satchel-{{ key }}">
+          <div class="armory__satchel-head">
+            <h3 class="armory__satchel-title" id="Satchel-{{ key }}">{{ 'sections.armory.satchel' | t }}</h3>
+            <p class="armory__satchel-hint">{{ 'sections.armory.satchel_hint' | t: count: piece_count, class: class_name }}</p>
+          </div>
+          <ul class="armory__bag" role="list">
+            {%- for s in slot_keys -%}
+              {%- for p in set.products -%}
+                {%- liquid
+                  assign p_slot = ''
+                  assign p_rarity = 'common'
+                  for tag in p.tags
+                    assign tg = tag | downcase | strip
+                    if tg contains 'slot:'
+                      assign p_slot = tg | remove_first: 'slot:' | strip
+                    elsif tg contains 'rarity:'
+                      assign p_rarity = tg | remove_first: 'rarity:' | strip
+                    endif
+                  endfor
+                -%}
+                {%- if p_slot != s -%}{%- continue -%}{%- endif -%}
+                {%- liquid
+                  assign v = p.selected_or_first_available_variant
+                  assign img = p.featured_media.preview_image
+                  assign slot_label_key = 'slots.' | append: s
+                  assign rarity_key = 'products.rarity.' | append: p_rarity
+                  assign field = key | append: '-' | append: item_index
+                -%}
+                <li class="bag-item{% unless p.available %} is-sold-out{% endunless %}" data-rarity="{{ p_rarity }}" data-slot="{{ s }}">
+                  <input type="hidden" name="items[{{ item_index }}][quantity]" value="0">
+                  <input
+                    class="bag-item__check"
+                    type="checkbox"
+                    id="Equip-{{ field }}"
+                    name="items[{{ item_index }}][quantity]"
+                    value="1"
+                    data-equip
+                    data-slot="{{ s }}"
+                    data-title="{{ p.title | escape }}"
+                    data-rarity-label="{{ rarity_key | t | escape }}"
+                    {% if img %}data-img="{{ img | image_url: width: 192 }}"{% endif %}
+                    {% unless p.available %}disabled{% endunless %}
+                  >
+                  <label class="bag-item__pick" for="Equip-{{ field }}">
+                    <span class="bag-item__plate">
+                      {%- if img -%}
+                        {{ img | image_url: width: 400 | image_tag: widths: '200, 300, 400', sizes: '(min-width: 990px) 12vw, 40vw', loading: 'lazy', alt: '', class: 'bag-item__img' }}
+                      {%- else -%}
+                        {{ 'product-1' | placeholder_svg_tag: 'bag-item__placeholder' }}
+                      {%- endif -%}
+                    </span>
+                    <span class="bag-item__row">
+                      <span class="bag-item__slot">{{ slot_label_key | t }}</span>
+                      <span class="bag-item__state" data-equip-state>
+                        {%- if p.available -%}{{ 'sections.armory.equip' | t }}{%- else -%}{{ 'products.product.sold_out' | t }}{%- endif -%}
+                      </span>
+                    </span>
+                    <span class="bag-item__title">{{ p.title | escape }}</span>
+                  </label>
+                  <span class="badge rarity-badge bag-item__rarity" data-rarity="{{ p_rarity }}">{{ rarity_key | t }}</span>
+                  {%- if p.has_only_default_variant -%}
+                    <input type="hidden" name="items[{{ item_index }}][id]" value="{{ v.id }}" data-variant data-price="{{ v.price }}">
+                  {%- else -%}
+                    {%- assign opt_label = p.options.first | escape -%}
+                    <label class="visually-hidden" for="Variant-{{ field }}">{{ 'sections.armory.variant_label' | t: option: opt_label, title: p.title | escape }}</label>
+                    <select class="select bag-item__variant" id="Variant-{{ field }}" name="items[{{ item_index }}][id]" data-variant>
+                      {%- for variant in p.variants -%}
+                        <option value="{{ variant.id }}" data-price="{{ variant.price }}"{% if variant.id == v.id %} selected{% endif %}{% unless variant.available %} disabled{% endunless %}>
+                          {{- variant.title | escape }}{% unless variant.available %} · {{ 'products.product.sold_out' | t }}{% endunless -%}
+                        </option>
+                      {%- endfor -%}
+                    </select>
+                  {%- endif -%}
+                  <span class="bag-item__foot">
+                    <span class="price bag-item__price" data-item-price>{{ v.price | money }}</span>
+                    <a class="link bag-item__details" href="{{ p.url }}">{{ 'sections.armory.details' | t }}<span class="visually-hidden">: {{ p.title | escape }}</span></a>
+                  </span>
+                </li>
+                {%- assign item_index = item_index | plus: 1 -%}
+              {%- endfor -%}
+            {%- endfor -%}
+          </ul>
+        </section>
+      {%- endif -%}
+    </form>
+  {%- endfor -%}
+</armory-loadout>
+
+{% schema %}
+{
+  "name": "Armory",
+  "class": "section-main-armory",
+  "settings": [
+    { "type": "paragraph", "content": "Pieces come from the class collections; the set bonus and Armory page live in Theme settings → Set bonus." },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Equip your Climber" },
+    { "type": "textarea", "id": "lore", "label": "Lore line", "default": "Pick your class, slot your gear, and walk out of the Armory dressed for the Spire." }
+  ],
+  "enabled_on": { "templates": ["page"] }
+}
+{% endschema %}
