@@ -1,0 +1,98 @@
+{%- comment -%}
+  "Complete the set": other pieces of the product's class (class:* tag → collection
+  `{settings.class_collection_prefix}{class}`). Falls back to Shopify product recommendations, fetched lazily.
+{%- endcomment -%}
+{%- liquid
+  assign card_sizes = '(min-width: 1100px) 22vw, (min-width: 750px) 30vw, 46vw'
+  assign limit = section.settings.limit
+-%}
+
+{%- if recommendations.performed -%}
+  {%- comment -%} Rendered through /recommendations/products?section_id=… {%- endcomment -%}
+  <div class="set-wrap" data-recommendations-result>
+    {%- if recommendations.products_count > 0 -%}
+      <div class="section-head">
+        <div class="section-head__text">
+          <h2 id="Set-{{ section.id }}">{{ section.settings.fallback_title | escape }}</h2>
+        </div>
+      </div>
+      <ul class="card-grid card-grid--4" role="list" aria-labelledby="Set-{{ section.id }}">
+        {%- for rec in recommendations.products limit: limit -%}
+          <li>{% render 'product-card', product: rec, sizes: card_sizes %}</li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </div>
+{%- else -%}
+  {%- liquid
+    assign t_class = ''
+    for tag in product.tags
+      assign tg = tag | downcase | strip
+      if tg contains 'class:'
+        assign t_class = tg | remove_first: 'class:' | strip
+      endif
+    endfor
+    assign set_collection = nil
+    assign set_count = 0
+    if t_class != blank
+      assign set_handle = settings.class_collection_prefix | append: t_class
+      assign set_collection = collections[set_handle]
+      for p in set_collection.products
+        if p.id != product.id
+          assign set_count = set_count | plus: 1
+        endif
+      endfor
+    endif
+  -%}
+
+  <section class="set section" aria-labelledby="Set-{{ section.id }}">
+    <div class="page-width">
+      {%- if set_count > 0 -%}
+        {%- assign class_key = 'classes.' | append: t_class | append: '.name' -%}
+        {%- assign class_name = class_key | t -%}
+        <div class="section-head">
+          <div class="section-head__text">
+            <h2 id="Set-{{ section.id }}">{{ 'products.set.title' | t: class: class_name }}</h2>
+            <p class="set__hint">
+              {{ 'products.set.hint' | t: class: class_name, count: settings.set_bonus_threshold, percent: settings.set_bonus_percent }}
+            </p>
+          </div>
+          {%- if settings.armory_page != blank -%}
+            <a class="btn btn--quiet" href="{{ settings.armory_page.url }}#{{ t_class }}">{{ 'products.set.armory' | t }} {% render 'icon', name: 'arrow-right', class: 'icon--sm' %}</a>
+          {%- endif -%}
+        </div>
+        <ul class="card-grid card-grid--4" role="list" aria-labelledby="Set-{{ section.id }}">
+          {%- assign shown = 0 -%}
+          {%- for p in set_collection.products -%}
+            {%- if p.id == product.id or shown >= limit -%}{%- continue -%}{%- endif -%}
+            {%- assign shown = shown | plus: 1 -%}
+            <li>{% render 'product-card', product: p, sizes: card_sizes, show_flavor: true %}</li>
+          {%- endfor -%}
+        </ul>
+      {%- elsif section.settings.show_fallback -%}
+        <product-recommendations data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ limit }}&intent=related"></product-recommendations>
+      {%- endif -%}
+    </div>
+  </section>
+{%- endif -%}
+
+{% stylesheet %}
+  product-recommendations { display: block; min-height: 1px; }
+  .set:has(product-recommendations.is-empty) { display: none; }
+  .set__hint { font-family: var(--font-display); color: var(--c-text-muted); }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Complete the set",
+  "class": "section-complete-the-set",
+  "settings": [
+    { "type": "range", "id": "limit", "label": "Products to show", "min": 2, "max": 8, "step": 1, "default": 4 },
+    { "type": "paragraph", "content": "The class collection prefix, set bonus and Armory page are in Theme settings → Set bonus." },
+    { "type": "checkbox", "id": "show_fallback", "label": "Show recommendations when the product has no class set", "default": true },
+    { "type": "text", "id": "fallback_title", "label": "Recommendations heading", "default": "More loot from the Spire" }
+  ],
+  "presets": [{ "name": "Complete the set" }],
+  "enabled_on": { "templates": ["product"] }
+}
+{% endschema %}

@@ -1,0 +1,176 @@
+{{ 'section-main-product.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'product.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign t_rarity = 'common'
+  assign t_class = ''
+  assign t_slot = ''
+  assign t_floor = ''
+  for tag in product.tags
+    assign tg = tag | downcase | strip
+    if tg contains 'rarity:'
+      assign t_rarity = tg | remove_first: 'rarity:' | strip
+    elsif tg contains 'class:'
+      assign t_class = tg | remove_first: 'class:' | strip
+    elsif tg contains 'slot:'
+      assign t_slot = tg | remove_first: 'slot:' | strip
+    elsif tg contains 'floor:'
+      assign t_floor = tg | remove_first: 'floor:' | strip
+    endif
+  endfor
+  assign form_id = 'ProductForm-' | append: section.id
+  assign tier_collection = nil
+  if t_floor != blank
+    for c in product.collections
+      if c.handle contains t_floor
+        assign tier_collection = c
+        break
+      endif
+    endfor
+  endif
+-%}
+
+<div class="page-width inspect" data-rarity="{{ t_rarity }}"{% if t_floor != blank %} data-tier="{{ t_floor }}"{% endif %}>
+  <nav class="breadcrumbs inspect__crumbs" aria-label="{{ 'general.breadcrumbs' | t }}">
+    <ol role="list">
+      <li><a href="{{ routes.root_url }}">{{ 'general.home' | t }}</a></li>
+      {%- if tier_collection != nil -%}
+        <li><a href="{{ tier_collection.url }}">{{ tier_collection.title | escape }}</a></li>
+      {%- elsif collection -%}
+        <li><a href="{{ collection.url }}">{{ collection.title | escape }}</a></li>
+      {%- endif -%}
+      <li><span aria-current="page">{{ product.title | escape }}</span></li>
+    </ol>
+  </nav>
+
+  <div class="inspect__grid">
+    <div class="inspect__media">
+      {% render 'product-media', product: product, section_id: section.id, current_variant: current_variant %}
+    </div>
+
+    <div class="inspect__side">
+      <product-form class="inspect__buy window window--rivets" data-section-id="{{ section.id }}">
+        {%- form 'product', product, id: form_id, class: 'inspect__form', novalidate: 'novalidate', data-product-form: '' -%}
+          {%- for block in section.blocks -%}
+            {%- case block.type -%}
+              {%- when 'rarity' -%}
+                <div class="inspect__tags" {{ block.shopify_attributes }}>
+                  {% render 'rarity-badge', product: product %}
+                  {%- if t_slot != blank -%}
+                    {%- assign slot_key = 'slots.' | append: t_slot -%}
+                    <span class="badge inspect__tag">{{ slot_key | t }}</span>
+                  {%- endif -%}
+                  {%- if t_class != blank -%}
+                    {%- assign class_key = 'classes.' | append: t_class | append: '.name' -%}
+                    <span class="badge inspect__tag">{{ class_key | t }}</span>
+                  {%- endif -%}
+                </div>
+              {%- when 'title' -%}
+                <h1 class="inspect__title" {{ block.shopify_attributes }}>{{ product.title | escape }}</h1>
+              {%- when 'price' -%}
+                <div class="inspect__price" data-product-price {{ block.shopify_attributes }}>
+                  {% render 'price', product: product, variant: current_variant %}
+                </div>
+                {%- if cart.taxes_included or shop.shipping_policy.body != blank -%}
+                  <p class="inspect__fineprint">
+                    {%- if cart.taxes_included -%}{{ 'products.product.taxes_included' | t }}{%- endif -%}
+                    {%- if shop.shipping_policy.body != blank %} {{ 'products.product.shipping_policy_html' | t: link: shop.shipping_policy.url }}{%- endif -%}
+                  </p>
+                {%- endif -%}
+              {%- when 'flavor' -%}
+                {%- assign flavor = product.metafields.custom.flavor_text.value -%}
+                {%- if flavor != blank -%}
+                  <p class="inspect__flavor" {{ block.shopify_attributes }}>&ldquo;{{ flavor | escape }}&rdquo;</p>
+                {%- endif -%}
+              {%- when 'variant_picker' -%}
+                <div class="inspect__variants" {{ block.shopify_attributes }}>
+                  {% render 'variant-picker', product: product, current_variant: current_variant, section_id: section.id, form_id: form_id %}
+                </div>
+              {%- when 'buy_buttons' -%}
+                <div class="inspect__actions" {{ block.shopify_attributes }}>
+                  <div class="qty inspect__qty">
+                    <button type="button" class="qty__btn js-only" data-qty="-1" aria-label="{{ 'products.product.quantity.decrease' | t: product: product.title | escape }}">{% render 'icon', name: 'minus', class: 'icon--sm' %}</button>
+                    <label class="visually-hidden" for="Quantity-{{ section.id }}">{{ 'products.product.quantity.label' | t }}</label>
+                    <input class="qty__input" type="number" id="Quantity-{{ section.id }}" name="quantity" value="1" min="1" step="1" inputmode="numeric">
+                    <button type="button" class="qty__btn js-only" data-qty="1" aria-label="{{ 'products.product.quantity.increase' | t: product: product.title | escape }}">{% render 'icon', name: 'plus', class: 'icon--sm' %}</button>
+                  </div>
+                  <button
+                    type="submit"
+                    name="add"
+                    class="btn btn--primary inspect__add"
+                    data-add-button
+                    {% unless current_variant.available %}disabled{% endunless %}
+                  >
+                    {% render 'icon', name: 'check', class: 'icon--sm inspect__add-check' %}
+                    <span data-add-label>
+                      {%- if current_variant.available -%}{{ 'products.product.add_to_cart' | t }}{%- else -%}{{ 'products.product.sold_out' | t }}{%- endif -%}
+                    </span>
+                  </button>
+                </div>
+                {%- if block.settings.show_dynamic_checkout -%}
+                  <div class="inspect__dynamic">{{ form | payment_button }}</div>
+                {%- endif -%}
+                <p class="form-message form-message--error inspect__error" role="alert" data-form-error hidden></p>
+                {%- if block.settings.note != blank -%}
+                  <p class="inspect__note">{{ block.settings.note | escape }}</p>
+                {%- endif -%}
+              {%- when '@app' -%}
+                {% render block %}
+            {%- endcase -%}
+          {%- endfor -%}
+        {%- endform -%}
+      </product-form>
+
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'item_stats' -%}
+          <div class="inspect__stats" {{ block.shopify_attributes }}>
+            {% render 'item-stats', product: product, slot: t_slot, class_name: t_class, tier: t_floor, title: block.settings.title %}
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+
+  {%- for block in section.blocks -%}
+    {%- if block.type == 'description' and product.description != blank -%}
+      <section class="inspect__lore window vellum" aria-labelledby="Lore-{{ section.id }}" {{ block.shopify_attributes }}>
+        <h2 class="inspect__lore-title" id="Lore-{{ section.id }}">{{ block.settings.title | escape }}</h2>
+        <div class="rte">{{ product.description }}</div>
+      </section>
+    {%- endif -%}
+  {%- endfor -%}
+</div>
+
+<script type="application/ld+json">
+  {{ product | structured_data }}
+</script>
+
+{% schema %}
+{
+  "name": "Item inspect",
+  "class": "section-main-product",
+  "blocks": [
+    { "type": "@app" },
+    { "type": "rarity", "name": "Rarity + tags", "limit": 1 },
+    { "type": "title", "name": "Title", "limit": 1 },
+    { "type": "price", "name": "Price", "limit": 1 },
+    { "type": "flavor", "name": "Flavor text", "limit": 1, "settings": [
+      { "type": "paragraph", "content": "Reads the product metafield custom.flavor_text." }
+    ] },
+    { "type": "variant_picker", "name": "Variant picker", "limit": 1 },
+    { "type": "buy_buttons", "name": "Quantity + buy buttons", "limit": 1, "settings": [
+      { "type": "checkbox", "id": "show_dynamic_checkout", "label": "Show dynamic checkout buttons", "default": false },
+      { "type": "text", "id": "note", "label": "Note under the button", "default": "Ships from the Guild hall in 2–4 days." }
+    ] },
+    { "type": "item_stats", "name": "Item stats", "limit": 1, "settings": [
+      { "type": "text", "id": "title", "label": "Heading", "default": "Item stats" },
+      { "type": "paragraph", "content": "Shows slot, class and floor tier from tags, plus the JSON metafield custom.item_stats: [{\"label\":\"Warmth\",\"value\":8,\"max\":10},{\"label\":\"Material\",\"value\":\"Cotton\"}]. Numbers become pip meters." }
+    ] },
+    { "type": "description", "name": "Lore (description)", "limit": 1, "settings": [
+      { "type": "text", "id": "title", "label": "Heading", "default": "Lore" }
+    ] }
+  ],
+  "settings": []
+}
+{% endschema %}

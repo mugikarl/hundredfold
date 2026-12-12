@@ -1,0 +1,76 @@
+{%- comment -%}
+  Item stats window. Accepts: product, slot, class_name, tier (tag values), title.
+  Reads custom.item_stats (JSON list of {label, value, max?}). Numeric values become
+  segmented pip meters; text values become label/value rows. Tag rows always follow,
+  so the panel is never empty.
+{%- endcomment -%}
+{%- liquid
+  assign stats = product.metafields.custom.item_stats.value
+  assign heading = title
+  if title == blank
+    assign heading = 'products.product.stats.title' | t
+  endif
+-%}
+  {%- capture meters -%}
+    {%- for stat in stats -%}
+      {%- liquid
+        assign num = stat.value | plus: 0
+        assign num_s = num | append: ''
+        assign val_s = stat.value | append: ''
+        if num_s != val_s or stat.label == blank
+          continue
+        endif
+        assign max = stat.max | default: 10 | plus: 0
+        if max < 1
+          assign max = 10
+        endif
+        if max > 20
+          assign max = 20
+        endif
+        assign filled = num | at_most: max | at_least: 0 | round
+      -%}
+      <li class="stats__meter">
+        <span class="stats__label" id="Stat-{{ product.id }}-{{ forloop.index }}">{{ stat.label | escape }}</span>
+        <span class="stats__pips" role="meter" aria-labelledby="Stat-{{ product.id }}-{{ forloop.index }}" aria-valuemin="0" aria-valuemax="{{ max }}" aria-valuenow="{{ num }}" aria-valuetext="{{ 'products.product.stats.value_of' | t: value: num, max: max }}" style="--max: {{ max }};">
+          {%- for i in (1..max) -%}<span class="stats__pip{% if i <= filled %} is-on{% endif %}"></span>{%- endfor -%}
+        </span>
+        <span class="stats__value tabular" aria-hidden="true">{{ num }}/{{ max }}</span>
+      </li>
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- capture rows -%}
+    {%- for stat in stats -%}
+      {%- liquid
+        assign num = stat.value | plus: 0
+        assign num_s = num | append: ''
+        assign val_s = stat.value | append: ''
+        if num_s == val_s or stat.label == blank or stat.value == blank
+          continue
+        endif
+      -%}
+      <div class="stats__row"><dt>{{ stat.label | escape }}</dt><dd>{{ stat.value | escape }}</dd></div>
+    {%- endfor -%}
+    {%- if slot != blank -%}
+      {%- assign slot_key = 'slots.' | append: slot -%}
+      <div class="stats__row"><dt>{{ 'products.product.stats.slot' | t }}</dt><dd>{{ slot_key | t }}</dd></div>
+    {%- endif -%}
+    {%- if class_name != blank -%}
+      {%- assign class_key = 'classes.' | append: class_name | append: '.name' -%}
+      <div class="stats__row"><dt>{{ 'products.product.stats.class' | t }}</dt><dd>{{ class_key | t }}</dd></div>
+    {%- endif -%}
+    {%- if tier != blank -%}
+      {%- assign tier_key = 'tiers.' | append: tier | append: '.name' -%}
+      <div class="stats__row" data-tier="{{ tier }}"><dt>{{ 'products.product.stats.tier' | t }}</dt><dd class="stats__tier">{{ tier_key | t }}</dd></div>
+    {%- endif -%}
+  {%- endcapture -%}
+{%- if meters != blank or rows != blank -%}
+  <section class="stats window window--rivets" aria-labelledby="Stats-{{ product.id }}">
+    <h2 class="stats__title" id="Stats-{{ product.id }}">{{ heading | escape }}</h2>
+    {%- if meters != blank -%}
+      <ul class="stats__meters" role="list">{{ meters }}</ul>
+    {%- endif -%}
+    {%- if rows != blank -%}
+      <dl class="stats__rows">{{ rows }}</dl>
+    {%- endif -%}
+  </section>
+{%- endif -%}

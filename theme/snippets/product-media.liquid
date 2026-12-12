@@ -1,0 +1,73 @@
+{%- comment -%}
+  Inspect stage + thumbnail slots. Accepts: product, section_id, current_variant.
+  Without JS: every media item sits in a scroll-snap strip. With JS (<product-gallery>):
+  one item on the stage, thumbnails switch it (arrow keys move between them).
+{%- endcomment -%}
+{%- liquid
+  assign featured = current_variant.featured_media | default: product.featured_media
+  assign media_count = product.media.size
+-%}
+<product-gallery class="gallery" data-section-id="{{ section_id }}">
+  <div class="gallery__stage">
+    {%- if media_count == 0 -%}
+      <div class="gallery__item is-active">
+        {{ 'product-1' | placeholder_svg_tag: 'gallery__placeholder' }}
+      </div>
+    {%- else -%}
+      <ul class="gallery__list" role="list" aria-label="{{ 'products.product.media.gallery' | t }}">
+        {%- for media in product.media -%}
+          {%- liquid
+            assign active = false
+            if featured and media.id == featured.id
+              assign active = true
+            elsif featured == blank and forloop.first
+              assign active = true
+            endif
+            assign alt = media.alt | default: product.title | escape
+            assign loading = 'lazy'
+            if active
+              assign loading = 'eager'
+            endif
+          -%}
+          <li class="gallery__item{% if active %} is-active{% endif %}" data-media-id="{{ media.id }}" data-media-type="{{ media.media_type }}">
+            {%- case media.media_type -%}
+              {%- when 'image' -%}
+                {{ media | image_url: width: 1600 | image_tag: widths: '400, 600, 800, 1000, 1200, 1600', sizes: '(min-width: 1100px) 46vw, (min-width: 750px) 50vw, 100vw', loading: loading, alt: alt, class: 'gallery__img' }}
+              {%- when 'video', 'external_video' -%}
+                {{ media | media_tag: image_size: '1200x', class: 'gallery__video' }}
+              {%- when 'model' -%}
+                {{ media | media_tag: image_size: '1200x', class: 'gallery__model' }}
+              {%- else -%}
+                {{ media | media_tag: class: 'gallery__img' }}
+            {%- endcase -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </div>
+
+  {%- if media_count > 1 -%}
+    <div class="gallery__thumbs js-only" role="group" aria-label="{{ 'products.product.media.thumbnails' | t }}">
+      {%- for media in product.media -%}
+        {%- liquid
+          assign current = false
+          if featured and media.id == featured.id
+            assign current = true
+          elsif featured == blank and forloop.first
+            assign current = true
+          endif
+        -%}
+        <button
+          type="button"
+          class="gallery__thumb slot"
+          data-thumb="{{ media.id }}"
+          aria-label="{{ 'products.product.media.show' | t: index: forloop.index, count: media_count }}"
+          {% if current %}aria-current="true"{% endif %}
+          tabindex="{% if current %}0{% else %}-1{% endif %}"
+        >
+          {{ media.preview_image | image_url: width: 200 | image_tag: widths: '100, 200', sizes: '6rem', loading: 'lazy', alt: '' }}
+        </button>
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+</product-gallery>

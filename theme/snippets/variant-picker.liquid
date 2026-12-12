@@ -1,0 +1,50 @@
+{%- comment -%}
+  Variant picker. Accepts: product, current_variant, section_id, form_id.
+  The <select name="id"> is the real input: without JS shoppers use it directly.
+  With JS (<variant-picker>) the option slots drive it and the select is hidden.
+{%- endcomment -%}
+{%- if product.has_only_default_variant -%}
+  <input type="hidden" name="id" value="{{ current_variant.id }}" form="{{ form_id }}">
+{%- else -%}
+  <variant-picker class="variants" data-section-id="{{ section_id }}" data-url="{{ product.url }}">
+    {%- for option in product.options_with_values -%}
+      <fieldset class="variants__option js-only">
+        <legend class="variants__legend">
+          {{ option.name | escape }}: <span class="variants__chosen" data-option-chosen>{{ option.selected_value | escape }}</span>
+        </legend>
+        <div class="variants__values">
+          {%- for value in option.values -%}
+            <input
+              class="variants__radio"
+              type="radio"
+              id="Option-{{ section_id }}-{{ option.position }}-{{ forloop.index }}"
+              name="option-{{ section_id }}-{{ option.position }}"
+              value="{{ value.name | escape }}"
+              data-option-position="{{ option.position }}"
+              {% if value.name == option.selected_value %}checked{% endif %}
+            >
+            <label class="variants__slot{% unless value.available %} is-unavailable{% endunless %}" for="Option-{{ section_id }}-{{ option.position }}-{{ forloop.index }}">
+              {{- value.name | escape -}}
+              <span class="visually-hidden" data-unavailable-note>{% unless value.available %} {{ 'products.product.unavailable_variant' | t }}{% endunless %}</span>
+            </label>
+          {%- endfor -%}
+        </div>
+      </fieldset>
+    {%- endfor -%}
+
+    <div class="field variants__fallback no-js-only">
+      <label class="field__label" for="VariantSelect-{{ section_id }}">{{ 'products.product.variant_label' | t }}</label>
+      <select class="select" id="VariantSelect-{{ section_id }}" name="id" form="{{ form_id }}" data-variant-select>
+        {%- for variant in product.variants -%}
+          <option value="{{ variant.id }}"{% if variant.id == current_variant.id %} selected{% endif %}{% unless variant.available %} disabled{% endunless %}>
+            {{- variant.title | escape }} – {{ variant.price | money }}{% unless variant.available %} ({{ 'products.product.sold_out' | t }}){% endunless -%}
+          </option>
+        {%- endfor -%}
+      </select>
+    </div>
+
+    <script type="application/json" data-variants>
+      {{ product.variants | json }}
+    </script>
+  </variant-picker>
+{%- endif -%}
