@@ -1,0 +1,186 @@
+{{ 'section-spire-hero.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'spire.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign tier_order = 'summit,frost,forge,archive,verdant' | split: ','
+  assign menu_blocks = section.blocks | where: 'type', 'menu_item'
+  assign tier_blocks = section.blocks | where: 'type', 'tier'
+  assign readout_template = 'sections.spire_hero.current_floor' | t: floor: '[floor]'
+-%}
+
+<spire-hero class="title-screen" data-section="{{ section.id }}">
+  <div class="title-screen__vista">
+    <div class="title-screen__sky" aria-hidden="true">
+      {%- if section.settings.background != blank -%}
+        {{ section.settings.background | image_url: width: 2400 | image_tag: class: 'title-screen__bgimg', widths: '800, 1200, 1600, 2400', sizes: '100vw', loading: 'eager', alt: '' }}
+      {%- endif -%}
+      {% render 'sky-scene', class: 'title-screen__scene' %}
+    </div>
+
+    {%- liquid
+      assign logo_full = section.settings.heading | remove: '|'
+      assign logo_lines = section.settings.heading | split: '|'
+    -%}
+    <div class="title-screen__title">
+      <h1 class="title-screen__logo">
+        <span class="visually-hidden">{{ logo_full | escape }}</span>
+        <span class="title-screen__logo-lines" aria-hidden="true">
+          {%- for line in logo_lines -%}<span>{{ line | escape }}</span>{%- endfor -%}
+        </span>
+      </h1>
+      {%- if section.settings.subtext != blank -%}
+        <p class="title-screen__sub">{{ section.settings.subtext | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    <div class="title-screen__stage">
+      <div class="title-screen__citadel">
+        {% render 'spire', class: 'title-screen__spire' %}
+        <img class="title-screen__pip pixel" src="{{ 'pip.svg' | asset_url }}" alt="" width="64" height="64" loading="eager">
+        {%- comment -%} One link per tier, laid over its floor band (geometry from the spire art, 320 x 440 units). Its plaque opens inside the floor. {%- endcomment -%}
+        <nav class="citadel-floors" aria-label="{{ 'sections.spire_hero.tiers_label' | t }}">
+          <ol class="citadel-floors__list" role="list">
+            {%- for key in tier_order -%}
+              {%- liquid
+                assign tier_block = nil
+                for block in tier_blocks
+                  if block.settings.tier == key
+                    assign tier_block = block
+                    break
+                  endif
+                endfor
+                assign name_key = 'tiers.' | append: key | append: '.name'
+                assign floors_key = 'tiers.' | append: key | append: '.floors'
+                assign tier_name = name_key | t
+                assign tier_floors = floors_key | t
+                assign tier_url = routes.collections_url
+                if tier_block != nil
+                  if tier_block.settings.label != blank
+                    assign tier_name = tier_block.settings.label | escape
+                  endif
+                  if tier_block.settings.collection != blank
+                    assign tier_url = tier_block.settings.collection.url
+                  endif
+                endif
+                case key
+                  when 'summit'
+                    assign band = '--x:41.5625%;--y:0%;--w:17.1875%;--h:23.1818%;--py:62%'
+                  when 'frost'
+                    assign band = '--x:32.5%;--y:23.1818%;--w:35%;--h:10.9091%;--py:50%'
+                  when 'forge'
+                    assign band = '--x:25.9375%;--y:34.0909%;--w:48.125%;--h:11.3636%;--py:50%'
+                  when 'archive'
+                    assign band = '--x:19.375%;--y:45.4545%;--w:61.25%;--h:11.3636%;--py:50%'
+                  else
+                    assign band = '--x:13.4375%;--y:56.8182%;--w:73.125%;--h:31.5909%;--py:20%'
+                endcase
+              -%}
+              <li class="citadel-floor tier-ticks__item" data-tier="{{ key }}" style="{{ band }}" {% if tier_block %}{{ tier_block.shopify_attributes }}{% endif %}>
+                <a class="citadel-floor__link" href="{{ tier_url }}" data-tier-link="{{ key }}">
+                  <span class="floor-plaque">
+                    <span class="floor-plaque__floors"><span class="floor-plaque__gem" aria-hidden="true"></span>{{ tier_floors }}</span>
+                    <span class="floor-plaque__name">{{ tier_name }}</span>
+                    <span class="floor-plaque__enter" aria-hidden="true">{{ 'sections.spire_hero.enter_floor' | t }}</span>
+                  </span>
+                </a>
+              </li>
+            {%- endfor -%}
+          </ol>
+        </nav>
+      </div>
+    </div>
+
+    <nav class="title-menu window window--rivets" aria-label="{{ 'sections.spire_hero.menu_label' | t }}">
+      <ul class="title-menu__list" role="list">
+        {%- for block in menu_blocks -%}
+          <li {{ block.shopify_attributes }}>
+            <a class="title-menu__item{% if block.settings.primary %} is-primary{% endif %}" href="{{ block.settings.link | default: routes.all_products_collection_url }}">
+              <span class="title-menu__label">{{ block.settings.label | escape }}</span>
+              {%- if block.settings.show_cart_count -%}
+                <span class="title-menu__count tabular" data-cart-count>{{ cart.item_count }}</span>
+              {%- endif -%}
+              {%- if block.settings.tag != blank -%}
+                <span class="title-menu__tag">{{ block.settings.tag | escape }}</span>
+              {%- endif -%}
+            </a>
+          </li>
+        {%- endfor -%}
+      </ul>
+      <p class="title-screen__cue" aria-hidden="true">
+        <span>{{ 'sections.spire_hero.scroll_cue' | t }}</span>
+        <span class="title-screen__readout tabular" data-floor-readout data-template="{{ readout_template | escape }}"></span>
+      </p>
+    </nav>
+
+    <span class="title-screen__bank" aria-hidden="true"></span>
+    <span class="title-screen__fade" aria-hidden="true"></span>
+  </div>
+
+</spire-hero>
+
+{% schema %}
+{
+  "name": "Title screen hero",
+  "tag": "section",
+  "class": "section-spire-hero",
+  "limit": 1,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Logotype", "default": "Hundred|fold", "info": "Use | to break the logotype onto a second line." },
+    { "type": "text", "id": "subtext", "label": "Subtitle", "default": "Official merch of the Climbers' Guild" },
+    { "type": "image_picker", "id": "background", "label": "Background image", "info": "Optional. Blended into the dusk sky at low strength." }
+  ],
+  "blocks": [
+    {
+      "type": "menu_item",
+      "name": "Menu item",
+      "limit": 6,
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "default": "Shop the drop" },
+        { "type": "url", "id": "link", "label": "Link" },
+        { "type": "text", "id": "tag", "label": "Tag", "info": "Short flag shown after the label, e.g. NEW" },
+        { "type": "checkbox", "id": "primary", "label": "Primary action (cursor rests here)", "default": false },
+        { "type": "checkbox", "id": "show_cart_count", "label": "Show cart count", "default": false }
+      ]
+    },
+    {
+      "type": "tier",
+      "name": "Floor tier sign",
+      "limit": 5,
+      "settings": [
+        {
+          "type": "select",
+          "id": "tier",
+          "label": "Tier",
+          "options": [
+            { "value": "verdant", "label": "Verdant Halls (1–25)" },
+            { "value": "archive", "label": "Sunken Archive (26–50)" },
+            { "value": "forge", "label": "Ashen Forge (51–75)" },
+            { "value": "frost", "label": "Frostcrown (76–99)" },
+            { "value": "summit", "label": "Summit (100)" }
+          ],
+          "default": "verdant"
+        },
+        { "type": "text", "id": "label", "label": "Name override" },
+        { "type": "collection", "id": "collection", "label": "Collection" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Title screen hero",
+      "blocks": [
+        { "type": "menu_item", "settings": { "label": "Shop the drop", "tag": "New", "primary": true } },
+        { "type": "menu_item", "settings": { "label": "Choose your class" } },
+        { "type": "menu_item", "settings": { "label": "Floors of the Spire" } },
+        { "type": "menu_item", "settings": { "label": "Enter the Armory" } },
+        { "type": "menu_item", "settings": { "label": "Inventory", "show_cart_count": true } },
+        { "type": "tier", "settings": { "tier": "verdant" } },
+        { "type": "tier", "settings": { "tier": "archive" } },
+        { "type": "tier", "settings": { "tier": "forge" } },
+        { "type": "tier", "settings": { "tier": "frost" } },
+        { "type": "tier", "settings": { "tier": "summit" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

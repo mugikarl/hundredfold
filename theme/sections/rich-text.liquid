@@ -1,0 +1,70 @@
+<div class="page-width page-width--narrow section rich-text rich-text--{{ section.settings.align }}">
+  {%- for block in section.blocks -%}
+    {%- case block.type -%}
+      {%- when 'heading' -%}
+        <h2 class="rich-text__heading" {{ block.shopify_attributes }}>{{ block.settings.heading | escape }}</h2>
+      {%- when 'text' -%}
+        <div class="rte rich-text__text{% if block.settings.lore %} lore{% endif %}" {{ block.shopify_attributes }}>{{ block.settings.text }}</div>
+      {%- when 'button' -%}
+        {%- if block.settings.label != blank -%}
+          <a class="btn btn--{{ block.settings.style }}" href="{{ block.settings.link | default: routes.all_products_collection_url }}" {{ block.shopify_attributes }}>{{ block.settings.label | escape }}</a>
+        {%- endif -%}
+    {%- endcase -%}
+  {%- endfor -%}
+</div>
+
+{% stylesheet %}
+  .rich-text { display: grid; gap: var(--sp-5); justify-items: start; }
+  .rich-text--center { justify-items: center; text-align: center; }
+  .rich-text--center .rte { margin-inline: auto; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Rich text",
+  "settings": [
+    {
+      "type": "select",
+      "id": "align",
+      "label": "Alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" }
+      ],
+      "default": "center"
+    }
+  ],
+  "blocks": [
+    { "type": "heading", "name": "Heading", "settings": [ { "type": "text", "id": "heading", "label": "Heading", "default": "A notice from the Guild" } ] },
+    {
+      "type": "text",
+      "name": "Text",
+      "settings": [
+        { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Share the story of your shop.</p>" },
+        { "type": "checkbox", "id": "lore", "label": "Lore style (italic serif)", "default": false }
+      ]
+    },
+    {
+      "type": "button",
+      "name": "Button",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "default": "Shop all" },
+        { "type": "url", "id": "link", "label": "Link" },
+        {
+          "type": "select",
+          "id": "style",
+          "label": "Style",
+          "options": [
+            { "value": "primary", "label": "Primary" },
+            { "value": "ghost", "label": "Outline" }
+          ],
+          "default": "primary"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Rich text", "blocks": [ { "type": "heading" }, { "type": "text" } ] }
+  ]
+}
+{% endschema %}

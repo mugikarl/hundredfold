@@ -1,0 +1,139 @@
+{{ 'section-patch-notes.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign blog = section.settings.blog
+  assign use_blog = false
+  if blog != blank and blog.articles_count > 0
+    assign use_blog = true
+  endif
+-%}
+
+<section class="patch-notes section" aria-labelledby="PatchNotes-{{ section.id }}">
+  <div class="page-width">
+    <div class="section-head">
+      <div class="section-head__text">
+        <h2 id="PatchNotes-{{ section.id }}">{{ section.settings.title | escape }}</h2>
+        {%- if section.settings.subtitle != blank -%}<p class="lore">{{ section.settings.subtitle | escape }}</p>{%- endif -%}
+      </div>
+      {%- if use_blog -%}
+        <a class="btn btn--quiet" href="{{ blog.url }}">{{ 'sections.patch_notes.all' | t }} {% render 'icon', name: 'arrow-right', class: 'icon--sm' %}</a>
+      {%- endif -%}
+    </div>
+
+    <ol class="patch-log" role="list">
+      {%- if use_blog -%}
+        {%- for article in blog.articles limit: section.settings.count -%}
+          {%- liquid
+            assign version = ''
+            for tag in article.tags
+              assign first = tag | slice: 0 | downcase
+              if first == 'v'
+                assign version = tag
+                break
+              endif
+            endfor
+            if version == blank
+              assign n = blog.articles_count | minus: forloop.index0
+              assign version = 'v1.' | append: n | append: '.0'
+            endif
+          -%}
+          <li class="patch window">
+            <div class="patch__meta">
+              <span class="visually-hidden">{{ 'sections.patch_notes.version' | t }}</span>
+              <span class="patch__version">{{ version | escape }}</span>
+              <span class="patch__date">{{ article.published_at | time_tag: format: 'date' }}</span>
+            </div>
+            <div class="patch__body">
+              <h3 class="patch__title"><a class="link" href="{{ article.url }}">{{ article.title | escape }}</a></h3>
+              <div class="patch__changes rte">
+                {%- if article.excerpt != blank -%}{{ article.excerpt }}{%- else -%}{{ article.content | truncatewords: 60 }}{%- endif -%}
+              </div>
+              <a class="btn btn--quiet patch__more" href="{{ article.url }}">{{ 'sections.patch_notes.read' | t }}</a>
+            </div>
+          </li>
+        {%- endfor -%}
+      {%- else -%}
+        {%- for block in section.blocks limit: section.settings.count -%}
+          <li class="patch window" {{ block.shopify_attributes }}>
+            <div class="patch__meta">
+              <span class="visually-hidden">{{ 'sections.patch_notes.version' | t }}</span>
+              <span class="patch__version">{{ block.settings.version | escape }}</span>
+              {%- if block.settings.date != blank -%}<span class="patch__date">{{ block.settings.date | escape }}</span>{%- endif -%}
+            </div>
+            <div class="patch__body">
+              <h3 class="patch__title">{{ block.settings.title | escape }}</h3>
+              {%- assign lines = block.settings.changes | newline_to_br | split: '<br />' -%}
+              <ul class="patch__list" role="list">
+                {%- for raw in lines -%}
+                  {%- assign line = raw | strip -%}
+                  {%- if line == blank -%}{%- continue -%}{%- endif -%}
+                  {%- liquid
+                    assign mark = line | slice: 0
+                    assign kind = 'note'
+                    assign kind_label = ''
+                    assign glyph = mark
+                    case mark
+                      when '+'
+                        assign kind = 'added'
+                        assign kind_label = 'sections.patch_notes.added' | t
+                      when '~'
+                        assign kind = 'changed'
+                        assign kind_label = 'sections.patch_notes.changed' | t
+                        assign glyph = '*'
+                      when '-'
+                        assign kind = 'removed'
+                        assign kind_label = 'sections.patch_notes.removed' | t
+                    endcase
+                    assign text = line
+                    if kind != 'note'
+                      assign text = line | remove_first: mark | strip
+                      assign prefix = kind_label | append: ':'
+                      assign text = text | remove_first: prefix | strip
+                    endif
+                  -%}
+                  <li class="patch__change patch__change--{{ kind }}">
+                    {%- if kind != 'note' -%}
+                      <span class="patch__mark" aria-hidden="true">{{ glyph }}</span>
+                      <span class="patch__kind">{{ kind_label }}:</span>
+                    {%- endif -%}
+                    <span>{{ text | escape }}</span>
+                  </li>
+                {%- endfor -%}
+              </ul>
+              {%- if block.settings.link != blank -%}
+                <a class="btn btn--quiet patch__more" href="{{ block.settings.link }}">{{ 'sections.patch_notes.read' | t }}</a>
+              {%- endif -%}
+            </div>
+          </li>
+        {%- endfor -%}
+      {%- endif -%}
+    </ol>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Patch notes",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Title", "default": "Patch notes" },
+    { "type": "text", "id": "subtitle", "label": "Subtitle", "default": "What changed in the Guild stores." },
+    { "type": "blog", "id": "blog", "label": "Blog", "info": "Tag an article with its version (e.g. v1.4.0). Without a blog, the static notes below are shown." },
+    { "type": "range", "id": "count", "label": "Notes to show", "min": 1, "max": 6, "step": 1, "default": 3 }
+  ],
+  "blocks": [
+    {
+      "type": "note",
+      "name": "Static note",
+      "settings": [
+        { "type": "text", "id": "version", "label": "Version", "default": "v1.0.0" },
+        { "type": "text", "id": "date", "label": "Date", "default": "Dec 2026" },
+        { "type": "text", "id": "title", "label": "Title", "default": "The Spire opens its stores" },
+        { "type": "textarea", "id": "changes", "label": "Changes", "info": "One per line. Start with + (added), ~ (changed) or - (removed).", "default": "+ Added: Ashen Forge Hoodie\n~ Changed: Pip plush now 20% fluffier\n- Removed: Cursed socks of the 13th floor" },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ],
+  "presets": [ { "name": "Patch notes", "blocks": [ { "type": "note" } ] } ]
+}
+{% endschema %}

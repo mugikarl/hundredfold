@@ -1,0 +1,102 @@
+{{ 'section-floor-tiers.css' | asset_url | stylesheet_tag }}
+
+<section class="floor-tiers section" id="floors" aria-labelledby="FloorTiers-{{ section.id }}">
+  <div class="page-width">
+    <div class="section-head">
+      <div class="section-head__text">
+        <h2 id="FloorTiers-{{ section.id }}">{{ section.settings.title | escape }}</h2>
+        {%- if section.settings.subtitle != blank -%}<p class="lore">{{ section.settings.subtitle | escape }}</p>{%- endif -%}
+      </div>
+    </div>
+
+    <ol class="floor-tiers__steps" role="list">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign key = block.settings.tier
+          assign name_key = 'tiers.' | append: key | append: '.name'
+          assign floors_key = 'tiers.' | append: key | append: '.floors'
+          assign tier_name = block.settings.label | escape
+          if block.settings.label == blank
+            assign tier_name = name_key | t
+          endif
+          assign tier_floors = floors_key | t
+          assign collection = block.settings.collection
+          assign emblem = 'emblem-' | append: key | append: '.svg'
+          assign sealed = false
+          if collection == blank or collection.all_products_count == 0
+            if key == 'summit'
+              assign sealed = true
+            endif
+          endif
+          assign tier_url = routes.collections_url
+          if collection != blank
+            assign tier_url = collection.url
+          endif
+        -%}
+        <li class="floor-step" data-tier="{{ key }}" style="--step: {{ forloop.index0 }};" {{ block.shopify_attributes }}>
+          <a class="floor-step__link window{% if sealed %} is-sealed{% endif %}" href="{{ tier_url }}">
+            <span class="floor-step__floors">{{ tier_floors }}</span>
+            <span class="floor-step__plinth slot"><img class="floor-step__emblem pixel" src="{{ emblem | asset_url }}" alt="" width="64" height="64" loading="lazy"></span>
+            <span class="floor-step__name">{{ tier_name }}</span>
+            {%- if sealed -%}
+              <span class="floor-step__count">{{ 'sections.floor_tiers.sealed' | t }}</span>
+              <span class="floor-step__hint">{{ 'sections.floor_tiers.sealed_text' | t }}</span>
+            {%- else -%}
+              {%- if collection != blank -%}
+                <span class="floor-step__count">{{ 'sections.floor_tiers.items' | t: count: collection.all_products_count }}</span>
+              {%- endif -%}
+              <span class="floor-step__enter">{{ 'sections.floor_tiers.enter' | t }} {% render 'icon', name: 'arrow-right', class: 'icon--sm' %}</span>
+            {%- endif -%}
+          </a>
+        </li>
+      {%- endfor -%}
+    </ol>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Floor tiers",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Title", "default": "Shop by floor" },
+    { "type": "text", "id": "subtitle", "label": "Subtitle", "default": "Five tiers, five climates, one tower. The higher you go, the rarer the gear." }
+  ],
+  "max_blocks": 5,
+  "blocks": [
+    {
+      "type": "tier",
+      "name": "Floor tier",
+      "settings": [
+        {
+          "type": "select",
+          "id": "tier",
+          "label": "Tier",
+          "options": [
+            { "value": "verdant", "label": "Verdant Halls (1–25)" },
+            { "value": "archive", "label": "Sunken Archive (26–50)" },
+            { "value": "forge", "label": "Ashen Forge (51–75)" },
+            { "value": "frost", "label": "Frostcrown (76–99)" },
+            { "value": "summit", "label": "Summit (100)" }
+          ],
+          "default": "verdant"
+        },
+        { "type": "text", "id": "label", "label": "Name override" },
+        { "type": "collection", "id": "collection", "label": "Collection" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Floor tiers",
+      "blocks": [
+        { "type": "tier", "settings": { "tier": "verdant" } },
+        { "type": "tier", "settings": { "tier": "archive" } },
+        { "type": "tier", "settings": { "tier": "forge" } },
+        { "type": "tier", "settings": { "tier": "frost" } },
+        { "type": "tier", "settings": { "tier": "summit" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

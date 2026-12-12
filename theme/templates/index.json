@@ -1,0 +1,288 @@
+{
+  "sections": {
+    "hero": {
+      "type": "spire-hero",
+      "blocks": {
+        "m1": {
+          "type": "menu_item",
+          "settings": {
+            "label": "Browse the loot",
+            "primary": true,
+            "link": "shopify://collections/all"
+          }
+        },
+        "m2": {
+          "type": "menu_item",
+          "settings": {
+            "label": "Choose your class",
+            "link": "/#classes"
+          }
+        },
+        "m3": {
+          "type": "menu_item",
+          "settings": {
+            "label": "Floors of the Spire",
+            "link": "/#floors"
+          }
+        },
+        "m4": {
+          "type": "menu_item",
+          "settings": {
+            "label": "Enter the Armory",
+            "link": "/pages/armory"
+          }
+        },
+        "m5": {
+          "type": "menu_item",
+          "settings": {
+            "label": "Inventory",
+            "show_cart_count": true,
+            "link": "/cart"
+          }
+        },
+        "t1": {
+          "type": "tier",
+          "settings": {
+            "tier": "verdant",
+            "collection": "verdant-halls"
+          }
+        },
+        "t2": {
+          "type": "tier",
+          "settings": {
+            "tier": "archive",
+            "collection": "sunken-archive"
+          }
+        },
+        "t3": {
+          "type": "tier",
+          "settings": {
+            "tier": "forge",
+            "collection": "ashen-forge"
+          }
+        },
+        "t4": {
+          "type": "tier",
+          "settings": {
+            "tier": "frost",
+            "collection": "frostcrown"
+          }
+        },
+        "t5": {
+          "type": "tier",
+          "settings": {
+            "tier": "summit",
+            "collection": "the-summit"
+          }
+        }
+      },
+      "block_order": [
+        "m1",
+        "m2",
+        "m3",
+        "m4",
+        "m5",
+        "t1",
+        "t2",
+        "t3",
+        "t4",
+        "t5"
+      ],
+      "settings": {
+        "heading": "Hundred|fold",
+        "subtext": "Official merch of the Climbers' Guild"
+      }
+    },
+    "quests": {
+      "type": "quest-board",
+      "blocks": {
+        "vanguard": {
+          "type": "bounty",
+          "settings": {
+            "class": "vanguard"
+          }
+        },
+        "arcanist": {
+          "type": "bounty",
+          "settings": {
+            "class": "arcanist"
+          }
+        },
+        "warden": {
+          "type": "bounty",
+          "settings": {
+            "class": "warden"
+          }
+        },
+        "chaplain": {
+          "type": "bounty",
+          "settings": {
+            "class": "chaplain"
+          }
+        }
+      },
+      "block_order": [
+        "vanguard",
+        "arcanist",
+        "warden",
+        "chaplain"
+      ],
+      "settings": {
+        "title": "Guild bounties",
+        "subtitle": "Pinned by the Quartermaster. Gear up as one class and the Guild pays you back."
+      }
+    },
+    "classes": {
+      "type": "class-select",
+      "blocks": {
+        "vanguard": {
+          "type": "class",
+          "settings": {
+            "class": "vanguard",
+            "accent": "#c95a4a",
+            "link": "shopify://collections/class-vanguard",
+            "lore": "First through the door, last to fall back. The Vanguard holds the line so others can climb."
+          }
+        },
+        "arcanist": {
+          "type": "class",
+          "settings": {
+            "class": "arcanist",
+            "accent": "#a383e6",
+            "link": "shopify://collections/class-arcanist",
+            "lore": "Reads the Spire's runes like a ledger. Every floor is a puzzle; every guardian, a footnote."
+          }
+        },
+        "warden": {
+          "type": "class",
+          "settings": {
+            "class": "warden",
+            "accent": "#c49a6c",
+            "link": "shopify://collections/class-warden",
+            "lore": "Sees the trap before it springs. A Warden's arrow has ended more climbs than any sword."
+          }
+        },
+        "chaplain": {
+          "type": "class",
+          "settings": {
+            "class": "chaplain",
+            "accent": "#efe0b0",
+            "link": "shopify://collections/class-chaplain",
+            "lore": "Keeps the lantern lit in the dark between floors. No Chaplain, no second attempt."
+          }
+        }
+      },
+      "block_order": [
+        "vanguard",
+        "arcanist",
+        "warden",
+        "chaplain"
+      ],
+      "settings": {
+        "title": "Choose your class",
+        "subtitle": "Every Climber walks one path up the Spire. Wear yours."
+      }
+    },
+    "tiers": {
+      "type": "floor-tiers",
+      "blocks": {
+        "t1": {
+          "type": "tier",
+          "settings": {
+            "tier": "verdant",
+            "collection": "verdant-halls"
+          }
+        },
+        "t2": {
+          "type": "tier",
+          "settings": {
+            "tier": "archive",
+            "collection": "sunken-archive"
+          }
+        },
+        "t3": {
+          "type": "tier",
+          "settings": {
+            "tier": "forge",
+            "collection": "ashen-forge"
+          }
+        },
+        "t4": {
+          "type": "tier",
+          "settings": {
+            "tier": "frost",
+            "collection": "frostcrown"
+          }
+        },
+        "t5": {
+          "type": "tier",
+          "settings": {
+            "tier": "summit",
+            "collection": "the-summit"
+          }
+        }
+      },
+      "block_order": [
+        "t1",
+        "t2",
+        "t3",
+        "t4",
+        "t5"
+      ],
+      "settings": {
+        "title": "Shop by floor",
+        "subtitle": "Five tiers, five climates, one tower. The higher you go, the rarer the gear."
+      }
+    },
+    "patch": {
+      "type": "patch-notes",
+      "blocks": {
+        "n1": {
+          "type": "note",
+          "settings": {
+            "version": "v1.4.0",
+            "date": "Dec 2026",
+            "title": "The Ashen Forge update",
+            "changes": "+ Added: Ashen Forge Hoodie\n+ Added: Forge-Warden Plush (Floor 75 guardian)\n~ Changed: Floor Progress now shows your climb in the cart\n- Removed: Free shipping below Floor 100. Reach the Summit instead"
+          }
+        },
+        "n2": {
+          "type": "note",
+          "settings": {
+            "version": "v1.3.0",
+            "date": "Nov 2026",
+            "title": "Sunken Archive restock",
+            "changes": "+ Added: Tidebound Arcanist Cloak\n+ Added: Archive Keycap Set\n~ Changed: Pip plush now 20% fluffier"
+          }
+        },
+        "n3": {
+          "type": "note",
+          "settings": {
+            "version": "v1.2.0",
+            "date": "Oct 2026",
+            "title": "The Armory opens",
+            "changes": "+ Added: Equip Your Climber, the loadout builder\n+ Added: Set Bonus. Equip 4 pieces of one class for 15% off"
+          }
+        }
+      },
+      "block_order": [
+        "n1",
+        "n2",
+        "n3"
+      ],
+      "settings": {
+        "title": "Patch notes",
+        "subtitle": "What changed in the Guild stores.",
+        "blog": "patch-notes",
+        "count": 3
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "quests",
+    "classes",
+    "tiers",
+    "patch"
+  ]
+}

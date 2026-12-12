@@ -1,0 +1,317 @@
+/* Title screen hero: the store opens like the game.
+   The Citadel stands centred in a dusk vista at an integer art scale (--u px per art pixel),
+   the HUNDREDFOLD title and the main menu sit underneath it. */
+.title-screen {
+  --u: 1px;
+  position: relative;
+  display: block;
+  isolation: isolate;
+}
+@media (min-width: 990px) { .title-screen { --u: 2px; } }
+@media (min-width: 1600px) and (min-height: 1250px) { .title-screen { --u: 3px; } }
+
+/* ---------- Vista: sky, citadel, horizon bank ---------- */
+.title-screen__vista {
+  position: relative;
+  overflow: hidden;
+  padding: calc(14 * var(--u)) 0 calc(60 * var(--u));
+}
+.title-screen__sky { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: #1d1a16; }
+.title-screen__scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.title-screen__bgimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.16; mix-blend-mode: luminosity; }
+
+/* Dark cumulus banked on the horizon, behind the citadel: the keel hangs over a dark cloud sea.
+   Its bottom sits on the scene's ground line (34/240 of the bottom-anchored, cover-scaled sky). */
+.title-screen__bank {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(max(14.1667%, 8.5vw) - 4 * var(--u));
+  z-index: 0;
+  height: calc(72 * var(--u));
+  background: url("cloud-bank.svg") repeat-x 0 100% / calc(400 * var(--u)) 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+  animation: bank-drift 400s linear infinite;
+}
+@keyframes bank-drift { to { background-position-x: calc(-400 * var(--u)); } }
+
+/* the vista dissolves into the page in a dithered band */
+.title-screen__fade {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
+  height: calc(var(--px) * 6);
+  background-image: repeating-conic-gradient(var(--c-bg) 0 25%, transparent 0 50%);
+  background-size: calc(var(--px) * 2) calc(var(--px) * 2);
+  box-shadow: 0 calc(var(--px) * 3) 0 var(--c-bg);
+}
+
+.title-screen__stage { position: relative; z-index: 1; display: flex; justify-content: center; }
+.title-screen__citadel {
+  position: relative;
+  flex: none;
+  width: calc(320 * var(--u));
+  height: calc(440 * var(--u));
+}
+.title-screen__spire { display: block; width: 100%; height: 100%; overflow: visible; image-rendering: pixelated; }
+.title-screen__pip {
+  position: absolute;
+  left: 2%;
+  bottom: 34%;
+  z-index: 2;
+  width: calc(var(--px) * 12);
+  height: auto;
+  animation: pip-bob 1.6s steps(2, jump-none) infinite;
+}
+
+/* ---------- The citadel's art ---------- */
+.spire__win { stroke: #55555d; }
+/* Dusk-lit clouds drift in front of the hull, dark ones behind it; all roam across the whole vista and back (alternate + ease-in-out: they slow, turn, return). */
+.spire__cloud {
+  animation: cloud-roam var(--dur, 90s) ease-in-out var(--delay, 0s) infinite alternate;
+  will-change: transform;
+}
+@keyframes cloud-roam {
+  from { transform: translateX(var(--from, 0px)); }
+  to { transform: translateX(var(--to, 0px)); }
+}
+.spire__tier[data-tier="verdant"] { --tier: var(--tier-verdant); }
+.spire__tier[data-tier="archive"] { --tier: var(--tier-archive); }
+.spire__tier[data-tier="forge"] { --tier: var(--tier-forge); }
+.spire__tier[data-tier="frost"] { --tier: var(--tier-frost); }
+.spire__tier[data-tier="summit"] { --tier: var(--tier-summit); }
+.spire__tier { transition: filter 160ms steps(2, end); }
+.spire__tier.is-lit .spire__win { stroke: color-mix(in srgb, var(--tier) 30%, #5c5b5e); }
+.spire.is-focusing .spire__tier.is-focus .spire__win { stroke: color-mix(in srgb, var(--tier) 70%, #6a696c); }
+.spire.is-focusing .spire__tier:not(.is-focus),
+.spire.is-focusing .spire__debris { filter: brightness(0.5); }
+.no-js .spire__win { stroke: #5c5b5e; }
+
+/* ---------- Floor links: each covers its tier's band; the plaque opens inside the floor ---------- */
+.citadel-floors__list { list-style: none; margin: 0; padding: 0; }
+.citadel-floor {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  z-index: 3;
+}
+.citadel-floor__link {
+  position: absolute;
+  inset: 0;
+  color: var(--c-text);
+  text-decoration: none;
+  outline: none;
+}
+.floor-plaque {
+  position: absolute;
+  left: 50%;
+  top: var(--py, 50%);
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--px) * 0.5);
+  min-width: max-content;
+  padding: calc(var(--px) * 2) calc(var(--px) * 4);
+  background: var(--c-bg-deep);
+  text-align: center;
+  white-space: nowrap;
+  box-shadow:
+    0 0 0 var(--px) var(--tier),
+    0 0 0 calc(var(--px) * 2) var(--c-outline),
+    calc(var(--px) * 2) calc(var(--px) * 2) 0 calc(var(--px) * 2) rgba(0, 0, 0, 0.5);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.floor-plaque__floors {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--px) * 2);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tier);
+}
+.floor-plaque__gem {
+  width: calc(var(--px) * 2);
+  height: calc(var(--px) * 2);
+  background: var(--tier);
+  box-shadow: 0 0 0 calc(var(--px) * 0.5) var(--c-outline);
+}
+.floor-plaque__name { font-size: var(--fs-lg); line-height: 1.1; color: var(--c-text); }
+.floor-plaque__enter {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--px) * 2);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-gold);
+}
+.floor-plaque__enter::after {
+  content: "";
+  width: calc(var(--px) * 2);
+  height: calc(var(--px) * 3.5);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 7' shape-rendering='crispEdges'%3E%3Cpath fill='%23d9822b' d='M0 0h1v7H0zM1 1h1v5H1zM2 2h1v3H2zM3 3h1v1H3z'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+  image-rendering: pixelated;
+}
+/* The summit plaque names a single floor: keep it tight to the keep */
+.citadel-floor[data-tier="summit"] .floor-plaque__name { font-size: var(--fs-base); }
+
+/* Pointer devices: plaques stay shut until a floor is hovered or focused */
+@media (hover: hover) and (pointer: fine) {
+  .floor-plaque {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + var(--px) * 2));
+    transition: opacity 140ms steps(2, end), transform 140ms steps(2, end);
+  }
+  .citadel-floor.is-revealed .floor-plaque,
+  .citadel-floor__link:hover .floor-plaque,
+  .citadel-floor__link:focus-visible .floor-plaque {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+.citadel-floor__link:focus-visible .floor-plaque { box-shadow: 0 0 0 var(--px) var(--c-ember), 0 0 0 calc(var(--px) * 2) var(--c-outline), calc(var(--px) * 2) calc(var(--px) * 2) 0 calc(var(--px) * 2) rgba(0, 0, 0, 0.5); }
+/* Touch screens: the floors are plain tap targets; the plaques stay out of the art (the floor tiers section lists them) */
+@media (hover: none), (pointer: coarse) {
+  .floor-plaque { position: absolute; width: 1px; height: 1px; min-width: 0; padding: 0; overflow: hidden; clip-path: inset(50%); box-shadow: none; }
+}
+
+/* ---------- Triptych: title left, citadel centre, menu right, all inside the vista ----------
+   Below 1280px the gutters are too narrow, so the three panels stack: title, citadel, menu. */
+.title-screen__vista {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  row-gap: var(--sp-5);
+}
+.title-screen__title,
+.title-menu { position: relative; z-index: 4; }
+.title-screen__title { display: grid; justify-items: center; gap: var(--sp-3); text-align: center; padding-inline: var(--sp-4); }
+.title-screen__logo-lines { display: grid; }
+.title-menu { width: min(24rem, calc(100% - 2 * var(--sp-4))); }
+
+@media (min-width: 1280px) {
+  .title-screen__vista {
+    --gap: var(--sp-6);
+    grid-template-columns: minmax(0, 1fr) calc(320 * var(--u)) minmax(0, 1fr);
+    align-items: start;
+    column-gap: var(--gap);
+    padding-inline: var(--sp-6);
+  }
+  .title-screen__title,
+  .title-screen__stage,
+  .title-menu { grid-row: 1; }
+  /* both panels sit on the middle floors (art rows ~105-150), hugging the citadel column */
+  .title-screen__title { grid-column: 1; justify-self: end; justify-items: start; text-align: left; padding: 0; margin-top: calc(118 * var(--u)); }
+  /* the logotype is sized to its gutter: "HUNDRED" is ~4.4em wide */
+  .title-screen__title .title-screen__logo { font-size: clamp(2.5rem, (100vw - 320 * var(--u) - 2 * var(--gap) - 2 * var(--sp-6)) / 2 / 4.6, 6rem); }
+  .title-screen__stage { grid-column: 2; }
+  .title-menu { grid-column: 3; justify-self: start; width: min(22rem, 100%); margin-top: calc(104 * var(--u)); }
+}
+@media (min-width: 1280px) and (max-width: 1439px) {
+  .title-menu { padding: var(--sp-4) var(--sp-4) var(--sp-4) var(--sp-3); }
+  .title-menu .title-menu__item { font-size: var(--fs-base); min-height: 2.5rem; }
+}
+
+/* ---------- Title + menu ---------- */
+.title-screen__logo {
+  font-size: clamp(2.5rem, 0.5rem + 4.6vw, 6rem);
+  line-height: 0.95;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--c-text);
+  text-shadow:
+    0 calc(var(--px) * -1) 0 var(--c-gold),
+    calc(var(--px) * -1) 0 0 var(--c-outline),
+    var(--px) 0 0 var(--c-outline),
+    0 var(--px) 0 var(--c-outline),
+    calc(var(--px) * 1.5) calc(var(--px) * 2) 0 var(--c-outline);
+}
+.title-screen__sub {
+  max-width: 22ch;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #e0c48a;
+  text-shadow: calc(var(--px) * 0.5) calc(var(--px) * 0.5) 0 var(--c-outline);
+}
+
+.title-menu { padding: var(--sp-5) var(--sp-5) var(--sp-5) var(--sp-4); }
+.title-menu__list { list-style: none; margin: 0; padding: 0; display: grid; }
+.title-menu__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 3rem;
+  padding-left: calc(var(--px) * 10);
+  font-size: var(--fs-lg);
+  color: var(--c-text-muted);
+  text-decoration: none;
+}
+.title-menu__item.is-primary { color: var(--c-text); }
+.title-menu__item::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--px) * 2);
+  top: 50%;
+  width: calc(var(--px) * 4);
+  height: calc(var(--px) * 7);
+  margin-top: calc(var(--px) * -3.5);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 7' shape-rendering='crispEdges'%3E%3Cpath fill='%23d9822b' d='M0 0h1v7H0zM1 1h1v5H1zM2 2h1v3H2zM3 3h1v1H3z'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+  image-rendering: pixelated;
+  opacity: 0;
+}
+/* The cursor rests on the primary row and jumps to whatever you hover or focus */
+.title-menu__item.is-primary::before,
+.title-menu__item:hover::before,
+.title-menu__item:focus-visible::before { opacity: 1; animation: cursor-nudge 0.9s steps(2, jump-none) infinite; }
+.title-menu__list:has(.title-menu__item:hover, .title-menu__item:focus-visible) .title-menu__item.is-primary:not(:hover):not(:focus-visible)::before { opacity: 0; animation: none; }
+.title-menu__item:hover,
+.title-menu__item:focus-visible { color: var(--c-text); outline: none; }
+.title-menu__item:focus-visible .title-menu__label { text-decoration: underline; text-decoration-thickness: var(--px); text-underline-offset: 0.25em; text-decoration-color: var(--c-ember); }
+@keyframes cursor-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(calc(var(--px) * 1)); } }
+
+.title-menu__tag,
+.title-menu__count {
+  padding: 0 0.4em;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.5;
+}
+.title-menu__tag { color: var(--c-on-ember); background: var(--c-ember); }
+.title-menu__count { color: var(--c-text); background: var(--c-surface-2); box-shadow: inset var(--px) var(--px) 0 var(--c-outline); }
+
+.title-screen__cue {
+  margin-top: var(--sp-4);
+  padding: var(--sp-3) 0 0 calc(var(--px) * 2);
+  box-shadow: inset 0 var(--px) 0 var(--c-surface-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-5);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-text-muted);
+}
+.title-screen__readout { color: var(--c-gold); }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 989px) {
+  .title-screen__logo { font-size: clamp(2.25rem, 1rem + 7vw, 4rem); }
+  .title-screen__cue { display: none; }
+  .floor-plaque__floors, .floor-plaque__enter { display: none; }
+  .floor-plaque__name { font-size: var(--fs-xs); }
+  .floor-plaque { padding: var(--px) calc(var(--px) * 2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spire__cloud, .title-screen__bank { animation: none; }
+  .floor-plaque { transition: none; }
+}
+
+/* labels never wrap beside their tag */
+.title-menu__label { white-space: nowrap; }

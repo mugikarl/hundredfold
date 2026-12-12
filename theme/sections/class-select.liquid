@@ -1,0 +1,105 @@
+{{ 'section-class-select.css' | asset_url | stylesheet_tag }}
+
+<section class="class-select section" id="classes" aria-labelledby="ClassSelect-{{ section.id }}">
+  <div class="page-width">
+    <div class="section-head">
+      <div class="section-head__text">
+        <h2 id="ClassSelect-{{ section.id }}">{{ section.settings.title | escape }}</h2>
+        {%- if section.settings.subtitle != blank -%}<p class="lore">{{ section.settings.subtitle | escape }}</p>{%- endif -%}
+      </div>
+    </div>
+
+    <ul class="class-select__list" role="list">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign key = block.settings.class
+          assign name_key = 'classes.' | append: key | append: '.name'
+          assign role_key = 'classes.' | append: key | append: '.role'
+          assign class_name = block.settings.name | escape
+          if block.settings.name == blank
+            assign class_name = name_key | t
+          endif
+          assign class_role = block.settings.role | escape
+          if block.settings.role == blank
+            assign class_role = role_key | t
+          endif
+          assign icon_file = 'class-' | append: key | append: '.svg'
+          assign class_handle = settings.class_collection_prefix | append: key
+          assign class_url = block.settings.link
+          if class_url == blank
+            assign class_url = collections[class_handle].url | default: routes.all_products_collection_url
+          endif
+        -%}
+        <li class="class-card" style="--class-accent: {{ block.settings.accent }};" {{ block.shopify_attributes }}>
+          <a class="class-card__link window" href="{{ class_url }}">
+            <span class="class-card__sigil slot">
+              {%- if block.settings.icon != blank -%}
+                {{ block.settings.icon | image_url: width: 192 | image_tag: class: 'class-card__icon pixel', width: 96, height: 96, loading: 'lazy', alt: '' }}
+              {%- else -%}
+                <img class="class-card__icon pixel" src="{{ icon_file | asset_url }}" alt="" width="96" height="96" loading="lazy">
+              {%- endif -%}
+            </span>
+            <span class="class-card__name h3">{{ class_name }}</span>
+            <span class="class-card__role">{{ class_role }}</span>
+            {%- if block.settings.lore != blank -%}
+              <span class="class-card__lore">{{ block.settings.lore | escape }}</span>
+            {%- endif -%}
+            <span class="class-card__cta">
+              {{ 'sections.class_select.view_set' | t: name: class_name }}
+              {% render 'icon', name: 'arrow-right', class: 'icon--sm' %}
+            </span>
+          </a>
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Class select",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Title", "default": "Choose your class" },
+    { "type": "text", "id": "subtitle", "label": "Subtitle", "default": "Every Climber walks one path up the Spire. Wear yours." }
+  ],
+  "max_blocks": 6,
+  "blocks": [
+    {
+      "type": "class",
+      "name": "Class",
+      "settings": [
+        {
+          "type": "select",
+          "id": "class",
+          "label": "Class",
+          "options": [
+            { "value": "vanguard", "label": "Vanguard" },
+            { "value": "arcanist", "label": "Arcanist" },
+            { "value": "warden", "label": "Warden" },
+            { "value": "chaplain", "label": "Chaplain" }
+          ],
+          "default": "vanguard"
+        },
+        { "type": "text", "id": "name", "label": "Name override" },
+        { "type": "text", "id": "role", "label": "Role line override", "info": "e.g. Sword & shield" },
+        { "type": "textarea", "id": "lore", "label": "Short lore" },
+        { "type": "image_picker", "id": "icon", "label": "Custom icon", "info": "Leave empty to use the built-in pixel icon." },
+        { "type": "url", "id": "link", "label": "Link override", "info": "Leave empty to link to the class collection (Theme settings → Set bonus → prefix + class)." },
+        { "type": "color", "id": "accent", "label": "Accent", "default": "#b8975a" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Class select",
+      "blocks": [
+        { "type": "class", "settings": { "class": "vanguard", "accent": "#c95a4a" } },
+        { "type": "class", "settings": { "class": "arcanist", "accent": "#a383e6" } },
+        { "type": "class", "settings": { "class": "warden", "accent": "#8fb46a" } },
+        { "type": "class", "settings": { "class": "chaplain", "accent": "#e6a83e" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
