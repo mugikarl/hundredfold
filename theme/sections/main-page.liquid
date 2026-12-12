@@ -1,0 +1,15 @@
+<article class="page-width page-width--narrow section">
+  <header class="page-header">
+    <h1 class="page-header__title">{{ page.title | escape }}</h1>
+  </header>
+  <div class="rte">
+    {{ page.content }}
+  </div>
+</article>
+
+{% schema %}
+{
+  "name": "Page",
+  "settings": []
+}
+{% endschema %}

@@ -1,0 +1,29 @@
+<article class="page-width page-width--narrow section">
+  <header class="page-header">
+    <a class="link label" href="{{ blog.url }}">{{ 'blogs.article.back' | t: title: blog.title }}</a>
+    <h1 class="page-header__title">{{ article.title | escape }}</h1>
+    <p class="muted">
+      {{ article.published_at | time_tag: format: 'date' }}
+      {%- if article.author != blank %} · {{ 'blogs.article.by' | t: author: article.author }}{% endif -%}
+    </p>
+  </header>
+  {%- if article.image -%}
+    <figure class="article-image frame">
+      {{ article.image | image_url: width: 1600 | image_tag: widths: '600, 900, 1200, 1600', sizes: '(min-width: 900px) 52rem, 100vw', loading: 'eager' }}
+    </figure>
+  {%- endif -%}
+  <div class="rte">{{ article.content }}</div>
+</article>
+
+{% stylesheet %}
+  .article-image { margin-bottom: var(--sp-7); }
+  .page-header .link + .page-header__title { margin-top: var(--sp-4); }
+  .page-header__title + .muted { margin-top: var(--sp-3); }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Article",
+  "settings": []
+}
+{% endschema %}

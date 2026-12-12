@@ -1,0 +1,72 @@
+<div class="page-width section">
+  <header class="page-header">
+    <h1 class="page-header__title">{{ 'templates.search.title' | t }}</h1>
+    <form action="{{ routes.search_url }}" method="get" role="search" class="search-form">
+      <label class="visually-hidden" for="SearchInput">{{ 'templates.search.label' | t }}</label>
+      <div class="search-row">
+        <input class="input" id="SearchInput" type="search" name="q" value="{{ search.terms | escape }}" placeholder="{{ 'templates.search.placeholder' | t }}" autocomplete="off">
+        <input type="hidden" name="options[prefix]" value="last">
+        <button class="btn btn--primary" type="submit">{% render 'icon', name: 'search', class: 'icon--sm' %}{{ 'templates.search.submit' | t }}</button>
+      </div>
+    </form>
+    {%- if search.performed -%}
+      <p class="page-header__sub muted" role="status">{{ 'templates.search.results_count' | t: count: search.results_count, terms: search.terms }}</p>
+    {%- endif -%}
+  </header>
+
+  {%- if search.performed -%}
+    {%- paginate search.results by section.settings.per_page -%}
+      {%- if search.results_count == 0 -%}
+        <div class="empty-state">
+          <img class="empty-state__pip pixel" src="{{ 'pip.svg' | asset_url }}" alt="" width="72" height="72" loading="lazy">
+          <p class="empty-state__title display">{{ 'templates.search.no_results' | t: terms: search.terms }}</p>
+          <p class="empty-state__text">{{ 'templates.search.no_results_hint' | t }}</p>
+        </div>
+      {%- else -%}
+        <ul class="card-grid card-grid--4" role="list">
+          {%- for item in search.results -%}
+            <li>
+              {%- case item.object_type -%}
+                {%- when 'product' -%}
+                  {% render 'product-card', product: item %}
+                {%- when 'article' -%}
+                  <a class="search-hit frame" href="{{ item.url }}">
+                    <span class="label muted">{{ 'templates.search.type_article' | t }}</span>
+                    <span class="h4">{{ item.title | escape }}</span>
+                    <span class="muted">{{ item.excerpt_or_content | strip_html | truncatewords: 20 }}</span>
+                  </a>
+                {%- when 'page' -%}
+                  <a class="search-hit frame" href="{{ item.url }}">
+                    <span class="label muted">{{ 'templates.search.type_page' | t }}</span>
+                    <span class="h4">{{ item.title | escape }}</span>
+                    <span class="muted">{{ item.content | strip_html | truncatewords: 20 }}</span>
+                  </a>
+              {%- endcase -%}
+            </li>
+          {%- endfor -%}
+        </ul>
+        {% render 'pagination', paginate: paginate %}
+      {%- endif -%}
+    {%- endpaginate -%}
+  {%- else -%}
+    <div class="empty-state">
+      <img class="empty-state__pip pixel" src="{{ 'pip.svg' | asset_url }}" alt="" width="72" height="72" loading="lazy">
+      <p class="empty-state__title display">{{ 'templates.search.empty_prompt' | t }}</p>
+    </div>
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .search-form { margin-top: var(--sp-5); max-width: 40rem; }
+  .search-hit { display: grid; gap: var(--sp-2); height: 100%; padding: var(--sp-5); text-decoration: none; color: var(--c-text); transition: border-color var(--dur-fast) var(--ease-out); }
+  .search-hit:hover { border-color: var(--c-ember); }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Search results",
+  "settings": [
+    { "type": "range", "id": "per_page", "label": "Results per page", "min": 8, "max": 48, "step": 4, "default": 24 }
+  ]
+}
+{% endschema %}

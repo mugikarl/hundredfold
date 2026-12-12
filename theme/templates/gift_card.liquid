@@ -1,0 +1,58 @@
+{%- layout none -%}
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{{ 'templates.gift_card.title' | t }} &ndash; {{ shop.name }}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ 'pip.svg' | asset_url }}">
+    {% render 'font-faces' %}
+    {% render 'css-variables' %}
+    {{ 'base.css' | asset_url | stylesheet_tag }}
+    <script src="{{ 'vendor/qrcode.js' | shopify_asset_url }}" defer></script>
+    {{ content_for_header }}
+    <style>
+      .voucher { min-height: 100vh; display: grid; place-items: center; padding: var(--gutter); }
+      .voucher__card { width: min(32rem, 100%); padding: var(--sp-7) var(--sp-6); display: grid; gap: var(--sp-4); text-align: center; justify-items: center; }
+      .voucher__amount { font-size: var(--fs-3xl); color: var(--c-ink); }
+      .voucher__code { font-family: var(--font-display); font-size: var(--fs-lg); letter-spacing: 0.1em; padding: var(--sp-3) var(--sp-4); border: 1px dashed var(--c-gold-ink); }
+      .voucher__qr img, .voucher__qr canvas { margin-inline: auto; }
+      .voucher__actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); justify-content: center; }
+      @media print { .voucher__actions { display: none; } }
+    </style>
+  </head>
+  <body>
+    <main class="voucher">
+      <div class="voucher__card vellum frame frame--rivets">
+        <img class="pixel" src="{{ 'pip.svg' | asset_url }}" alt="" width="56" height="56">
+        <h1 class="h3">{{ 'templates.gift_card.title' | t }}</h1>
+        {%- assign balance = gift_card.balance | money -%}
+        <p class="voucher__amount display">{{ balance }}</p>
+        {%- if gift_card.expired -%}
+          <p class="badge">{{ 'templates.gift_card.expired' | t }}</p>
+        {%- elsif gift_card.enabled == false -%}
+          <p class="badge">{{ 'templates.gift_card.disabled' | t }}</p>
+        {%- elsif gift_card.expires_on -%}
+          {%- assign expires = gift_card.expires_on | date: '%B %-d, %Y' -%}
+          <p>{{ 'templates.gift_card.expires_on' | t: expires_on: expires }}</p>
+        {%- endif -%}
+        <p class="field__label">{{ 'templates.gift_card.code' | t }}</p>
+        <p class="voucher__code">{{ gift_card.code | format_code }}</p>
+        <div class="voucher__qr" id="QrCode" data-identifier="{{ gift_card.qr_identifier }}"></div>
+        <div class="voucher__actions">
+          <a class="btn btn--primary" href="{{ shop.url }}" target="_blank" rel="noopener">{{ 'templates.gift_card.shop_link' | t }}</a>
+          <button class="btn btn--ghost" type="button" onclick="window.print()">{{ 'templates.gift_card.print' | t }}</button>
+          {%- if gift_card.pass_url -%}
+            <a href="{{ gift_card.pass_url }}"><img src="{{ 'gift-card/add-to-apple-wallet.svg' | shopify_asset_url }}" width="120" height="40" alt="{{ 'templates.gift_card.apple_wallet' | t }}" loading="lazy"></a>
+          {%- endif -%}
+        </div>
+      </div>
+    </main>
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const el = document.getElementById('QrCode');
+        if (window.QRCode && el) new QRCode(el, { text: el.dataset.identifier, width: 120, height: 120 });
+      });
+    </script>
+  </body>
+</html>
