@@ -1,0 +1,72 @@
+{{ 'section-collection.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign tier = collection.metafields.custom.tier.value | default: '' | downcase | strip
+  if tier == blank
+    assign h = collection.handle
+    if h contains 'verdant'
+      assign tier = 'verdant'
+    elsif h contains 'archive'
+      assign tier = 'archive'
+    elsif h contains 'forge'
+      assign tier = 'forge'
+    elsif h contains 'frost'
+      assign tier = 'frost'
+    elsif h contains 'summit'
+      assign tier = 'summit'
+    endif
+  endif
+  assign tiers = 'verdant,archive,forge,frost,summit' | split: ','
+  unless tiers contains tier
+    assign tier = ''
+  endunless
+-%}
+
+<div class="page-width collection-banner-wrap">
+  {%- if section.settings.show_breadcrumbs -%}
+    <nav class="breadcrumbs" aria-label="{{ 'general.breadcrumbs' | t }}">
+      <ol role="list">
+        <li><a href="{{ routes.root_url }}">{{ 'general.home' | t }}</a></li>
+        <li><a href="{{ routes.collections_url }}">{{ 'collections.general.all_floors' | t }}</a></li>
+        <li><span aria-current="page">{{ collection.title | escape }}</span></li>
+      </ol>
+    </nav>
+  {%- endif -%}
+
+  <header class="tier-sign window window--rivets"{% if tier != blank %} data-tier="{{ tier }}"{% endif %}>
+    {%- if section.settings.show_emblem -%}
+      <span class="tier-sign__plinth slot">
+        {%- if tier != blank -%}
+          {%- assign emblem = 'emblem-' | append: tier | append: '.svg' -%}
+          <img class="tier-sign__emblem pixel" src="{{ emblem | asset_url }}" alt="" width="64" height="64">
+        {%- else -%}
+          <img class="tier-sign__emblem pixel" src="{{ 'pip.svg' | asset_url }}" alt="" width="64" height="64">
+        {%- endif -%}
+      </span>
+    {%- endif -%}
+    <div class="tier-sign__name">
+      {%- if tier != blank -%}
+        {%- assign floors_key = 'tiers.' | append: tier | append: '.floors' -%}
+        <p class="tier-sign__floors">{{ floors_key | t }}</p>
+      {%- endif -%}
+      <h1 class="tier-sign__title">{{ collection.title | escape }}</h1>
+    </div>
+    {%- if section.settings.show_description and collection.description != blank -%}
+      <div class="tier-sign__lore">{{ collection.description | strip_html | truncatewords: 32 }}</div>
+    {%- endif -%}
+    <p class="tier-sign__count">{{ 'collections.general.relics' | t: count: collection.all_products_count }}</p>
+  </header>
+</div>
+
+{% schema %}
+{
+  "name": "Collection banner",
+  "class": "section-collection-banner",
+  "settings": [
+    { "type": "checkbox", "id": "show_breadcrumbs", "label": "Show breadcrumbs", "default": true },
+    { "type": "checkbox", "id": "show_emblem", "label": "Show tier emblem", "default": true },
+    { "type": "checkbox", "id": "show_description", "label": "Show collection description", "default": true },
+    { "type": "paragraph", "content": "The tier (colour + emblem) comes from the collection metafield custom.tier (verdant, archive, forge, frost, summit), or from the handle when it contains one of those words." }
+  ]
+}
+{% endschema %}

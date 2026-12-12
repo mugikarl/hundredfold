@@ -1,0 +1,77 @@
+{%- comment -%}
+  Storefront filter groups for the loot-table drawer.
+  Accepts: collection (or any object with .filters), section_id.
+  Plain GET inputs: works as a normal form without JS.
+{%- endcomment -%}
+{%- for filter in collection.filters -%}
+  {%- assign fid = section_id | append: '-' | append: forloop.index -%}
+  {%- case filter.type -%}
+    {%- when 'list', 'boolean' -%}
+      <fieldset class="facet">
+        <legend class="facet__legend">{{ filter.label | escape }}</legend>
+        <ul class="facet__list" role="list">
+          {%- for value in filter.values -%}
+            {%- liquid
+              assign disabled = false
+              if value.count == 0 and value.active == false
+                assign disabled = true
+              endif
+              assign value_label = value.label
+              if filter.type == 'boolean'
+                if value.value == '1' or value.value == 'true'
+                  assign value_label = 'collections.filters.yes' | t
+                else
+                  assign value_label = 'collections.filters.no' | t
+                endif
+              endif
+            -%}
+            <li>
+              <label class="facet__option{% if disabled %} is-disabled{% endif %}" for="Filter-{{ fid }}-{{ forloop.index }}">
+                <input
+                  class="facet__check"
+                  type="checkbox"
+                  id="Filter-{{ fid }}-{{ forloop.index }}"
+                  name="{{ value.param_name }}"
+                  value="{{ value.value | escape }}"
+                  {% if value.active %}checked{% endif %}
+                  {% if disabled %}disabled{% endif %}
+                >
+                <span class="facet__box" aria-hidden="true"></span>
+                <span class="facet__label">{{ value_label | escape }}</span>
+                <span class="facet__count tabular">{{ value.count }}</span>
+              </label>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </fieldset>
+    {%- when 'price_range' -%}
+      {%- liquid
+        assign range_max = filter.range_max | money_without_currency | remove: ','
+        assign min_v = ''
+        assign max_v = ''
+        if filter.min_value.value != nil
+          assign min_v = filter.min_value.value | money_without_currency | remove: ','
+        endif
+        if filter.max_value.value != nil
+          assign max_v = filter.max_value.value | money_without_currency | remove: ','
+        endif
+      -%}
+      <fieldset class="facet">
+        <legend class="facet__legend">{{ filter.label | escape }}</legend>
+        <div class="facet__price">
+          <div class="field">
+            <label class="facet__price-label" for="Filter-{{ fid }}-min">{{ 'collections.filters.price_from' | t }}</label>
+            <span class="facet__money"><span aria-hidden="true">{{ cart.currency.symbol }}</span>
+              <input class="input" type="number" inputmode="decimal" min="0" max="{{ range_max }}" step="1" id="Filter-{{ fid }}-min" name="{{ filter.min_value.param_name }}" value="{{ min_v }}" placeholder="0" data-facet-price>
+            </span>
+          </div>
+          <div class="field">
+            <label class="facet__price-label" for="Filter-{{ fid }}-max">{{ 'collections.filters.price_to' | t }}</label>
+            <span class="facet__money"><span aria-hidden="true">{{ cart.currency.symbol }}</span>
+              <input class="input" type="number" inputmode="decimal" min="0" max="{{ range_max }}" step="1" id="Filter-{{ fid }}-max" name="{{ filter.max_value.param_name }}" value="{{ max_v }}" placeholder="{{ range_max }}" data-facet-price>
+            </span>
+          </div>
+        </div>
+      </fieldset>
+  {%- endcase -%}
+{%- endfor -%}

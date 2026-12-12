@@ -1,0 +1,285 @@
+{{ 'section-collection.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'facets.js' | asset_url }}" defer></script>
+<script src="{{ 'class-tabs.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign default_sort = collection.default_sort_by
+  assign current_sort = collection.sort_by | default: default_sort
+  assign grouped = false
+  if section.settings.group_by_rarity and current_sort == default_sort
+    assign grouped = true
+  endif
+  assign rarities = 'legendary,epic,rare,uncommon,common' | split: ','
+  assign card_sizes = '(min-width: 1280px) 18vw, (min-width: 1100px) 22vw, (min-width: 750px) 30vw, 46vw'
+  assign class_keys = 'vanguard,arcanist,warden,chaplain' | split: ','
+-%}
+
+<facet-form class="loot page-width" data-section-id="{{ section.id }}">
+  {%- comment -%} One loot table: the whole collection on a single page so rarity bands stay whole. {%- endcomment -%}
+  {%- paginate collection.products by 250 -%}
+    {%- liquid
+      assign active_count = 0
+      for filter in collection.filters
+        if filter.type == 'price_range'
+          if filter.min_value.value != nil or filter.max_value.value != nil
+            assign active_count = active_count | plus: 1
+          endif
+        else
+          assign active_count = active_count | plus: filter.active_values.size
+        endif
+      endfor
+      assign clear_url = collection.url | append: '?sort_by=' | append: current_sort
+    -%}
+
+    {%- if section.settings.show_class_tabs -%}
+      {%- liquid
+        assign n_all = 0
+        assign n_vanguard = 0
+        assign n_arcanist = 0
+        assign n_warden = 0
+        assign n_chaplain = 0
+        assign n_guild = 0
+        for product in collection.products
+          assign n_all = n_all | plus: 1
+          assign pc = ''
+          for tag in product.tags
+            assign tg = tag | downcase | strip
+            if tg contains 'class:'
+              assign pc = tg | remove_first: 'class:' | strip
+            endif
+          endfor
+          case pc
+            when 'vanguard'
+              assign n_vanguard = n_vanguard | plus: 1
+            when 'arcanist'
+              assign n_arcanist = n_arcanist | plus: 1
+            when 'warden'
+              assign n_warden = n_warden | plus: 1
+            when 'chaplain'
+              assign n_chaplain = n_chaplain | plus: 1
+            else
+              assign n_guild = n_guild | plus: 1
+          endcase
+        endfor
+        assign classes_present = 0
+        if n_vanguard > 0
+          assign classes_present = classes_present | plus: 1
+        endif
+        if n_arcanist > 0
+          assign classes_present = classes_present | plus: 1
+        endif
+        if n_warden > 0
+          assign classes_present = classes_present | plus: 1
+        endif
+        if n_chaplain > 0
+          assign classes_present = classes_present | plus: 1
+        endif
+      -%}
+      {%- if classes_present > 1 -%}
+        <class-tabs
+          class="class-tabs"
+          data-label-one="{{ 'collections.general.relics_js_one' | t | escape }}"
+          data-label-other="{{ 'collections.general.relics_js_other' | t | escape }}"
+        >
+          <nav aria-label="{{ 'collections.classes.label' | t }}">
+            <ul class="class-tabs__list" role="list" data-facet-region="tabs">
+              <li>
+                <a class="class-tab" href="{{ routes.all_products_collection_url }}" data-class-tab="all" aria-current="true">
+                  <span class="class-tab__name">{{ 'collections.classes.all' | t }}</span>
+                  <span class="class-tab__count tabular">{{ n_all }}</span>
+                </a>
+              </li>
+              {%- for key in class_keys -%}
+                {%- liquid
+                  case key
+                    when 'vanguard'
+                      assign n = n_vanguard
+                    when 'arcanist'
+                      assign n = n_arcanist
+                    when 'warden'
+                      assign n = n_warden
+                    when 'chaplain'
+                      assign n = n_chaplain
+                  endcase
+                  assign name_key = 'classes.' | append: key | append: '.name'
+                  assign c_handle = settings.class_collection_prefix | append: key
+                  assign c_url = collections[c_handle].url | default: routes.all_products_collection_url
+                  assign icon_file = 'class-' | append: key | append: '.svg'
+                -%}
+                <li>
+                  <a class="class-tab" href="{{ c_url }}" data-class-tab="{{ key }}"{% if n == 0 %} data-empty{% endif %}>
+                    <img class="class-tab__sigil pixel" src="{{ icon_file | asset_url }}" alt="" width="24" height="24" loading="lazy">
+                    <span class="class-tab__name">{{ name_key | t }}</span>
+                    <span class="class-tab__count tabular">{{ n }}</span>
+                  </a>
+                </li>
+              {%- endfor -%}
+              {%- if n_guild > 0 -%}
+                <li>
+                  <a class="class-tab js-only" href="#" data-class-tab="guild" title="{{ 'collections.classes.guild_hint' | t | escape }}">
+                    <span class="class-tab__name">{{ 'collections.classes.guild' | t }}</span>
+                    <span class="class-tab__count tabular">{{ n_guild }}</span>
+                  </a>
+                </li>
+              {%- endif -%}
+            </ul>
+          </nav>
+        </class-tabs>
+      {%- endif -%}
+    {%- endif -%}
+
+    <form id="FacetForm-{{ section.id }}" class="loot__form" action="{{ collection.url }}" method="get" data-facet-form>
+      <div class="loot__toolbar">
+        {%- if section.settings.enable_filtering and collection.filters != empty -%}
+          <details class="filter-drawer" data-filter-drawer>
+            <summary class="btn btn--primary filter-drawer__toggle">
+              {% render 'icon', name: 'filter', class: 'icon--sm' %}
+              <span>{{ 'collections.filters.button' | t }}</span>
+              <span class="filter-drawer__count tabular" data-facet-region="count">{% if active_count > 0 %}({{ active_count }}){% endif %}</span>
+            </summary>
+            <div class="filter-drawer__overlay" data-filter-close aria-hidden="true"></div>
+            <div class="filter-drawer__panel" role="group" aria-labelledby="FilterTitle-{{ section.id }}">
+              <div class="filter-drawer__head">
+                <h2 class="filter-drawer__title" id="FilterTitle-{{ section.id }}">{{ 'collections.filters.title' | t }}</h2>
+                <button type="button" class="filter-drawer__close" data-filter-close aria-label="{{ 'collections.filters.close' | t }}">{% render 'icon', name: 'close' %}</button>
+              </div>
+              <div class="filter-drawer__groups" data-facet-region="groups">
+                {% render 'facets', collection: collection, section_id: section.id %}
+              </div>
+              <div class="filter-drawer__foot">
+                <a class="btn btn--quiet" href="{{ clear_url }}" data-facet-link>{{ 'collections.filters.clear_all' | t }}</a>
+                <button type="submit" class="btn btn--primary no-js-only">{{ 'collections.filters.apply' | t }}</button>
+                <button type="button" class="btn btn--primary js-only" data-filter-close>{{ 'collections.filters.show_results' | t }}</button>
+              </div>
+            </div>
+          </details>
+        {%- endif -%}
+
+        <div class="loot__chips" data-facet-region="chips">
+          {%- if active_count > 0 -%}
+            <ul class="active-chips" role="list">
+              {%- for filter in collection.filters -%}
+                {%- if filter.type == 'price_range' -%}
+                  {%- if filter.min_value.value != nil or filter.max_value.value != nil -%}
+                    {%- liquid
+                      assign min_p = filter.min_value.value | default: 0 | money
+                      assign max_p = filter.max_value.value | default: filter.range_max | money
+                      assign chip_label = filter.label | append: ': ' | append: min_p | append: '–' | append: max_p
+                    -%}
+                    <li><a class="chip" href="{{ filter.url_to_remove }}" data-facet-link aria-label="{{ 'collections.filters.remove' | t: label: chip_label }}">{{ chip_label }} {% render 'icon', name: 'close', class: 'chip__x' %}</a></li>
+                  {%- endif -%}
+                {%- else -%}
+                  {%- for value in filter.active_values -%}
+                    {%- assign chip_label = filter.label | append: ': ' | append: value.label -%}
+                    <li><a class="chip" href="{{ value.url_to_remove }}" data-facet-link aria-label="{{ 'collections.filters.remove' | t: label: chip_label }}">{{ chip_label | escape }} {% render 'icon', name: 'close', class: 'chip__x' %}</a></li>
+                  {%- endfor -%}
+                {%- endif -%}
+              {%- endfor -%}
+              <li><a class="link active-chips__clear" href="{{ clear_url }}" data-facet-link>{{ 'collections.filters.clear_all' | t }}</a></li>
+            </ul>
+          {%- endif -%}
+        </div>
+
+        {%- if section.settings.enable_sorting -%}
+          <div class="loot__sort">
+            <label class="loot__sort-label" for="SortBy-{{ section.id }}">{{ 'collections.sort.label' | t }}</label>
+            <select class="select loot__sort-select" id="SortBy-{{ section.id }}" name="sort_by" data-facet-sort>
+              {%- for option in collection.sort_options -%}
+                <option value="{{ option.value | escape }}"{% if option.value == current_sort %} selected{% endif %}>
+                  {%- if option.value == default_sort and section.settings.group_by_rarity -%}{{ 'collections.sort.rarity' | t }}{%- else -%}{{ option.name | escape }}{%- endif -%}
+                </option>
+              {%- endfor -%}
+            </select>
+            <button type="submit" class="btn btn--ghost btn--small no-js-only">{{ 'collections.sort.submit' | t }}</button>
+          </div>
+        {%- endif -%}
+      </div>
+    </form>
+
+    <div class="loot__results" data-facet-region="results" data-count="{{ collection.products_count }}" data-count-label="{{ 'collections.general.relics' | t: count: collection.products_count | escape }}">
+      {%- if collection.products_count == 0 -%}
+        <div class="empty-state">
+          <img class="empty-state__pip pixel" src="{{ 'pip.svg' | asset_url }}" alt="" width="72" height="72" loading="lazy">
+          {%- if active_count > 0 -%}
+            <h2 class="empty-state__title">{{ 'collections.empty.no_match_title' | t }}</h2>
+            <p class="empty-state__text">{{ 'collections.empty.no_match_text' | t }}</p>
+            <a class="btn btn--primary" href="{{ clear_url }}" data-facet-link>{{ 'collections.filters.clear_all' | t }}</a>
+          {%- else -%}
+            <h2 class="empty-state__title">{{ 'collections.empty.title' | t }}</h2>
+            <p class="empty-state__text">{{ 'collections.empty.text' | t }}</p>
+            <a class="btn btn--ghost" href="{{ routes.collections_url }}">{{ 'collections.general.all_floors' | t }}</a>
+          {%- endif -%}
+        </div>
+      {%- elsif grouped -%}
+        {%- for r in rarities -%}
+          {%- liquid
+            assign band_count = 0
+            capture band_items
+              for product in collection.products
+                assign pr = 'common'
+                for tag in product.tags
+                  assign tg = tag | downcase | strip
+                  if tg contains 'rarity:'
+                    assign pr = tg | remove_first: 'rarity:' | strip
+                  endif
+                endfor
+                unless rarities contains pr
+                  assign pr = 'common'
+                endunless
+                if pr == r
+                  assign band_count = band_count | plus: 1
+                  echo '<li>'
+                  render 'product-card', product: product, sizes: card_sizes, lazy: true
+                  echo '</li>'
+                endif
+              endfor
+            endcapture
+          -%}
+          {%- if band_count > 0 -%}
+            {%- assign rarity_key = 'products.rarity.' | append: r -%}
+            {%- assign rarity_name = rarity_key | t -%}
+            <section class="loot-band" data-rarity="{{ r }}" aria-labelledby="Band-{{ section.id }}-{{ r }}">
+              {%- capture band_n -%}<span data-band-count>{{ band_count }}</span>{%- endcapture -%}
+              <h2 class="loot-band__head" id="Band-{{ section.id }}-{{ r }}">
+                <span class="loot-band__gem" aria-hidden="true"></span>
+                <span>{{ 'collections.loot.band' | t: rarity: rarity_name, n: band_n }}</span>
+              </h2>
+              <ul class="card-grid loot__grid" role="list">{{ band_items }}</ul>
+            </section>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- else -%}
+        <h2 class="visually-hidden">{{ 'collections.general.relics' | t: count: collection.products_count }}</h2>
+        <ul class="card-grid loot__grid" role="list">
+          {%- for product in collection.products -%}
+            <li>{% render 'product-card', product: product, sizes: card_sizes, lazy: true %}</li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+
+      {%- if collection.products_count > 0 -%}
+        <div class="empty-state" data-class-empty hidden>
+          <img class="empty-state__pip pixel" src="{{ 'pip.svg' | asset_url }}" alt="" width="72" height="72" loading="lazy">
+          <h2 class="empty-state__title">{{ 'collections.classes.none_title' | t }}</h2>
+          <p class="empty-state__text">{{ 'collections.classes.none_text' | t }}</p>
+          <a class="btn btn--ghost" href="{{ routes.all_products_collection_url }}" data-class-tab="all">{{ 'collections.classes.show_all' | t }}</a>
+        </div>
+      {%- endif -%}
+
+      {% render 'pagination', paginate: paginate %}
+    </div>
+  {%- endpaginate -%}
+</facet-form>
+
+{% schema %}
+{
+  "name": "Loot table",
+  "class": "section-main-collection",
+  "settings": [
+    { "type": "checkbox", "id": "show_class_tabs", "label": "Show class tabs", "info": "Vanguard · Arcanist · Warden · Chaplain · Guild-wide, read from class:* tags. Hidden when the collection holds a single class.", "default": true },
+    { "type": "checkbox", "id": "group_by_rarity", "label": "Group by rarity", "info": "Bands the grid Legendary → Common under the default sort. Any other sort shows one grid.", "default": true },
+    { "type": "checkbox", "id": "enable_filtering", "label": "Enable filtering", "info": "Filters are set up in the Search & Discovery app.", "default": true },
+    { "type": "checkbox", "id": "enable_sorting", "label": "Enable sorting", "default": true }
+  ]
+}
+{% endschema %}

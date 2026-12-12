@@ -1,0 +1,13 @@
+{
+  "sections": {
+    "banner": {
+      "type": "collection-banner",
+      "settings": { "show_breadcrumbs": true, "show_emblem": true, "show_description": true }
+    },
+    "loot": {
+      "type": "main-collection",
+      "settings": { "show_class_tabs": true, "group_by_rarity": true, "enable_filtering": true, "enable_sorting": true }
+    }
+  },
+  "order": ["banner", "loot"]
+}
