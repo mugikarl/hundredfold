@@ -1,0 +1,1530 @@
+{
+  "products": [
+    {
+      "handle": "vanguard-guild-hoodie",
+      "title": "Vanguard Guild Hoodie",
+      "body_html": "<p>Every Vanguard who held the stair on Floor 51 wore something like this under their plate. The tower-shield crest is stitched on the chest, and the Guild oath runs down the left sleeve.</p><ul><li>380 gsm brushed cotton fleece</li><li>Embroidered crest, sleeve print</li><li>Kangaroo pocket, lined hood</li></ul>",
+      "vendor": "Hundredfold Guild Stores",
+      "type": "Hoodie",
+      "tags": [
+        "class:vanguard",
+        "slot:body",
+        "rarity:rare",
+        "floor:forge"
+      ],
+      "published": true,
+      "status": "active",
+      "option_name": "Size",
+      "seo_description": "[Sample catalog] Forged for the front rank. Smells faintly of the Ashen Forge.",
+      "flavor_text": "Forged for the front rank. Smells faintly of the Ashen Forge.",
+      "item_stats": [
+        {
+          "label": "Warmth",
+          "value": 8,
+          "max": 10
+        },
+        {
+          "label": "Defense",
+          "value": 7,
+          "max": 10
+        },
+        {
+          "label": "Material",
+          "value": "380 gsm brushed cotton fleece"
+        },
+        {
+          "label": "Fit",
+          "value": "Relaxed, dropped shoulder"
+        }
+      ],
+      "variants": [
+        {
+          "option": "S",
+          "sku": "HF-001-01",
+          "grams": 750,
+          "qty": 25,
+          "price": "2450.00"
+        },
+        {
+          "option": "M",
+          "sku": "HF-001-02",
+          "grams": 750,
+          "qty": 25,
+          "price": "2450.00"
+        },
+        {
+          "option": "L",
+          "sku": "HF-001-03",
+          "grams": 750,
+          "qty": 25,
+          "price": "2450.00"
+        },
+        {
+          "option": "XL",
+          "sku": "HF-001-04",
+          "grams": 750,
+          "qty": 25,
+          "price": "2450.00"
+        },
+        {
+          "option": "XXL",
+          "sku": "HF-001-05",
+          "grams": 750,
+          "qty": 0,
+          "price": "2450.00"
+        }
+      ],
+      "photo": {
+        "hero": "a charcoal-grey pullover hoodie with an ember-orange embroidered tower-shield crest on the chest",
+        "scene": "the same hoodie folded neatly on a dark oak table beside an iron gauntlet, close-up on the embroidered crest"
+      }
+    },
+    {
+      "handle": "vanguard-bulwark-beanie",
+      "title": "Vanguard Bulwark Beanie",
+      "body_html": "<p>Climbers in the Verdant Halls learned early that moss-damp stone steals heat. The Bulwark keeps your ears in the fight. A woven shield patch sits on the cuff.</p><ul><li>Ribbed acrylic knit, fold-over cuff</li><li>Woven patch</li><li>One size</li></ul>",
+      "vendor": "Hundredfold Guild Stores",
+      "type": "Headwear",
+      "tags": [
+        "class:vanguard",
+        "slot:head",
+        "rarity:uncommon",
+        "floor:verdant"
+      ],
+      "published": true,
+      "status": "active",
+      "option_name": "Title",
+      "seo_description": "[Sample catalog] A helm for the days between battles.",
+      "flavor_text": "A helm for the days between battles.",
+      "item_stats": [
+        {
+          "label": "Warmth",
+          "value": 6,
+          "max": 10
+        },
+        {
+          "label": "Defense",
+          "value": 3,
+          "max": 10
+        },
+        {
+          "label": "Material",
+          "value": "Ribbed acrylic knit"
+        }
+      ],
+      "variants": [
+        {
+          "option": "Default Title",
+          "sku": "HF-002-01",
+          "grams": 120,
+          "qty": 25,
+          "price": "890.00"
+        }
+      ],
+      "photo": {
+        "hero": "a ribbed charcoal-grey knit beanie with a fold-over cuff and a small woven shield patch in ember orange",
+        "scene": "the same beanie resting on a mossy stone block, close detail of the woven patch"
+      }
+    },
+    {
+      "handle": "oathsword-keycap-set",
+      "title": "Oathsword Keycap Set",
+      "body_html": "<p>Cast in the colors of the Ashen Forge: iron grey with ember legends. The escape key carries the Oathsword itself, and the spacebar shows the forge stair.</p><ul><li>134 dye-sublimated PBT keycaps</li><li>Cherry profile, fits most MX-style boards</li><li>Comes in a riveted tin</li></ul>",
+      "vendor": "Hundredfold Guild Stores",
+      "type": "Keycaps",
+      "tags": [
+        "class:vanguard",
+        "slot:weapon",
+        "rarity:epic",
+        "floor:forge"
+      ],
+      "published": true,
+      "status": "active",
+      "option_name": "Layout",
+      "seo_description": "[Sample catalog] Each press rings like steel on an anvil.",
+      "flavor_text": "Each press rings like steel on an anvil.",
+      "item_stats": [
+        {
+          "label": "Attack",
+          "value": 9,
+          "max": 10
+        },
+        {
+          "label": "Keys",
+          "value": "134 keys, cherry profile"
+        },
+        {
+          "label": "Material",
+          "value": "Dye-sublimated PBT"
+        }
+      ],
+      "variants": [
+        {
+          "option": "ANSI",
+          "sku": "HF-003-01",
+          "grams": 450,
+          "qty": 25,
+          "price": "1850.00"
+        },
+        {
+          "option": "ISO",
+          "sku": "HF-003-02",
+          "grams": 450,
+          "qty": 25,
+          "price": "1850.00"
+        }
+      ],
+      "photo": {
+        "hero": "a mechanical keyboard keycap set in iron-grey PBT with ember-orange accent keys, the escape key showing a tiny sword icon, displayed in an open riveted metal tin",
+        "scene": "the same keycaps installed on a mechanical keyboard on a dark desk, warm side light"
+      }
+    },
+    {
+      "handle": "ironjaw-plush",
+      "title": "Ironjaw Plush",
+      "body_html": "<p>Ironjaw guarded the last stair of the Ashen Forge for a hundred years. Our version only guards your desk. Its jaw is soft, and the lava cracks are embroidered.</p><ul><li>25 cm minky plush</li><li>Embroidered details, no hard parts</li><li>Ages 3+</li></ul>",
+      "vendor": "Hundredfold Guild Stores",
+      "type": "Plush",
+      "tags": [
+        "class:vanguard",
+        "slot:companion",
+        "rarity:epic",
+        "floor:forge"
+      ],
+      "published": true,
+      "status": "active",
+      "option_name": "Title",
+      "seo_description": "[Sample catalog] The guardian of Floor 75, now pocket-sized and far less bitey.",
+      "flavor_text": "The guardian of Floor 75, now pocket-sized and far less bitey.",
+      "item_stats": [
+        {
+          "label": "Loyalty",
+          "value": 7,
+          "max": 10
+        },
+        {
+          "label": "Height",
+          "value": "25 cm"
+        },
+        {
+          "label": "Material",
+          "value": "Minky plush, embroidered eyes"
+        }
+      ],
+      "variants": [
+        {
+          "option": "Default Title",
+          "sku": "HF-004-01",
+          "grams": 350,
+          "qty": 25,
+          "price": "1290.00"
+        }
+      ],
+      "photo": {
+        "hero": "a soft plush toy of a chunky dark-grey stone golem beast with glowing orange embroidered lava cracks and a friendly underbite jaw",
+        "scene": "the same plush sitting on a wooden desk next to a mug, cozy lighting"
+      }
+    },
+    {
+      "handle": "arcanist-sigil-tee",
+      "title": "Arcanist Sigil Tee",
+      "body_html": "<p>The open-book sigil of the Arcanists, printed in drowned-ink teal. Worn by every apprentice who ever got lost in the Sunken Archive and came back with a new spell.</p><ul><li>180 gsm combed cotton</li><li>Water-based screen print</li><li>Regular fit</li></ul>",
+      "vendor": "Hundredfold Guild Stores",
+      "type": "T-shirt",
+      "tags": [
+        "class:arcanist",
+        "slot:body",
+        "rarity:common",
+        "floor:archive"
+      ],
+      "published": true,
+      "status": "active",
+      "option_name": "Size",
+      "seo_description": "[Sample catalog] The sigil glows only when no one is reading.",
+      "flavor_text": "The sigil glows only when no one is reading.",
+      "item_stats": [
+        {
+          "label": "Warmth",
+          "value": 3,
+          "max": 10
+        },
+        {
+          "label": "Arcana",
+          "value": 6,
+          "max": 10
+        },
+        {
+          "label": "Material",
+          "value": "180 gsm combed cotton"
+        }
+      ],
+      "variants": [
+        {
+          "option": "S",
+          "sku": "HF-005-01",
+          "grams": 220,
+          "qty": 25,
+          "price": "990.00"
+        },
+        {
+          "option": "M",
+          "sku": "HF-005-02",
+          "grams": 220,
+          "qty": 25,
+          "price": "990.00"
+        },
+        {
+          "option": "L",
+          "sku": "HF-005-03",
+          "grams": 220,
+          "qty": 25,
+          "price": "990.00"
+        },
+        {
+          "option": "XL",
+          "sku": "HF-005-04",
+          "grams": 220,
+          "qty": 25,
+          "price": "990.00"
+        },
+        {
+          "option": "XXL",
+          "sku": "HF-005-05",
+          "grams": 220,
+          "qty": 25,
+          "price": "990.00"
+        }
+      ],
+      "photo": {
+        "hero": "a deep teal cotton t-shirt laid flat with a simple open-book sigil screen printed on the chest in pale cream",
+        "scene": "the same t-shirt folded on a stack of old leather books, close-up on the print texture"
+      }
+    },
+    {
+      "handle": "drowned-index-deskmat",
+      "title": "Drowned Index Deskmat",
+      "body_html": "<p>Arcanists fight with their books open. This is the page they keep open most: a full map of the Sunken Archive, Floors 26 to 50, with every known drowned shelf marked.</p><ul><li>Micro-weave cloth surface, stitched edges</li><li>4 mm natural rubber base</li></ul>",
+      "vendor": "Hundredfold Guild Stores",
+      "type": "Deskmat",
+      "tags": [
+        "class:arcanist",
+        "slot:weapon",
+        "rarity:rare",
+        "floor:archive"
+      ],
+      "published": true,
+      "status": "active",
+      "option_name": "Size",
+      "seo_description": "[Sample catalog] A map of the Archive's flooded stacks. Mind the third shelf.",
+      "flavor_text": "A map of the Archive's flooded stacks. Mind the third shelf.",
+      "item_stats": [
+        {
+          "label": "Arcana",
+          "value": 8,
+          "max": 10
+        },
+        {
+          "label": "Surface",
+          "value": "Smooth micro-weave cloth"
+        },
+        {
+          "label": "Base",
+          "value": "Natural rubber, 4 mm"
+        }
+      ],
+      "variants": [
+        {
+          "option": "Standard (90 × 40 cm)",
+          "sku": "HF-006-01",
+          "grams": 600,
+          "qty": 25,
+          "price": "1150.00"
+        },
+        {
+          "option": "XL (120 × 60 cm)",
+          "sku": "HF-006-02",
+          "grams": 600,
+          "qty": 25,
+          "price": "1450.00"
+        }
+      ],
+      "photo": {
+        "hero": "a large cloth desk mat printed with a teal-and-parchment fantasy map of flooded library floors, rolled half open",
+        "scene": "the same desk mat on a desk under a keyboard and mouse, top-down view"
+      }
+    },
+    {
+      "handle": "starweave-cloak",
+      "title": "Starweave Cloak",
+      "body_html": "<p>Only a handful of Arcanists have reached the Frostcrown, and each came back wearing one of these. Silver star-thread is stitched across a midnight wool blend. A pewter clasp closes it at the throat.</p><ul><li>Wool-blend outer, satin lining</li><li>Pewter clasp, deep hood</li><li>Costume-grade, hand wash</li></ul>",
+      "vendor": "Hundredfold Guild Stores",
+      "type": "Cloak",
+      "tags": [
+        "class:arcanist",
+        "slot:cloak",
+        "rarity:legendary",
+        "floor:frost"
+      ],
+      "published": true,
+      "status": "active",
+      "option_name": "Size",
+      "seo_description": "[Sample catalog] Woven from the night sky above the Frostcrown.",
+      "flavor_text": "Woven from the night sky above the Frostcrown.",
+      "item_stats": [
+        {
+          "label": "Warmth",
+          "value": 9,
+          "max": 10
+        },
+        {
+          "label": "Arcana",
+          "value": 10,
+          "max": 10
+        },
+        {
+          "label": "Material",
+          "value": "Wool-blend, satin lining"
+        },
+        {
+          "label": "Length",
+          "value": "Ankle"
+        }
+      ],
+      "variants": [
+        {
+          "option": "S/M",
+          "sku": "HF-007-01",
+          "grams": 1100,
+          "qty": 25,
+          "price": "3800.00"
+        },
+        {
+          "option": "L/XL",
+          "sku": "HF-007-02",
+          "grams": 1100,
+          "qty": 25,
+          "price": "3800.00"
+        }
+      ],
+      "photo": {
+        "hero": "a midnight-blue wool hooded cloak embroidered with scattered silver star stitches, with a pewter clasp at the throat, displayed on an invisible mannequin",
+        "scene": "close-up of the same cloak's silver star embroidery and pewter clasp draped over a chair"
+      }
+    },
+    {
+      "handle": "inkwisp-pin-set",
+      "title": "Inkwisp Pin Set",
+      "body_html": "<p>Inkwisps are Pip's distant, damper cousins. They live in the Sunken Archive and turn pages when no one is watching. This set of three comes on a backing card shaped like a library index card.</p><ul><li>3 hard-enamel pins, gold plating</li><li>Double rubber clutches</li></ul>",
+      "vendor": "Hundredfold Guild Stores",
+      "type": "Pins",
+      "tags": [
+        "class:arcanist",
+        "slot:trinket",
+        "rarity:uncommon",
+        "floor:archive"
+      ],
+      "published": true,
+      "status": "active",
+      "option_name": "Title",
+      "seo_description": "[Sample catalog] Three little wisps that drift between the shelves.",
+      "flavor_text": "Three little wisps that drift between the shelves.",
+      "item_stats": [
+        {
+          "label": "Luck",
+          "value": 5,
+          "max": 10
+        },
+        {
+          "label": "Pins",
+          "value": "3 hard-enamel pins"
+        },
+        {
+          "label": "Size",
+          "value": "25–30 mm"
+        }
+      ],
+      "variants": [
+        {
+          "option": "Default Title",
+          "sku": "HF-008-01",
+          "grams": 60,
+          "qty": 25,
+          "price": "550.00",
+          "compare_at": "650.00"
+        }
+      ],
+      "photo": {
+        "hero": "three small hard-enamel pins of cute teal ink-drop spirits with gold outlines, mounted on a parchment card shaped like a library index card",
+        "scene": "the same three pins attached to a teal canvas tote bag, close-up"
+      }
+    },
+    {
+      "handle": "warden-ranger-hoodie",
+      "title": "Warden Ranger Hoodie",
+      "body_html": "<p>Wardens scout ahead through the Verdant Halls, where the moss swallows sound. The crossed-arrow crest sits over the heart, and an oversized hood shades the eyes.</p><ul><li>380 gsm brushed cotton fleece</li><li>Embroidered crest</li><li>Oversized hood, thumbholes</li></ul>",
+      "vendor": "Hundredfold Guild Stores",
+      "type": "Hoodie",
+      "tags": [
+        "class:warden",
+        "slot:body",
+        "rarity:rare",
+        "floor:verdant"
+      ],
+      "published": true,
+      "status": "active",
+      "option_name": "Size",
+      "seo_description": "[Sample catalog] Moss-green and quiet. The forest owes you nothing.",
+      "flavor_text": "Moss-green and quiet. The forest owes you nothing.",
+      "item_stats": [
+        {
+          "label": "Warmth",
+          "value": 8,
+          "max": 10
+        },
+        {
+          "label": "Stealth",
+          "value": 8,
+          "max": 10
+        },
+        {
+          "label": "Material",
+          "value": "380 gsm brushed cotton fleece"
+        }
+      ],
+      "variants": [
+        {
+          "option": "S",
+          "sku": "HF-009-01",
+          "grams": 750,
+          "qty": 25,
+          "price": "2450.00"
+        },
+        {
+          "option": "M",
+          "sku": "HF-009-02",
+          "grams": 750,
+          "qty": 25,
+          "price": "2450.00"
+        },
+        {
+          "option": "L",
+          "sku": "HF-009-03",
+          "grams": 750,
+          "qty": 25,
+          "price": "2450.00"
+        },
+        {
+          "option": "XL",
+          "sku": "HF-009-04",
+          "grams": 750,
+          "qty": 25,
+          "price": "2450.00"
+        },
+        {
+          "option": "XXL",
+          "sku": "HF-009-05",
+          "grams": 750,
+          "qty": 25,
+          "price": "2450.00"
+        }
+      ],
+      "photo": {
+        "hero": "a moss-green pullover hoodie with an oversized hood and a small embroidered crossed-arrows crest over the heart",
+        "scene": "the same hoodie draped over a wooden fence post in soft forest light, close-up on the embroidered crest"
+      }
+    },
+    {
+      "handle": "warden-fletcher-cap",
+      "title": "Warden Fletcher Cap",
+      "body_html": "<p>Fletchers wear them low against the glare of the Halls' sun-shafts. The feather embroidered on the side is a promise to climb one more floor.</p><ul><li>Washed cotton twill, unstructured</li><li>Brass strap buckle</li><li>One size</li></ul>",
+      "vendor": "Hundredfold Guild Stores",
+      "type": "Headwear",
+      "tags": [
+        "class:warden",
+        "slot:head",
+        "rarity:common",
+        "floor:verdant"
+      ],
+      "published": true,
+      "status": "active",
+      "option_name": "Title",
+      "seo_description": "[Sample catalog] A feather for every floor cleared.",
+      "flavor_text": "A feather for every floor cleared.",
+      "item_stats": [
+        {
+          "label": "Stealth",
+          "value": 4,
+          "max": 10
+        },
+        {
+          "label": "Material",
+          "value": "Washed cotton twill"
+        },
+        {
+          "label": "Fit",
+          "value": "Adjustable strap"
+        }
+      ],
+      "variants": [
+        {
+          "option": "Default Title",
+          "sku": "HF-010-01",
+          "grams": 110,
+          "qty": 25,
+          "price": "790.00"
+        }
+      ],
+      "photo": {
+        "hero": "a washed olive-green cotton baseball cap with a small embroidered feather on the side and a brass strap buckle",
+        "scene": "the same cap resting on a wooden table next to a few arrow fletchings"
+      }
+    },
+    {
+      "handle": "longbow-pin-set",
+      "title": "Longbow Pin Set",
+      "body_html": "<p>The Warden's longbow and quiver, rendered in hard enamel. Pin them side by side and the arrow lines up with the string.</p><ul><li>2 hard-enamel pins, antique bronze plating</li><li>Locking pin backs</li></ul>",
+      "vendor": "Hundredfold Guild Stores",
+      "type": "Pins",
+      "tags": [
+        "class:warden",
+        "slot:weapon",
+        "rarity:uncommon",
+        "floor:verdant"
+      ],
+      "published": true,
+      "status": "active",
+      "option_name": "Title",
+      "seo_description": "[Sample catalog] Draw, loose, pin to jacket.",
+      "flavor_text": "Draw, loose, pin to jacket.",
+      "item_stats": [
+        {
+          "label": "Attack",
+          "value": 6,
+          "max": 10
+        },
+        {
+          "label": "Pins",
+          "value": "2 hard-enamel pins"
+        },
+        {
+          "label": "Size",
+          "value": "45 mm bow, 30 mm quiver"
+        }
+      ],
+      "variants": [
+        {
+          "option": "Default Title",
+          "sku": "HF-011-01",
+          "grams": 50,
+          "qty": 25,
+          "price": "650.00"
+        }
+      ],
+      "photo": {
+        "hero": "two antique-bronze hard-enamel pins, one a curved longbow and one a quiver of arrows, on a kraft backing card",
+        "scene": "the same two pins attached side by side to a green canvas jacket lapel"
+      }
+    },
+    {
+      "handle": "thornback-stag-plush",
+      "title": "Thornback Stag Plush",
+      "body_html": "<p>Thornback stags wander the Verdant Halls with briars in their antlers. They are said to guide lost Climbers to the next stair. Ours has soft felt thorns.</p><ul><li>28 cm minky plush</li><li>Felt antlers, embroidered eyes</li><li>Ages 3+</li></ul>",
+      "vendor": "Hundredfold Guild Stores",
+      "type": "Plush",
+      "tags": [
+        "class:warden",
+        "slot:companion",
+        "rarity:rare",
+        "floor:verdant"
+      ],
+      "published": true,
+      "status": "active",
+      "option_name": "Title",
+      "seo_description": "[Sample catalog] It followed a Warden down from Floor 12 and never left.",
+      "flavor_text": "It followed a Warden down from Floor 12 and never left.",
+      "item_stats": [
+        {
+          "label": "Loyalty",
+          "value": 9,
+          "max": 10
+        },
+        {
+          "label": "Height",
+          "value": "28 cm"
+        },
+        {
+          "label": "Material",
+          "value": "Minky plush, felt antlers"
+        }
+      ],
+      "variants": [
+        {
+          "option": "Default Title",
+          "sku": "HF-012-01",
+          "grams": 320,
+          "qty": 25,
+          "price": "1190.00"
+        }
+      ],
+      "photo": {
+        "hero": "a soft plush toy of a gentle forest stag with felt antlers wrapped in soft green felt briars and leaves, embroidered eyes",
+        "scene": "the same stag plush sitting on mossy stones among ferns"
+      }
+    },
+    {
+      "handle": "pip-plush",
+      "title": "Pip Plush",
+      "body_html": "<p>Every Climber meets Pip on Floor 1, and most refuse to climb without them. This Pip has a flame embroidered in glow-in-the-dark thread, so it keeps a little light after the lamps go out.</p><ul><li>Minky plush, glow-thread embroidery</li><li>Pocket: 12 cm, with clip. Big: 30 cm</li></ul>",
+      "vendor": "Hundredfold Guild Stores",
+      "type": "Plush",
+      "tags": [
+        "class:chaplain",
+        "slot:companion",
+        "rarity:legendary",
+        "floor:verdant"
+      ],
+      "published": true,
+      "status": "active",
+      "option_name": "Size",
+      "seo_description": "[Sample catalog] Pip lights the way. Pip also fits in a backpack.",
+      "flavor_text": "Pip lights the way. Pip also fits in a backpack.",
+      "item_stats": [
+        {
+          "label": "Loyalty",
+          "value": 10,
+          "max": 10
+        },
+        {
+          "label": "Glow",
+          "value": 8,
+          "max": 10
+        },
+        {
+          "label": "Material",
+          "value": "Minky plush, glow-thread flame"
+        }
+      ],
+      "variants": [
+        {
+          "option": "Pocket (12 cm)",
+          "sku": "HF-013-01",
+          "grams": 250,
+          "qty": 25,
+          "price": "590.00"
+        },
+        {
+          "option": "Big (30 cm)",
+          "sku": "HF-013-02",
+          "grams": 250,
+          "qty": 25,
+          "price": "1090.00"
+        }
+      ],
+      "photo": {
+        "hero": "a round soft plush toy of a small friendly lantern-flame spirit, warm amber and cream, with a stitched flame on its head and tiny dot eyes; shown in two sizes, a small clip-on and a larger one",
+        "scene": "the same flame-spirit plush glowing softly in a dark bedroom on a pillow, the flame embroidery faintly luminous"
+      }
+    },
+    {
+      "handle": "chaplain-replica-lantern",
+      "title": "Chaplain's Vigil Lantern (Replica)",
+      "body_html": "<p>Chaplains carry the Vigil Lantern into the Frostcrown, where the cold puts out ordinary flames. This full-scale replica has a flickering amber LED and a hinged door. It is numbered on the base.</p><ul><li>Die-cast metal frame, frosted acrylic panes</li><li>Flicker and steady LED modes</li><li>32 cm tall, numbered edition</li></ul>",
+      "vendor": "Hundredfold Guild Stores",
+      "type": "Collectible",
+      "tags": [
+        "class:chaplain",
+        "slot:weapon",
+        "rarity:legendary",
+        "floor:frost"
+      ],
+      "published": true,
+      "status": "active",
+      "option_name": "Title",
+      "seo_description": "[Sample catalog] Its light has never gone out. Batteries help.",
+      "flavor_text": "Its light has never gone out. Batteries help.",
+      "item_stats": [
+        {
+          "label": "Light",
+          "value": 10,
+          "max": 10
+        },
+        {
+          "label": "Height",
+          "value": "32 cm"
+        },
+        {
+          "label": "Material",
+          "value": "Die-cast metal, frosted acrylic"
+        },
+        {
+          "label": "Power",
+          "value": "LED, 3× AA (not included)"
+        }
+      ],
+      "variants": [
+        {
+          "option": "Default Title",
+          "sku": "HF-014-01",
+          "grams": 1400,
+          "qty": 25,
+          "price": "4500.00"
+        }
+      ],
+      "photo": {
+        "hero": "a tall ornate metal hand lantern with an iron frame, frosted glass panes and a warm amber flickering LED glow, a hinged door and a top ring handle",
+        "scene": "the same lantern lit on a stone windowsill at night with snow outside, warm glow on frosty glass"
+      }
+    },
+    {
+      "handle": "vigil-cloak",
+      "title": "Vigil Cloak",
+      "body_html": "<p>A heavy hooded cloak in Frostcrown pale blue, lined with sherpa for the long nights on the ice citadel. The lantern sigil is embroidered at the back of the hood.</p><ul><li>Wool-blend outer, sherpa lining</li><li>Toggle closure, deep hood</li><li>Costume-grade, hand wash</li></ul>",
+      "vendor": "Hundredfold Guild Stores",
+      "type": "Cloak",
+      "tags": [
+        "class:chaplain",
+        "slot:cloak",
+        "rarity:epic",
+        "floor:frost"
+      ],
+      "published": true,
+      "status": "active",
+      "option_name": "Size",
+      "seo_description": "[Sample catalog] Lined for the long watch on Floor 88.",
+      "flavor_text": "Lined for the long watch on Floor 88.",
+      "item_stats": [
+        {
+          "label": "Warmth",
+          "value": 10,
+          "max": 10
+        },
+        {
+          "label": "Faith",
+          "value": 8,
+          "max": 10
+        },
+        {
+          "label": "Material",
+          "value": "Wool-blend, sherpa lining"
+        }
+      ],
+      "variants": [
+        {
+          "option": "S/M",
+          "sku": "HF-015-01",
+          "grams": 1200,
+          "qty": 25,
+          "price": "3200.00"
+        },
+        {
+          "option": "L/XL",
+          "sku": "HF-015-02",
+          "grams": 1200,
+          "qty": 25,
+          "price": "3200.00"
+        }
+      ],
+      "photo": {
+        "hero": "a heavy pale icy-blue hooded wool cloak with a cream sherpa lining visible at the hood and wooden toggles, displayed on an invisible mannequin",
+        "scene": "close-up of the same cloak's sherpa-lined hood with a small embroidered lantern sigil, lying on snow-dusted stone"
+      }
+    },
+    {
+      "handle": "chaplain-hymnal-tee",
+      "title": "Chaplain Hymnal Tee",
+      "body_html": "<p>The climbing hymn of the Chaplains, set in pixel script down the back, with the lantern sigil on the front. Healers say it keeps a party's spirits up past Floor 40.</p><ul><li>180 gsm combed cotton</li><li>Front and back screen print</li><li>Regular fit</li></ul>",
+      "vendor": "Hundredfold Guild Stores",
+      "type": "T-shirt",
+      "tags": [
+        "class:chaplain",
+        "slot:body",
+        "rarity:common",
+        "floor:archive"
+      ],
+      "published": true,
+      "status": "active",
+      "option_name": "Size",
+      "seo_description": "[Sample catalog] Verse 3 is for the stairs. Verse 4 is for the knees.",
+      "flavor_text": "Verse 3 is for the stairs. Verse 4 is for the knees.",
+      "item_stats": [
+        {
+          "label": "Warmth",
+          "value": 3,
+          "max": 10
+        },
+        {
+          "label": "Faith",
+          "value": 6,
+          "max": 10
+        },
+        {
+          "label": "Material",
+          "value": "180 gsm combed cotton"
+        }
+      ],
+      "variants": [
+        {
+          "option": "S",
+          "sku": "HF-016-01",
+          "grams": 220,
+          "qty": 25,
+          "price": "990.00"
+        },
+        {
+          "option": "M",
+          "sku": "HF-016-02",
+          "grams": 220,
+          "qty": 25,
+          "price": "990.00"
+        },
+        {
+          "option": "L",
+          "sku": "HF-016-03",
+          "grams": 220,
+          "qty": 25,
+          "price": "990.00"
+        },
+        {
+          "option": "XL",
+          "sku": "HF-016-04",
+          "grams": 220,
+          "qty": 25,
+          "price": "990.00"
+        },
+        {
+          "option": "XXL",
+          "sku": "HF-016-05",
+          "grams": 220,
+          "qty": 25,
+          "price": "990.00"
+        }
+      ],
+      "photo": {
+        "hero": "a cream-colored cotton t-shirt laid flat with a small pale-blue lantern sigil printed on the chest",
+        "scene": "the same t-shirt folded next to a lit candle and an old hymn book"
+      }
+    },
+    {
+      "handle": "hundredfold-ost-vinyl",
+      "title": "Hundredfold Original Soundtrack (2×LP)",
+      "body_html": "<p>The complete score of Hundredfold, from the first-floor theme to the Frostcrown choir. It is pressed on two 180 g records with a gatefold sleeve painted by the game's lead artist.</p><ul><li>2× 180 g LP, 33⅓ RPM</li><li>Gatefold sleeve, 8-page insert</li></ul>",
+      "vendor": "Hundredfold Guild Stores",
+      "type": "Vinyl",
+      "tags": [
+        "rarity:epic",
+        "floor:archive"
+      ],
+      "published": true,
+      "status": "active",
+      "option_name": "Edition",
+      "seo_description": "[Sample catalog] Forty-two tracks, one for every mood of the Spire.",
+      "flavor_text": "Forty-two tracks, one for every mood of the Spire.",
+      "item_stats": [
+        {
+          "label": "Discs",
+          "value": "2× 180 g LP"
+        },
+        {
+          "label": "Runtime",
+          "value": "94 min"
+        },
+        {
+          "label": "Extras",
+          "value": "Gatefold sleeve, lore insert"
+        }
+      ],
+      "variants": [
+        {
+          "option": "Classic Black",
+          "sku": "HF-017-01",
+          "grams": 800,
+          "qty": 25,
+          "price": "2200.00"
+        },
+        {
+          "option": "Ember Swirl",
+          "sku": "HF-017-02",
+          "grams": 800,
+          "qty": 0,
+          "price": "2600.00"
+        }
+      ],
+      "photo": {
+        "hero": "a gatefold double vinyl record album with a painted fantasy cover of a tall stone tower rising into clouds, one black record and one ember-orange swirl record sliding out",
+        "scene": "the same ember-swirl vinyl record spinning on a wooden turntable, warm light"
+      }
+    },
+    {
+      "handle": "spire-ascendant-art-book",
+      "title": "The Spire Ascendant: Art of Hundredfold",
+      "body_html": "<p>Concept art, sprite sheets and floor maps from the making of Hundredfold, from the Verdant Halls to the gates of the Frostcrown. The final page is left blank. No one has seen the Summit.</p><ul><li>256 pages, hardcover, foil stamping</li><li>Artist commentary throughout</li></ul>",
+      "vendor": "Hundredfold Guild Stores",
+      "type": "Book",
+      "tags": [
+        "rarity:rare",
+        "floor:frost"
+      ],
+      "published": true,
+      "status": "active",
+      "option_name": "Title",
+      "seo_description": "[Sample catalog] Every floor we could draw. The last one, we couldn't.",
+      "flavor_text": "Every floor we could draw. The last one, we couldn't.",
+      "item_stats": [
+        {
+          "label": "Pages",
+          "value": "256, full colour"
+        },
+        {
+          "label": "Format",
+          "value": "Hardcover, 23 × 30 cm"
+        },
+        {
+          "label": "Extras",
+          "value": "Foil-stamped cover"
+        }
+      ],
+      "variants": [
+        {
+          "option": "Default Title",
+          "sku": "HF-018-01",
+          "grams": 1600,
+          "qty": 25,
+          "price": "2800.00"
+        }
+      ],
+      "photo": {
+        "hero": "a large hardcover art book with a painted cover of a colossal iron-and-stone tower and gold foil accents, standing upright",
+        "scene": "the same art book lying open on a table showing pages of fantasy concept art sketches and pixel sprite sheets"
+      }
+    },
+    {
+      "handle": "frostcrown-wyrm-plush",
+      "title": "Frostcrown Wyrm Plush",
+      "body_html": "<p>The Wyrm coils around the last stair before the Summit. No Climber has passed it, but many have hugged this one. Its body is 60 cm long and poseable, with satin fins.</p><ul><li>60 cm minky plush, wire-free poseable body</li><li>Satin fins, embroidered eyes</li></ul>",
+      "vendor": "Hundredfold Guild Stores",
+      "type": "Plush",
+      "tags": [
+        "rarity:epic",
+        "floor:frost"
+      ],
+      "published": true,
+      "status": "active",
+      "option_name": "Title",
+      "seo_description": "[Sample catalog] The guardian of Floor 99. Pleasantly chilly to the touch.",
+      "flavor_text": "The guardian of Floor 99. Pleasantly chilly to the touch.",
+      "item_stats": [
+        {
+          "label": "Loyalty",
+          "value": 4,
+          "max": 10
+        },
+        {
+          "label": "Length",
+          "value": "60 cm"
+        },
+        {
+          "label": "Material",
+          "value": "Minky plush, satin fins"
+        }
+      ],
+      "variants": [
+        {
+          "option": "Default Title",
+          "sku": "HF-019-01",
+          "grams": 500,
+          "qty": 25,
+          "price": "1490.00"
+        }
+      ],
+      "photo": {
+        "hero": "a long soft plush toy of a coiled serpent dragon in pale icy blue and white with satin silver fins and kind embroidered eyes",
+        "scene": "the same wyrm plush coiled around a stack of pillows on a bed, cold blue morning light"
+      }
+    },
+    {
+      "handle": "forgeguard-cape",
+      "title": "Forgeguard Cape",
+      "body_html": "<p>The Forgeguard hold the bridges of the Ashen Forge, where sparks rain from the chain-lifts above. Their capes are cut short so they never catch on a shield rim. Ours keeps the ember-orange hem and the tower-shield crest at the shoulder.</p><ul><li>Heavy cotton canvas, ember-dyed hem</li><li>Iron-tone shoulder clasp</li><li>Costume-grade, hand wash</li></ul>",
+      "vendor": "Hundredfold Guild Stores",
+      "type": "Cloak",
+      "tags": [
+        "class:vanguard",
+        "slot:cloak",
+        "rarity:rare",
+        "floor:forge"
+      ],
+      "published": true,
+      "status": "active",
+      "option_name": "Size",
+      "seo_description": "[Sample catalog] Scorched at the hem, never at the heart.",
+      "flavor_text": "Scorched at the hem, never at the heart.",
+      "item_stats": [
+        {
+          "label": "Defense",
+          "value": 7,
+          "max": 10
+        },
+        {
+          "label": "Warmth",
+          "value": 6,
+          "max": 10
+        },
+        {
+          "label": "Material",
+          "value": "Heavy cotton canvas"
+        },
+        {
+          "label": "Length",
+          "value": "Hip"
+        }
+      ],
+      "variants": [
+        {
+          "option": "S/M",
+          "sku": "HF-020-01",
+          "grams": 900,
+          "qty": 25,
+          "price": "2900.00"
+        },
+        {
+          "option": "L/XL",
+          "sku": "HF-020-02",
+          "grams": 900,
+          "qty": 25,
+          "price": "2900.00"
+        }
+      ],
+      "photo": {
+        "hero": "a short charcoal canvas shoulder cape with an ember-orange hem and an iron shoulder clasp shaped like a tower shield, on an invisible mannequin",
+        "scene": "close-up of the same cape's iron shield clasp and scorched-orange hem over a wooden armor stand"
+      }
+    },
+    {
+      "handle": "anvil-oath-keychain",
+      "title": "Anvil Oath Keychain",
+      "body_html": "<p>New Vanguards swear the Oath on a forge anvil before their first climb past Floor 51. This little anvil is the one you keep. It hangs from a short iron chain and rings faintly against your keys.</p><ul><li>Die-cast zinc alloy, gunmetal finish</li><li>Ember enamel fill</li><li>35 mm, split ring and chain</li></ul>",
+      "vendor": "Hundredfold Guild Stores",
+      "type": "Keychain",
+      "tags": [
+        "class:vanguard",
+        "slot:trinket",
+        "rarity:uncommon",
+        "floor:forge"
+      ],
+      "published": true,
+      "status": "active",
+      "option_name": "Title",
+      "seo_description": "[Sample catalog] Small enough to carry. Heavy enough to mean it.",
+      "flavor_text": "Small enough to carry. Heavy enough to mean it.",
+      "item_stats": [
+        {
+          "label": "Resolve",
+          "value": 6,
+          "max": 10
+        },
+        {
+          "label": "Size",
+          "value": "35 mm"
+        },
+        {
+          "label": "Material",
+          "value": "Die-cast zinc alloy, enamel"
+        }
+      ],
+      "variants": [
+        {
+          "option": "Default Title",
+          "sku": "HF-021-01",
+          "grams": 40,
+          "qty": 25,
+          "price": "450.00"
+        }
+      ],
+      "photo": {
+        "hero": "a small gunmetal die-cast keychain shaped like a blacksmith anvil with an ember-orange enamel inlay, on a short iron chain and split ring",
+        "scene": "the same anvil keychain hanging from a set of keys held in a hand"
+      }
+    },
+    {
+      "handle": "drowned-scholar-bucket-hat",
+      "title": "Drowned Scholar Bucket Hat",
+      "body_html": "<p>The Sunken Archive drips. Arcanists who study there learned to wear a brim. This one is deep teal with a small open-book sigil stitched on the front, and it dries fast.</p><ul><li>Water-resistant cotton twill</li><li>Embroidered sigil</li><li>One size, inner drawcord</li></ul>",
+      "vendor": "Hundredfold Guild Stores",
+      "type": "Headwear",
+      "tags": [
+        "class:arcanist",
+        "slot:head",
+        "rarity:common",
+        "floor:archive"
+      ],
+      "published": true,
+      "status": "active",
+      "option_name": "Title",
+      "seo_description": "[Sample catalog] Keeps the ceiling's opinions off your notes.",
+      "flavor_text": "Keeps the ceiling's opinions off your notes.",
+      "item_stats": [
+        {
+          "label": "Arcana",
+          "value": 4,
+          "max": 10
+        },
+        {
+          "label": "Warmth",
+          "value": 2,
+          "max": 10
+        },
+        {
+          "label": "Material",
+          "value": "Water-resistant cotton twill"
+        }
+      ],
+      "variants": [
+        {
+          "option": "Default Title",
+          "sku": "HF-022-01",
+          "grams": 100,
+          "qty": 25,
+          "price": "850.00"
+        }
+      ],
+      "photo": {
+        "hero": "a deep teal cotton twill bucket hat with a small embroidered pale-cream open-book sigil on the front",
+        "scene": "the same bucket hat sitting on a stack of damp old books with a few water droplets"
+      }
+    },
+    {
+      "handle": "bookmoth-plush",
+      "title": "Bookmoth Plush",
+      "body_html": "<p>Bookmoths nest in the dry upper shelves of the Sunken Archive and eat only footnotes. Arcanists keep one close because they flutter toward the spell you are looking for. Ours has wings printed like old vellum pages.</p><ul><li>22 cm minky plush</li><li>Printed satin wings, embroidered eyes</li><li>Ages 3+</li></ul>",
+      "vendor": "Hundredfold Guild Stores",
+      "type": "Plush",
+      "tags": [
+        "class:arcanist",
+        "slot:companion",
+        "rarity:rare",
+        "floor:archive"
+      ],
+      "published": true,
+      "status": "active",
+      "option_name": "Title",
+      "seo_description": "[Sample catalog] It ate the index. Now it is the index.",
+      "flavor_text": "It ate the index. Now it is the index.",
+      "item_stats": [
+        {
+          "label": "Loyalty",
+          "value": 8,
+          "max": 10
+        },
+        {
+          "label": "Height",
+          "value": "22 cm"
+        },
+        {
+          "label": "Material",
+          "value": "Minky plush, printed satin wings"
+        }
+      ],
+      "variants": [
+        {
+          "option": "Default Title",
+          "sku": "HF-023-01",
+          "grams": 280,
+          "qty": 25,
+          "price": "1190.00"
+        }
+      ],
+      "photo": {
+        "hero": "a soft plush toy of a fluffy cream moth with wings printed like old vellum book pages in teal and parchment tones, big embroidered eyes",
+        "scene": "the same moth plush perched on an open antique book on a library shelf"
+      }
+    },
+    {
+      "handle": "mossweave-field-cloak",
+      "title": "Mossweave Field Cloak",
+      "body_html": "<p>Wardens who range deep into the Verdant Halls wear the Mossweave. Its mottled green wool disappears against the overgrown stone. The crossed-arrow crest is woven small at the back of the neck, where only the party behind you will see it.</p><ul><li>Mottled wool-blend outer, cotton lining</li><li>Antique bronze toggle, deep hood</li><li>Costume-grade, hand wash</li></ul>",
+      "vendor": "Hundredfold Guild Stores",
+      "type": "Cloak",
+      "tags": [
+        "class:warden",
+        "slot:cloak",
+        "rarity:epic",
+        "floor:verdant"
+      ],
+      "published": true,
+      "status": "active",
+      "option_name": "Size",
+      "seo_description": "[Sample catalog] The moss can't tell you're there. Neither can the stags.",
+      "flavor_text": "The moss can't tell you're there. Neither can the stags.",
+      "item_stats": [
+        {
+          "label": "Stealth",
+          "value": 10,
+          "max": 10
+        },
+        {
+          "label": "Warmth",
+          "value": 8,
+          "max": 10
+        },
+        {
+          "label": "Material",
+          "value": "Wool-blend, cotton lining"
+        },
+        {
+          "label": "Length",
+          "value": "Knee"
+        }
+      ],
+      "variants": [
+        {
+          "option": "S/M",
+          "sku": "HF-024-01",
+          "grams": 1100,
+          "qty": 25,
+          "price": "3200.00"
+        },
+        {
+          "option": "L/XL",
+          "sku": "HF-024-02",
+          "grams": 1100,
+          "qty": 25,
+          "price": "3200.00"
+        }
+      ],
+      "photo": {
+        "hero": "a mottled moss-green wool hooded cloak with an antique bronze toggle, knee length, on an invisible mannequin",
+        "scene": "close-up of the same cloak's mottled green wool texture and bronze toggle, draped over a mossy log"
+      }
+    },
+    {
+      "handle": "waymark-compass-pendant",
+      "title": "Waymark Compass Pendant",
+      "body_html": "<p>Above Floor 76 the stairs move. Wardens who climb the Frostcrown trust the Waymark, a compass that points at the next stair instead of north. This one works the old-fashioned way, but it looks the part.</p><ul><li>Working compass, brass-tone case</li><li>Frosted pale-blue dial</li><li>60 cm chain</li></ul>",
+      "vendor": "Hundredfold Guild Stores",
+      "type": "Jewelry",
+      "tags": [
+        "class:warden",
+        "slot:trinket",
+        "rarity:rare",
+        "floor:frost"
+      ],
+      "published": true,
+      "status": "active",
+      "option_name": "Title",
+      "seo_description": "[Sample catalog] Points to the next stair. Usually.",
+      "flavor_text": "Points to the next stair. Usually.",
+      "item_stats": [
+        {
+          "label": "Luck",
+          "value": 7,
+          "max": 10
+        },
+        {
+          "label": "Case",
+          "value": "35 mm brass-tone"
+        },
+        {
+          "label": "Chain",
+          "value": "60 cm"
+        }
+      ],
+      "variants": [
+        {
+          "option": "Default Title",
+          "sku": "HF-025-01",
+          "grams": 70,
+          "qty": 25,
+          "price": "980.00"
+        }
+      ],
+      "photo": {
+        "hero": "a round brass-tone compass pendant with a frosted pale-blue dial and an open lid, on a fine chain",
+        "scene": "the same compass pendant held open in a gloved hand against a snowy blurred background"
+      }
+    },
+    {
+      "handle": "candlehood-beanie",
+      "title": "Candlehood Beanie",
+      "body_html": "<p>Chaplains on the Frostcrown watch keep their heads warm and their lanterns lit. The Candlehood is a thick cream knit with a pale-blue cuff and a small lantern sigil patch.</p><ul><li>Chunky acrylic-wool knit</li><li>Woven lantern patch</li><li>One size</li></ul>",
+      "vendor": "Hundredfold Guild Stores",
+      "type": "Headwear",
+      "tags": [
+        "class:chaplain",
+        "slot:head",
+        "rarity:uncommon",
+        "floor:frost"
+      ],
+      "published": true,
+      "status": "active",
+      "option_name": "Title",
+      "seo_description": "[Sample catalog] Warm as a vigil candle, and harder to blow out.",
+      "flavor_text": "Warm as a vigil candle, and harder to blow out.",
+      "item_stats": [
+        {
+          "label": "Warmth",
+          "value": 9,
+          "max": 10
+        },
+        {
+          "label": "Faith",
+          "value": 4,
+          "max": 10
+        },
+        {
+          "label": "Material",
+          "value": "Chunky acrylic-wool knit"
+        }
+      ],
+      "variants": [
+        {
+          "option": "Default Title",
+          "sku": "HF-026-01",
+          "grams": 130,
+          "qty": 25,
+          "price": "890.00"
+        }
+      ],
+      "photo": {
+        "hero": "a chunky cream knit beanie with a pale icy-blue cuff and a small woven lantern patch",
+        "scene": "the same beanie resting on snow-dusted stone next to a small lit candle"
+      }
+    },
+    {
+      "handle": "vigil-bead-bracelet",
+      "title": "Vigil Bead Bracelet",
+      "body_html": "<p>Chaplains count the floors on prayer beads. One bead is added for each floor cleared, and a lantern charm hangs at the clasp. This bracelet carries twelve, for the first stretch of the climb.</p><ul><li>Pale howlite and wood beads</li><li>Brass-tone lantern charm</li><li>Stretch cord, fits most wrists</li></ul>",
+      "vendor": "Hundredfold Guild Stores",
+      "type": "Jewelry",
+      "tags": [
+        "class:chaplain",
+        "slot:trinket",
+        "rarity:uncommon",
+        "floor:archive"
+      ],
+      "published": true,
+      "status": "active",
+      "option_name": "Title",
+      "seo_description": "[Sample catalog] One bead per floor. Bring a longer cord.",
+      "flavor_text": "One bead per floor. Bring a longer cord.",
+      "item_stats": [
+        {
+          "label": "Faith",
+          "value": 6,
+          "max": 10
+        },
+        {
+          "label": "Beads",
+          "value": "12 + lantern charm"
+        },
+        {
+          "label": "Material",
+          "value": "Howlite, wood, brass-tone"
+        }
+      ],
+      "variants": [
+        {
+          "option": "Default Title",
+          "sku": "HF-027-01",
+          "grams": 30,
+          "qty": 25,
+          "price": "520.00"
+        }
+      ],
+      "photo": {
+        "hero": "a stretch bracelet of twelve pale white howlite and wooden beads with a tiny brass-tone lantern charm",
+        "scene": "the same bracelet worn on a wrist, hand resting on an old book by candlelight"
+      }
+    },
+    {
+      "handle": "sealed-summit-cache",
+      "title": "Sealed Summit Cache",
+      "body_html": "<p>No Climber has reached Floor 100. The Guild still packs a cache for whoever does first. Each sealed chest holds one Summit-only relic you can't buy anywhere else, plus a numbered certificate. We won't say what's inside.</p><ul><li>Wax-sealed kraft chest, gold foil</li><li>1 exclusive relic + numbered certificate</li><li>Contents are a surprise and can't be chosen</li></ul>",
+      "vendor": "Hundredfold Guild Stores",
+      "type": "Mystery box",
+      "tags": [
+        "slot:trinket",
+        "rarity:legendary",
+        "floor:summit"
+      ],
+      "published": true,
+      "status": "active",
+      "option_name": "Title",
+      "seo_description": "[Sample catalog] ???",
+      "flavor_text": "???",
+      "item_stats": [
+        {
+          "label": "Mystery",
+          "value": 10,
+          "max": 10
+        },
+        {
+          "label": "Contents",
+          "value": "???"
+        },
+        {
+          "label": "Seal",
+          "value": "Wax, numbered"
+        }
+      ],
+      "variants": [
+        {
+          "option": "Default Title",
+          "sku": "HF-028-01",
+          "grams": 900,
+          "qty": 25,
+          "price": "3500.00"
+        }
+      ],
+      "photo": {
+        "hero": "a mysterious kraft-paper treasure chest box with gold foil corner trims, bound with twine and closed with a large golden wax seal, glowing faintly from inside the seam",
+        "scene": "the same sealed chest on a stone pedestal at the top of a staircase, golden light rays and clouds behind"
+      }
+    },
+    {
+      "handle": "golden-stair-pin",
+      "title": "Golden Stair Pin",
+      "body_html": "<p>A single gold step, the hundredth, on a midnight enamel sky. It is the only picture the Guild allows of the Summit, because it is the only part anyone has imagined. This pin is a limited run, and each one ships on a sealed card.</p><ul><li>Hard enamel, 24k gold-tone plating</li><li>Glitter enamel sky</li><li>Locking pin back, 32 mm</li></ul>",
+      "vendor": "Hundredfold Guild Stores",
+      "type": "Pins",
+      "tags": [
+        "slot:trinket",
+        "rarity:legendary",
+        "floor:summit"
+      ],
+      "published": true,
+      "status": "active",
+      "option_name": "Title",
+      "seo_description": "[Sample catalog] One more stair. Just one.",
+      "flavor_text": "One more stair. Just one.",
+      "item_stats": [
+        {
+          "label": "Luck",
+          "value": 9,
+          "max": 10
+        },
+        {
+          "label": "Size",
+          "value": "32 mm"
+        },
+        {
+          "label": "Plating",
+          "value": "24k gold-tone"
+        }
+      ],
+      "variants": [
+        {
+          "option": "Default Title",
+          "sku": "HF-029-01",
+          "grams": 20,
+          "qty": 25,
+          "price": "750.00",
+          "compare_at": "900.00"
+        }
+      ],
+      "photo": {
+        "hero": "a hard-enamel pin of a single gleaming gold stair step floating on a midnight-blue glitter enamel sky, gold-tone outlines, on a sealed black backing card",
+        "scene": "close-up of the same gold stair pin attached to a dark denim jacket, golden glint"
+      }
+    }
+  ]
+}
