@@ -1,24 +1,80 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "main": {
       "type": "main-product",
       "blocks": {
-        "rarity": { "type": "rarity" },
-        "title": { "type": "title" },
-        "price": { "type": "price" },
-        "flavor": { "type": "flavor" },
-        "variants": { "type": "variant_picker" },
-        "buy": { "type": "buy_buttons", "settings": { "show_dynamic_checkout": false, "note": "Ships from the Guild hall in 2–4 days." } },
-        "stats": { "type": "item_stats", "settings": { "title": "Item stats" } },
-        "lore": { "type": "description", "settings": { "title": "Lore" } }
+        "rarity": {
+          "type": "rarity",
+          "settings": {}
+        },
+        "title": {
+          "type": "title",
+          "settings": {}
+        },
+        "price": {
+          "type": "price",
+          "settings": {}
+        },
+        "flavor": {
+          "type": "flavor",
+          "settings": {}
+        },
+        "variants": {
+          "type": "variant_picker",
+          "settings": {}
+        },
+        "buy": {
+          "type": "buy_buttons",
+          "settings": {
+            "show_dynamic_checkout": false,
+            "note": "Ships from the Guild hall in 2–4 days."
+          }
+        },
+        "stats": {
+          "type": "item_stats",
+          "settings": {
+            "title": "Item stats"
+          }
+        },
+        "lore": {
+          "type": "description",
+          "settings": {
+            "title": "Lore"
+          }
+        }
       },
-      "block_order": ["rarity", "title", "price", "flavor", "variants", "buy", "stats", "lore"],
+      "block_order": [
+        "rarity",
+        "title",
+        "price",
+        "flavor",
+        "variants",
+        "buy",
+        "stats",
+        "lore"
+      ],
       "settings": {}
     },
     "set": {
       "type": "complete-the-set",
-      "settings": { "limit": 4, "show_fallback": true, "fallback_title": "More loot from the Spire" }
+      "settings": {
+        "limit": 4,
+        "show_fallback": true,
+        "fallback_title": "More loot from the Spire"
+      }
     }
   },
-  "order": ["main", "set"]
+  "order": [
+    "main",
+    "set"
+  ]
 }
