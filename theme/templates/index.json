@@ -243,7 +243,7 @@
             "version": "v1.4.0",
             "date": "Dec 2026",
             "title": "The Ashen Forge update",
-            "changes": "+ Added: Ashen Forge Hoodie\n+ Added: Forge-Warden Plush (Floor 75 guardian)\n~ Changed: Floor Progress now shows your climb in the cart\n- Removed: Free shipping below Floor 100. Reach the Summit instead"
+            "changes": "+ Added: Forgeguard Cape\n+ Added: Anvil Oath Keychain\n+ Added: Ironjaw Plush (Floor 75 guardian)\n~ Changed: Floor Progress now shows your climb in the cart\n- Removed: Free shipping below Floor 100. Reach the Summit instead"
           }
         },
         "n2": {
@@ -252,7 +252,7 @@
             "version": "v1.3.0",
             "date": "Nov 2026",
             "title": "Sunken Archive restock",
-            "changes": "+ Added: Tidebound Arcanist Cloak\n+ Added: Archive Keycap Set\n~ Changed: Pip plush now 20% fluffier"
+            "changes": "+ Added: Bookmoth Plush\n+ Added: Drowned Scholar Bucket Hat\n~ Changed: Pip Plush now 20% fluffier"
           }
         },
         "n3": {

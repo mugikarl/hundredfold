@@ -112,6 +112,11 @@
                   <div class="inspect__dynamic">{{ form | payment_button }}</div>
                 {%- endif -%}
                 <p class="form-message form-message--error inspect__error" role="alert" data-form-error hidden></p>
+                {%- assign free_cents = settings.free_shipping_threshold | times: 100 -%}
+                {%- if block.settings.show_free_shipping and free_cents > 0 -%}
+                  {%- assign free_amount = free_cents | money_without_trailing_zeros -%}
+                  <p class="inspect__note">{{ 'products.product.free_shipping_note' | t: amount: free_amount }}</p>
+                {%- endif -%}
                 {%- if block.settings.note != blank -%}
                   <p class="inspect__note">{{ block.settings.note | escape }}</p>
                 {%- endif -%}
@@ -161,7 +166,8 @@
     { "type": "variant_picker", "name": "Variant picker", "limit": 1 },
     { "type": "buy_buttons", "name": "Quantity + buy buttons", "limit": 1, "settings": [
       { "type": "checkbox", "id": "show_dynamic_checkout", "label": "Show dynamic checkout buttons", "default": false },
-      { "type": "text", "id": "note", "label": "Note under the button", "default": "Ships from the Guild hall in 2–4 days." }
+      { "type": "checkbox", "id": "show_free_shipping", "label": "Show free-shipping threshold", "info": "Reads Theme settings → Cart → Free shipping threshold.", "default": true },
+      { "type": "text", "id": "note", "label": "Extra note under the button" }
     ] },
     { "type": "item_stats", "name": "Item stats", "limit": 1, "settings": [
       { "type": "text", "id": "title", "label": "Heading", "default": "Item stats" },

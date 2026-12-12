@@ -5,7 +5,7 @@
     "announcement": {
       "type": "announcement-bar",
       "settings": {
-        "text": "Guild notice: free shipping on orders over ₱2,500 — reach the Summit.",
+        "text": "Free shipping over ₱2,500 at the Summit.",
         "link": "shopify://collections/all"
       }
     },

@@ -64,7 +64,7 @@
       "view_item": "View {{ title }}",
       "current_floor": "Floor {{ floor }} / 100",
       "menu_label": "Main menu",
-      "scroll_cue": "Scroll to climb ▼",
+      "scroll_cue": "Scroll to climb",
       "enter_floor": "Enter"
     },
     "armory": {
@@ -79,13 +79,14 @@
       "set_bonus": "Set bonus",
       "pieces": "{{ class }} pieces",
       "progress_js": "[n] / [threshold]",
-      "need": {
-        "one": "Equip {{ count }} {{ class }} piece: {{ percent }}% off the set.",
-        "other": "Equip {{ count }} {{ class }} pieces: {{ percent }}% off the set."
+      "reward": "{{ percent }}% off the set",
+      "need_html": {
+        "one": "Equip {{ count }} {{ class }} piece: {{ reward }}.",
+        "other": "Equip {{ count }} {{ class }} pieces: {{ reward }}."
       },
-      "need_js_one": "Equip [n] more [class] piece: [percent]% off the set.",
-      "need_js_other": "Equip [n] more [class] pieces: [percent]% off the set.",
-      "unlocked_js": "Set bonus unlocked: [percent]% off these [class] pieces at checkout.",
+      "need_js_one": "Equip [n] more [class] piece: [reward].",
+      "need_js_other": "Equip [n] more [class] pieces: [reward].",
+      "unlocked_js": "Set bonus unlocked: [reward].",
       "count_js_one": "Loadout · [count] piece",
       "count_js_other": "Loadout · [count] pieces",
       "estimate": "Set bonus applied at checkout.",
@@ -98,7 +99,9 @@
       "equip": "Equip",
       "equipped": "Equipped",
       "details": "Details",
-      "variant_label": "{{ option }} for {{ title }}"
+      "variant_label": "{{ option }} for {{ title }}",
+      "reward_js": "[percent]% off the set",
+      "was": "was"
     },
     "quest_board": {
       "bounty": "Bounty",
@@ -188,6 +191,11 @@
         "one": "{{ count }} comment",
         "other": "{{ count }} comments"
       }
+    },
+    "general": {
+      "empty_title": "No dispatches yet",
+      "empty_text": "The Guild scribes haven’t posted here yet. The loot table is open in the meantime.",
+      "empty_cta": "Browse the loot"
     }
   },
   "products": {
@@ -196,6 +204,7 @@
       "sold_out": "Sold out",
       "unavailable": "Unavailable",
       "added": "Added to your inventory",
+      "free_shipping_note": "Free shipping on orders over {{ amount }}.",
       "price": {
         "regular": "Regular price",
         "sale": "Sale price",
@@ -275,7 +284,7 @@
       "summit": "Summit reached: free shipping is on the Guild.",
       "to_summit_html": "Floor {{ floor }}. <strong>{{ amount }}</strong> more reaches the Summit and free shipping.",
       "set_bonus": "Set bonus",
-      "set_done": "Complete: {{ percent }}% off this set at checkout.",
+      "set_done": "Complete: {{ percent }}% set bonus applied.",
       "set_need": {
         "one": "{{ count }} more {{ class }} piece for {{ percent }}% off the set.",
         "other": "{{ count }} more {{ class }} pieces for {{ percent }}% off the set."
@@ -285,28 +294,45 @@
       "note": "Add a note for the Guild",
       "note_placeholder": "Gift wrap, delivery notes, a message for the Quartermaster…",
       "checkout": "Check out"
+    },
+    "drawer": {
+      "count": {
+        "one": "{{ count }} item",
+        "other": "{{ count }} items"
+      },
+      "close": "Close inventory",
+      "looted": "Looted",
+      "last_looted": "Last looted",
+      "also": "Also in your bag",
+      "view_full": "View full Inventory",
+      "taxes": "Taxes and shipping at checkout."
     }
   },
   "tiers": {
     "verdant": {
       "name": "The Verdant Halls",
-      "floors": "Floors 1–25"
+      "floors": "Floors 1–25",
+      "lore": "Moss, root and the first light through the leaves. Gear for climbers taking their first steps up the Spire."
     },
     "archive": {
       "name": "The Sunken Archive",
-      "floors": "Floors 26–50"
+      "floors": "Floors 26–50",
+      "lore": "Still water over drowned shelves. Gear for climbers who read the floors before they climb them."
     },
     "forge": {
       "name": "The Ashen Forge",
-      "floors": "Floors 51–75"
+      "floors": "Floors 51–75",
+      "lore": "Lava, iron and the ring of the anvil. Gear tempered for the middle floors."
     },
     "frost": {
       "name": "The Frostcrown",
-      "floors": "Floors 76–99"
+      "floors": "Floors 76–99",
+      "lore": "Wind, ice and the long quiet near the top. Gear made to hold out against the cold."
     },
     "summit": {
       "name": "The Summit",
-      "floors": "Floor 100"
+      "floors": "Floor 100",
+      "lore": "Nobody agrees on what waits at the top. Gear for the few who have seen it."
     }
   },
   "classes": {
@@ -371,7 +397,7 @@
       "no_match_text": "Drop a filter or two and the loot table fills back up."
     },
     "loot": {
-      "band": "{{ rarity }} · {{ n }}"
+      "band_html": "{{ rarity }} · {{ n }}"
     }
   },
   "slots": {

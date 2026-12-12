@@ -71,7 +71,6 @@
                     assign mark = line | slice: 0
                     assign kind = 'note'
                     assign kind_label = ''
-                    assign glyph = mark
                     case mark
                       when '+'
                         assign kind = 'added'
@@ -79,7 +78,6 @@
                       when '~'
                         assign kind = 'changed'
                         assign kind_label = 'sections.patch_notes.changed' | t
-                        assign glyph = '*'
                       when '-'
                         assign kind = 'removed'
                         assign kind_label = 'sections.patch_notes.removed' | t
@@ -93,7 +91,13 @@
                   -%}
                   <li class="patch__change patch__change--{{ kind }}">
                     {%- if kind != 'note' -%}
-                      <span class="patch__mark" aria-hidden="true">{{ glyph }}</span>
+                      <svg class="patch__mark" viewBox="0 0 5 5" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+                        {%- case kind -%}
+                          {%- when 'added' -%}<path fill="currentColor" d="M2 0h1v2h2v1h-2v2h-1v-2h-2v-1h2z"/>
+                          {%- when 'changed' -%}<path fill="currentColor" d="M2 0h1v1h1v1h1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h1v-1h1z"/>
+                          {%- else -%}<path fill="currentColor" d="M0 2h5v1h-5z"/>
+                        {%- endcase -%}
+                      </svg>
                       <span class="patch__kind">{{ kind_label }}:</span>
                     {%- endif -%}
                     <span>{{ text | escape }}</span>
@@ -129,7 +133,7 @@
         { "type": "text", "id": "version", "label": "Version", "default": "v1.0.0" },
         { "type": "text", "id": "date", "label": "Date", "default": "Dec 2026" },
         { "type": "text", "id": "title", "label": "Title", "default": "The Spire opens its stores" },
-        { "type": "textarea", "id": "changes", "label": "Changes", "info": "One per line. Start with + (added), ~ (changed) or - (removed).", "default": "+ Added: Ashen Forge Hoodie\n~ Changed: Pip plush now 20% fluffier\n- Removed: Cursed socks of the 13th floor" },
+        { "type": "textarea", "id": "changes", "label": "Changes", "info": "One per line. Start with + (added), ~ (changed) or - (removed).", "default": "+ Added: Forgeguard Cape\n~ Changed: Pip Plush now 20% fluffier\n- Removed: Cursed socks of the 13th floor" },
         { "type": "url", "id": "link", "label": "Link" }
       ]
     }

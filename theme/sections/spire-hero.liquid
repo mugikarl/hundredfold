@@ -107,7 +107,7 @@
         {%- endfor -%}
       </ul>
       <p class="title-screen__cue" aria-hidden="true">
-        <span>{{ 'sections.spire_hero.scroll_cue' | t }}</span>
+        <span class="title-screen__cue-text">{{ 'sections.spire_hero.scroll_cue' | t }}<svg class="title-screen__cue-arrow" viewBox="0 0 5 3" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M0 0h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/></svg></span>
         <span class="title-screen__readout tabular" data-floor-readout data-template="{{ readout_template | escape }}"></span>
       </p>
     </nav>
@@ -135,7 +135,7 @@
       "name": "Menu item",
       "limit": 6,
       "settings": [
-        { "type": "text", "id": "label", "label": "Label", "default": "Shop the drop" },
+        { "type": "text", "id": "label", "label": "Label", "default": "Browse the loot" },
         { "type": "url", "id": "link", "label": "Link" },
         { "type": "text", "id": "tag", "label": "Tag", "info": "Short flag shown after the label, e.g. NEW" },
         { "type": "checkbox", "id": "primary", "label": "Primary action (cursor rests here)", "default": false },
@@ -169,7 +169,7 @@
     {
       "name": "Title screen hero",
       "blocks": [
-        { "type": "menu_item", "settings": { "label": "Shop the drop", "tag": "New", "primary": true } },
+        { "type": "menu_item", "settings": { "label": "Browse the loot", "primary": true } },
         { "type": "menu_item", "settings": { "label": "Choose your class" } },
         { "type": "menu_item", "settings": { "label": "Floors of the Spire" } },
         { "type": "menu_item", "settings": { "label": "Enter the Armory" } },
