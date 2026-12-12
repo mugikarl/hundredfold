@@ -8,9 +8,10 @@
         "brand": { "type": "brand", "settings": {} },
         "shop": { "type": "links", "settings": { "heading": "Shop", "menu": "main-menu" } },
         "guild": { "type": "links", "settings": { "heading": "The Guild", "menu": "footer" } },
-        "newsletter": { "type": "newsletter", "settings": {} }
+        "newsletter": { "type": "newsletter", "settings": {} },
+        "contact": { "type": "contact", "settings": {} }
       },
-      "block_order": ["brand", "shop", "guild", "newsletter"],
+      "block_order": ["brand", "shop", "guild", "newsletter", "contact"],
       "settings": { "show_payment": true }
     }
   },

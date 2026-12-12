@@ -48,6 +48,14 @@
         "instagram": "Hundredfold on Instagram",
         "youtube": "Hundredfold on YouTube",
         "tiktok": "Hundredfold on TikTok"
+      },
+      "contact": {
+        "name": "Name",
+        "email": "Email",
+        "order": "Order number (optional)",
+        "message": "Message",
+        "send": "Send word",
+        "sent": "Your letter is on its way to the Guild. We'll reply to the email you gave."
       }
     },
     "spire_hero": {

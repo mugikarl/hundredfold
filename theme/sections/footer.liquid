@@ -2,8 +2,11 @@
 
 <footer class="site-footer">
   <div class="page-width">
+    {%- assign contact_block = section.blocks | where: 'type', 'contact' | first -%}
+    <div class="site-footer__top{% if contact_block %} site-footer__top--letter{% endif %}">
     <div class="site-footer__grid">
       {%- for block in section.blocks -%}
+        {%- if block.type == 'contact' -%}{%- continue -%}{%- endif -%}
         <div class="site-footer__block site-footer__block--{{ block.type }}" {{ block.shopify_attributes }}>
           {%- case block.type -%}
             {%- when 'brand' -%}
@@ -55,6 +58,61 @@
           {%- endcase -%}
         </div>
       {%- endfor -%}
+    </div>
+
+    {%- if contact_block -%}
+      <div class="site-footer__letter window vellum" id="FooterContact" {{ contact_block.shopify_attributes }}>
+        {%- if contact_block.settings.heading != blank -%}
+          <h2 class="site-footer__heading site-footer__letter-heading label" id="FooterContactHeading">{{ contact_block.settings.heading | escape }}</h2>
+        {%- endif -%}
+        {%- if contact_block.settings.text != blank -%}
+          <p class="lore site-footer__letter-text">{{ contact_block.settings.text | escape }}</p>
+        {%- endif -%}
+        {%- form 'contact', id: 'FooterContactForm', class: 'contact-form', aria-labelledby: 'FooterContactHeading' -%}
+          {%- if form.posted_successfully? -%}
+            <p class="form-message form-message--success contact-form__full" role="status">{{ 'sections.footer.contact.sent' | t }}</p>
+          {%- elsif form.errors -%}
+            <div class="form-message form-message--error contact-form__full" id="FooterContactError" role="alert">{{ form.errors | default_errors }}</div>
+          {%- endif -%}
+          <div class="field">
+            <label class="field__label" for="FooterContactName">{{ 'sections.footer.contact.name' | t }}</label>
+            <input class="input" id="FooterContactName" type="text" name="contact[name]" autocomplete="name" value="{{ form.name | escape }}">
+          </div>
+          <div class="field">
+            <label class="field__label" for="FooterContactEmail">{{ 'sections.footer.contact.email' | t }} <span aria-hidden="true">*</span></label>
+            <input
+              class="input"
+              id="FooterContactEmail"
+              type="email"
+              name="contact[email]"
+              autocomplete="email"
+              spellcheck="false"
+              required
+              value="{{ form.email | escape }}"
+              {% if form.errors contains 'email' %}aria-invalid="true" aria-describedby="FooterContactError"{% endif %}
+            >
+          </div>
+          <div class="field contact-form__full">
+            <label class="field__label" for="FooterContactOrder">{{ 'sections.footer.contact.order' | t }}</label>
+            <input class="input" id="FooterContactOrder" type="text" name="contact[Order number]" autocomplete="off" inputmode="text" placeholder="#1042" value="{{ form['Order number'] | escape }}">
+          </div>
+          <div class="field contact-form__full">
+            <label class="field__label" for="FooterContactBody">{{ 'sections.footer.contact.message' | t }} <span aria-hidden="true">*</span></label>
+            <textarea
+              class="textarea"
+              id="FooterContactBody"
+              name="contact[body]"
+              rows="4"
+              required
+              {% if form.errors contains 'body' %}aria-invalid="true" aria-describedby="FooterContactError"{% endif %}
+            >{{ form.body | escape }}</textarea>
+          </div>
+          <div class="contact-form__full">
+            <button class="btn" type="submit">{{ 'sections.footer.contact.send' | t }}</button>
+          </div>
+        {%- endform -%}
+      </div>
+    {%- endif -%}
     </div>
 
     <hr class="rule">
@@ -137,6 +195,15 @@
       "settings": [
         { "type": "text", "id": "heading", "label": "Heading", "default": "The Guild" },
         { "type": "link_list", "id": "menu", "label": "Menu", "default": "footer" }
+      ]
+    },
+    {
+      "type": "contact",
+      "name": "Contact form",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Send word to the Guild" },
+        { "type": "text", "id": "text", "label": "Text", "default": "A question about an order, a size or a sigil? Write to the quartermaster." }
       ]
     },
     {

@@ -14,7 +14,7 @@ Last updated: 2026-12-12
 ## Still to do
 
 ### Build
-- [ ] **Contact page form.** `/pages/contact` renders an empty page: the theme has no `page.contact` template. Build a vellum "Send word to the Guild" form (name, email, order number, message) posting to Shopify's contact form, then set the Contact page's template to `contact`.
+- [ ] **Contact page cleanup.** The contact form now lives in the footer (`contact` block, "Send word to the Guild", anchor `#FooterContact`). In admin: point the menu's "Contact" link at `/#FooterContact` (or remove it) and delete the empty `/pages/contact` page.
 - [ ] **Cart drawer.** The Inventory is page-only. `settings.cart_type` only offers "Page" until a drawer exists; `product.js` already checks for `<cart-drawer>`.
 - [ ] **Blog `patch-notes`.** The home Patch notes section falls back to its blocks because the blog doesn't exist. Either create the blog in admin or leave the blocks.
 - [ ] **`new-arrivals` collection** holds all 29 products. Nothing depends on it now; make it a real subset or delete it.

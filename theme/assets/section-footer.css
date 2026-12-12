@@ -5,11 +5,11 @@
   box-shadow: 0 calc(-1 * var(--px)) 0 var(--c-surface-2), 0 calc(-2 * var(--px)) 0 var(--c-outline);
   font-size: var(--fs-sm);
 }
+.site-footer__top { padding-bottom: var(--sp-7); }
 .site-footer__grid {
   display: grid;
   gap: var(--sp-7) var(--sp-6);
   grid-template-columns: 1fr;
-  padding-bottom: var(--sp-7);
 }
 @media (min-width: 750px) {
   .site-footer__grid { grid-template-columns: repeat(2, 1fr); }
@@ -17,6 +17,64 @@
 @media (min-width: 1100px) {
   .site-footer__grid { grid-template-columns: 1.4fr 1fr 1fr 1.6fr; }
 }
+
+/* With the contact letter: menus on the left, the letter on the right */
+.site-footer__top--letter {
+  display: grid;
+  gap: var(--sp-8);
+  grid-template-columns: 1fr;
+}
+@media (min-width: 750px) {
+  .site-footer__top--letter .site-footer__grid { grid-template-columns: 1fr 1fr; align-content: start; }
+  .site-footer__top--letter :is(.site-footer__block--brand, .site-footer__block--newsletter) { grid-column: 1 / -1; }
+}
+@media (min-width: 1100px) {
+  .site-footer__top--letter { grid-template-columns: 1fr 1fr; gap: var(--sp-8) clamp(var(--sp-6), 4vw, var(--sp-8)); }
+}
+
+/* ---------- Contact letter (vellum window) ---------- */
+.site-footer__letter {
+  --c-text-muted: var(--c-ink-muted);
+  padding: var(--sp-6) clamp(var(--sp-5), 3vw, var(--sp-6));
+  align-self: start;
+}
+.site-footer__letter .site-footer__letter-heading { color: color-mix(in srgb, var(--c-gold-ink) 55%, var(--c-ink)); margin-bottom: var(--sp-2); }
+.site-footer__letter-text { max-width: 46ch; margin-bottom: var(--sp-5); }
+.contact-form { display: grid; gap: var(--sp-4); grid-template-columns: 1fr; }
+@media (min-width: 560px) {
+  .contact-form { grid-template-columns: 1fr 1fr; }
+  .contact-form__full { grid-column: 1 / -1; }
+}
+.site-footer__letter .field__label { color: var(--c-ink-muted); font-size: var(--fs-sm); }
+.site-footer__letter .input,
+.site-footer__letter .textarea {
+  background-color: color-mix(in srgb, var(--c-vellum) 78%, #ffffff);
+  color: var(--c-ink);
+  caret-color: var(--c-ink);
+  box-shadow:
+    inset var(--px) var(--px) 0 0 color-mix(in srgb, var(--c-vellum) 55%, var(--c-ink)),
+    inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 0 #f7f0df,
+    0 0 0 var(--px) color-mix(in srgb, var(--c-vellum) 70%, var(--c-ink));
+}
+.site-footer__letter .input::placeholder { color: var(--c-ink-muted); opacity: 0.75; }
+.site-footer__letter .input:focus-visible,
+.site-footer__letter .textarea:focus-visible {
+  box-shadow:
+    inset var(--px) var(--px) 0 0 color-mix(in srgb, var(--c-vellum) 55%, var(--c-ink)),
+    inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 0 #f7f0df,
+    0 0 0 var(--px) var(--c-ember);
+}
+.site-footer__letter .input[aria-invalid="true"],
+.site-footer__letter .textarea[aria-invalid="true"] {
+  box-shadow:
+    inset var(--px) var(--px) 0 0 color-mix(in srgb, var(--c-vellum) 55%, var(--c-ink)),
+    inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 0 #f7f0df,
+    0 0 0 var(--px) #a3392a;
+}
+.site-footer__letter .form-message--error { color: #8e2f22; }
+.site-footer__letter .form-message--success { color: color-mix(in srgb, var(--tier-verdant) 45%, var(--c-ink)); }
+.site-footer__letter .form-message ul { margin: 0; padding-left: 1.1em; }
+.site-footer__letter ::selection { background: var(--c-gold); color: var(--c-ink); }
 .site-footer__brand { display: flex; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-4); }
 .site-footer__pip { width: 40px; height: 40px; image-rendering: pixelated; }
 .site-footer__name {
