@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Shopify Online Store 2.0 theme, written from scratch (not a Dawn fork): Liquid, plain CSS, and vanilla JS custom elements loaded with `defer`. No frameworks, no build step, no jQuery. It must pass `shopify theme check` with zero errors. Dev store: hundredfold.myshopify.com.
+Shopify Online Store 2.0 theme, written from scratch (not a Dawn fork): Liquid, plain CSS, and vanilla JS custom elements loaded with `defer`. No frameworks, no build step, no jQuery. It must pass `shopify theme check` with zero errors. Dev store: hundredfold-yzyjaqrc.myshopify.com.
 
 ## Users
 
@@ -39,6 +39,7 @@ Mascot: Pip, a lantern-wisp who appears in empty states, the 404 page, and loadi
 - Cart actions go through the AJAX Cart API. Core shopping must work without JS.
 - Store currency is PHP (₱). The default free-shipping threshold is ₱2,500 and can be changed in theme settings.
 - Strings live in locales. Images use `image_url`/`image_tag`.
+- Set bonus counts **units**, not distinct pieces: 4 items of one class (3 of the same hoodie plus a beanie counts) unlock 15% off. This matches the store's native automatic discounts, so the theme's meters and the checkout total agree. Requiring 4 distinct pieces would need a Shopify Discount Function, since automatic discounts can't express it.
 
 ## Brand Commitments (binding, from the brief)
 

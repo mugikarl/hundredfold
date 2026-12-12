@@ -1,0 +1,703 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-12T19:00:49+00:00",
+  "title": "Design System: Hundredfold",
+  "extensions": {
+    "colorMeta": {
+      "ash-stone": {
+        "role": "neutral",
+        "displayName": "Ash Stone",
+        "canonical": "#26241f",
+        "tonalRamp": [
+          "#0c0b09",
+          "#262521",
+          "#44423d",
+          "#63615c",
+          "#84827c",
+          "#a7a5a0",
+          "#cbc9c4",
+          "#f0eeea"
+        ]
+      },
+      "deep-stone": {
+        "role": "neutral",
+        "displayName": "Deep Stone",
+        "canonical": "#1d1b17",
+        "tonalRamp": [
+          "#0c0b09",
+          "#262522",
+          "#44423e",
+          "#63615c",
+          "#84827d",
+          "#a7a5a0",
+          "#cbc9c5",
+          "#f0eeeb"
+        ]
+      },
+      "raised-stone": {
+        "role": "neutral",
+        "displayName": "Raised Stone",
+        "canonical": "#302d27",
+        "tonalRamp": [
+          "#0c0b08",
+          "#272521",
+          "#44423d",
+          "#64615a",
+          "#85827b",
+          "#a8a59f",
+          "#cbc9c3",
+          "#f0eeea"
+        ]
+      },
+      "fog": {
+        "role": "neutral",
+        "displayName": "Fog",
+        "canonical": "#4a463e",
+        "tonalRamp": [
+          "#0d0b08",
+          "#272520",
+          "#45423b",
+          "#656159",
+          "#86827a",
+          "#a8a59d",
+          "#ccc9c2",
+          "#f1eee9"
+        ]
+      },
+      "outline": {
+        "role": "neutral",
+        "displayName": "Outline",
+        "canonical": "#1a1815",
+        "tonalRamp": [
+          "#0c0b09",
+          "#262523",
+          "#44423f",
+          "#63615d",
+          "#84827e",
+          "#a7a5a1",
+          "#cbc9c6",
+          "#f0eeec"
+        ]
+      },
+      "bone": {
+        "role": "neutral",
+        "displayName": "Bone",
+        "canonical": "#e6dcc6",
+        "tonalRamp": [
+          "#0e0b04",
+          "#2a2419",
+          "#484133",
+          "#69604e",
+          "#8a816f",
+          "#aca493",
+          "#cfc9ba",
+          "#f4eee1"
+        ]
+      },
+      "faded-bone": {
+        "role": "neutral",
+        "displayName": "Faded Bone",
+        "canonical": "#b9ae98",
+        "tonalRamp": [
+          "#0f0b04",
+          "#2a2418",
+          "#494132",
+          "#69604d",
+          "#8b816e",
+          "#ada492",
+          "#d0c8b9",
+          "#f4eee1"
+        ]
+      },
+      "vellum": {
+        "role": "neutral",
+        "displayName": "Vellum",
+        "canonical": "#e6dcc6",
+        "tonalRamp": [
+          "#0e0b04",
+          "#2a2419",
+          "#484133",
+          "#69604e",
+          "#8a816f",
+          "#aca493",
+          "#cfc9ba",
+          "#f4eee1"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#2a241c",
+        "tonalRamp": [
+          "#0e0b07",
+          "#28241f",
+          "#46413a",
+          "#676057",
+          "#888178",
+          "#aaa49c",
+          "#cec8c1",
+          "#f2eee8"
+        ]
+      },
+      "aged-gold": {
+        "role": "secondary",
+        "displayName": "Aged Gold",
+        "canonical": "#b8975a",
+        "tonalRamp": [
+          "#150800",
+          "#342100",
+          "#553e0a",
+          "#795c23",
+          "#9b7d45",
+          "#bca171",
+          "#ddc69c",
+          "#ffecc9"
+        ]
+      },
+      "iron": {
+        "role": "secondary",
+        "displayName": "Iron",
+        "canonical": "#8f897c",
+        "tonalRamp": [
+          "#0d0b06",
+          "#28251d",
+          "#464238",
+          "#666155",
+          "#878276",
+          "#aaa59a",
+          "#cdc9bf",
+          "#f2eee6"
+        ]
+      },
+      "torch-amber": {
+        "role": "primary",
+        "displayName": "Torch Amber",
+        "canonical": "#d9822b",
+        "tonalRamp": [
+          "#210000",
+          "#451300",
+          "#6c2e00",
+          "#964a00",
+          "#bb6c16",
+          "#da9355",
+          "#f9ba87",
+          "#ffe3b8"
+        ]
+      },
+      "on-torch-amber": {
+        "role": "primary",
+        "displayName": "On Torch Amber",
+        "canonical": "#1d1712",
+        "tonalRamp": [
+          "#0e0a08",
+          "#282420",
+          "#46413c",
+          "#67605a",
+          "#88817b",
+          "#aaa49e",
+          "#cec8c3",
+          "#f2ede9"
+        ]
+      },
+      "wound-red": {
+        "role": "neutral",
+        "displayName": "Wound Red",
+        "canonical": "#f0a08a",
+        "tonalRamp": [
+          "#1d0100",
+          "#40160a",
+          "#663021",
+          "#8f4c3a",
+          "#b36d5a",
+          "#d39381",
+          "#f3baaa",
+          "#ffe2d4"
+        ]
+      },
+      "tier-verdant": {
+        "role": "tertiary",
+        "displayName": "Tier Verdant",
+        "canonical": "#8fb46a",
+        "tonalRamp": [
+          "#030f00",
+          "#182c00",
+          "#324b11",
+          "#4d6c29",
+          "#6d8f4b",
+          "#92b176",
+          "#b9d4a1",
+          "#e1f7cd"
+        ]
+      },
+      "tier-archive": {
+        "role": "tertiary",
+        "displayName": "Tier Archive",
+        "canonical": "#5fb3a8",
+        "tonalRamp": [
+          "#00110e",
+          "#002e28",
+          "#004d46",
+          "#1b7067",
+          "#449288",
+          "#72b3aa",
+          "#9fd6ce",
+          "#ccf9f2"
+        ]
+      },
+      "tier-forge": {
+        "role": "tertiary",
+        "displayName": "Tier Forge",
+        "canonical": "#e5823a",
+        "tonalRamp": [
+          "#220000",
+          "#480e00",
+          "#702900",
+          "#9b4500",
+          "#c16721",
+          "#e08f59",
+          "#feb78a",
+          "#ffe0ba"
+        ]
+      },
+      "tier-frost": {
+        "role": "tertiary",
+        "displayName": "Tier Frost",
+        "canonical": "#aed2e4",
+        "tonalRamp": [
+          "#010d14",
+          "#142831",
+          "#2d4652",
+          "#486675",
+          "#688897",
+          "#8eaab8",
+          "#b5ceda",
+          "#def2fd"
+        ]
+      },
+      "tier-summit": {
+        "role": "tertiary",
+        "displayName": "Tier Summit",
+        "canonical": "#ddb94f",
+        "tonalRamp": [
+          "#170700",
+          "#362100",
+          "#573e00",
+          "#7c5c00",
+          "#9e7e09",
+          "#bea251",
+          "#dfc785",
+          "#ffedb7"
+        ]
+      },
+      "rarity-common": {
+        "role": "tertiary",
+        "displayName": "Rarity Common",
+        "canonical": "#a8a294",
+        "tonalRamp": [
+          "#0d0b06",
+          "#28251d",
+          "#464238",
+          "#666155",
+          "#878275",
+          "#a9a599",
+          "#cdc9bf",
+          "#f2eee6"
+        ]
+      },
+      "rarity-uncommon": {
+        "role": "tertiary",
+        "displayName": "Rarity Uncommon",
+        "canonical": "#86b86f",
+        "tonalRamp": [
+          "#001000",
+          "#112d00",
+          "#294d15",
+          "#436f2d",
+          "#64914f",
+          "#8ab378",
+          "#b2d5a3",
+          "#dbf9cf"
+        ]
+      },
+      "rarity-rare": {
+        "role": "tertiary",
+        "displayName": "Rarity Rare",
+        "canonical": "#6ea9de",
+        "tonalRamp": [
+          "#000b21",
+          "#012744",
+          "#17456a",
+          "#306593",
+          "#5187b7",
+          "#7baad5",
+          "#a6cef4",
+          "#d1f3ff"
+        ]
+      },
+      "rarity-epic": {
+        "role": "tertiary",
+        "displayName": "Rarity Epic",
+        "canonical": "#b98ae0",
+        "tonalRamp": [
+          "#140022",
+          "#311546",
+          "#522f6c",
+          "#754b96",
+          "#976cba",
+          "#b893d8",
+          "#dabaf7",
+          "#fde2ff"
+        ]
+      },
+      "rarity-legendary": {
+        "role": "tertiary",
+        "displayName": "Rarity Legendary",
+        "canonical": "#e6a83e",
+        "tonalRamp": [
+          "#1c0300",
+          "#3e1b00",
+          "#623700",
+          "#895400",
+          "#ad7600",
+          "#cd9b4c",
+          "#ecc181",
+          "#ffe8b4"
+        ]
+      },
+      "class-vanguard": {
+        "role": "tertiary",
+        "displayName": "Class Vanguard",
+        "canonical": "#c95a4a",
+        "tonalRamp": [
+          "#240000",
+          "#4a0602",
+          "#742117",
+          "#a03c2e",
+          "#c65f4f",
+          "#e58878",
+          "#ffb1a2",
+          "#ffdbce"
+        ]
+      },
+      "class-arcanist": {
+        "role": "tertiary",
+        "displayName": "Class Arcanist",
+        "canonical": "#a383e6",
+        "tonalRamp": [
+          "#110028",
+          "#2c154e",
+          "#4a3078",
+          "#6b4ca4",
+          "#8c6ec9",
+          "#ad95e6",
+          "#d0bcff",
+          "#f4e4ff"
+        ]
+      },
+      "class-warden": {
+        "role": "tertiary",
+        "displayName": "Class Warden",
+        "canonical": "#c49a6c",
+        "tonalRamp": [
+          "#170700",
+          "#361f02",
+          "#583b18",
+          "#7d592f",
+          "#a07a50",
+          "#c09e79",
+          "#e1c3a3",
+          "#ffeacf"
+        ]
+      },
+      "class-chaplain": {
+        "role": "tertiary",
+        "displayName": "Class Chaplain",
+        "canonical": "#efe0b0",
+        "tonalRamp": [
+          "#100a00",
+          "#2d2408",
+          "#4c411f",
+          "#6d6038",
+          "#8f8258",
+          "#b0a580",
+          "#d3c9a9",
+          "#f7eed4"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "h1 and the page hero."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "h2 and page-header titles, with a 1-unit hard outline shadow on stone."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "h3 and window titles."
+      },
+      "ui": {
+        "displayName": "UI",
+        "purpose": "Body text, lore, buttons and every UI string."
+      },
+      "prose": {
+        "displayName": "Prose",
+        "purpose": "Long reading only, inside .rte and .prose."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Footer column headings and small UI captions."
+      },
+      "badge": {
+        "displayName": "Badge",
+        "purpose": "Pixel tags; the 15px floor for pixel text."
+      }
+    },
+    "pixelUnit": {
+      "token": "--px",
+      "values": [
+        {
+          "below": "990px",
+          "value": "3px"
+        },
+        {
+          "from": "990px",
+          "value": "4px"
+        }
+      ],
+      "purpose": "Every rim, bevel, outline, rule, shadow offset and focus ring is a multiple of it."
+    },
+    "fonts": {
+      "digits": {
+        "family": "Hundredfold Digits",
+        "source": "Silkscreen subset, U+0030-0039, advance narrowed to 625/1000",
+        "file": "theme/assets/silkscreen-digits.woff2"
+      },
+      "ui": "Pixelify Sans 500-600",
+      "prose": "Alegreya Sans 400/700",
+      "ligatures": "off (font-variant-ligatures: none; \"liga\" 0, \"clig\" 0)"
+    },
+    "shadows": [
+      {
+        "name": "window",
+        "value": "1-unit gold rim; 2-unit #1a1815 outline with notched corners; inset var(--px) var(--px) 0 0 var(--c-fog); inset calc(-1*var(--px)) calc(-1*var(--px)) 0 0 var(--c-bg-deep); calc(3*var(--px)) calc(3*var(--px)) 0 0 rgba(0,0,0,0.42)",
+        "purpose": "Raised windows and frames."
+      },
+      {
+        "name": "button",
+        "value": "1-unit #1a1815 outline; inner bevel --btn-hi / --btn-lo; 0 calc(var(--px)*2.5) 0 0 rgba(0,0,0,0.5)",
+        "purpose": "Bevel buttons at rest; drops to 1.5 units and swaps the bevel on :active."
+      },
+      {
+        "name": "inset",
+        "value": "inset var(--px) var(--px) 0 0 #1a1815, inset calc(-1*var(--px)) calc(-1*var(--px)) 0 0 var(--c-fog), 0 0 0 var(--px) var(--c-surface-2)",
+        "purpose": "Slots, inputs, qty, set ticks."
+      },
+      {
+        "name": "heading",
+        "value": "var(--px) var(--px) 0 #1a1815 (text-shadow)",
+        "purpose": "h2 and page titles on stone."
+      },
+      {
+        "name": "drawer-edge",
+        "value": "calc(-1*var(--px)) 0 0 var(--c-gold), calc(-2*var(--px)) 0 0 #1a1815, calc(-5*var(--px)) 0 0 rgba(0,0,0,0.4)",
+        "purpose": "Open edge of the side drawer."
+      }
+    ],
+    "motion": [
+      {
+        "name": "steps-press",
+        "value": "90ms",
+        "purpose": "--dur-press."
+      },
+      {
+        "name": "steps-fast",
+        "value": "140ms steps(2, end)",
+        "purpose": "Fades and swaps (alt image, results refresh)."
+      },
+      {
+        "name": "steps-base",
+        "value": "220ms steps(3, end)",
+        "purpose": "Snap feedback (armory snap, equip snap)."
+      },
+      {
+        "name": "progress-fill",
+        "value": "600ms steps(12, end)",
+        "purpose": "Floor Progress fill and climber."
+      },
+      {
+        "name": "idle-bob",
+        "value": "0.8s to 1.6s steps(2, jump-none) infinite",
+        "purpose": "Pip, cursor nudge, emblem hop."
+      },
+      {
+        "name": "torch-flicker",
+        "value": "900ms steps(1, end) infinite",
+        "purpose": "Primary button hover on fine pointers."
+      },
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Drawer slide and overlay only."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "@media (prefers-reduced-motion: reduce): animation and transition durations 0.01ms, single iteration",
+        "purpose": "Stops movement, keeps colour and light changes."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "card-3",
+        "value": "750px"
+      },
+      {
+        "name": "px-4",
+        "value": "990px"
+      },
+      {
+        "name": "card-4",
+        "value": "1100px"
+      },
+      {
+        "name": "triptych",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Torch-amber bevelled block for the primary shopping action; pushes down one unit.",
+      "html": "<button class=\"ds-btn\">Add to cart</button>",
+      "css": ":host{--px:4px;--c-bg:#26241f;--c-bg-deep:#1d1b17;--c-surface:#302d27;--c-surface-2:#3e3a33;--c-fog:#4a463e;--c-text:#e6dcc6;--c-text-muted:#b9ae98;--c-gold:#b8975a;--c-iron:#8f897c;--c-ember:#d9822b;--c-on-ember:#1d1712;--c-vellum:#e6dcc6;--c-ink:#2a241c;--font-display:'Pixelify Sans',ui-monospace,system-ui,sans-serif;--font-body:'Alegreya Sans','Gill Sans',system-ui,sans-serif}.ds-btn{display:inline-flex;align-items:center;justify-content:center;min-height:3rem;padding:.65rem 1.4rem;border:0;border-radius:0;background:var(--btn-bg,var(--c-ember));color:var(--btn-fg,var(--c-on-ember));font-family:var(--font-display);font-variant-ligatures:none;font-size:1.25rem;font-weight:600;letter-spacing:.02em;line-height:1.1;cursor:pointer;box-shadow:0 calc(-1*var(--px)) 0 0 #1a1815,0 var(--px) 0 0 #1a1815,calc(-1*var(--px)) 0 0 0 #1a1815,var(--px) 0 0 0 #1a1815,inset var(--px) var(--px) 0 0 var(--btn-hi,#e8ad6e),inset calc(-1*var(--px)) calc(-1*var(--px)) 0 0 var(--btn-lo,#8a4c19),0 calc(var(--px)*2.5) 0 0 rgba(0,0,0,.5)}.ds-btn:hover{animation:ds-flicker 900ms steps(1,end) infinite}.ds-btn:active{transform:translateY(var(--px));box-shadow:0 calc(-1*var(--px)) 0 0 #1a1815,0 var(--px) 0 0 #1a1815,calc(-1*var(--px)) 0 0 0 #1a1815,var(--px) 0 0 0 #1a1815,inset var(--px) var(--px) 0 0 var(--btn-lo,#8a4c19),inset calc(-1*var(--px)) calc(-1*var(--px)) 0 0 var(--btn-hi,#e8ad6e),0 calc(var(--px)*1.5) 0 0 rgba(0,0,0,.5)}.ds-btn:focus-visible{outline:var(--px) solid var(--c-ember);outline-offset:var(--px)}@keyframes ds-flicker{0%,100%{background-color:var(--btn-bg,var(--c-ember))}30%{background-color:#e39a4f}}@media (prefers-reduced-motion:reduce){.ds-btn:hover{animation:none}}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Stone bevelled block for secondary actions.",
+      "html": "<button class=\"ds-btn ds-btn--ghost\">View set</button>",
+      "css": ":host{--px:4px;--c-bg:#26241f;--c-bg-deep:#1d1b17;--c-surface:#302d27;--c-surface-2:#3e3a33;--c-fog:#4a463e;--c-text:#e6dcc6;--c-text-muted:#b9ae98;--c-gold:#b8975a;--c-iron:#8f897c;--c-ember:#d9822b;--c-on-ember:#1d1712;--c-vellum:#e6dcc6;--c-ink:#2a241c;--font-display:'Pixelify Sans',ui-monospace,system-ui,sans-serif;--font-body:'Alegreya Sans','Gill Sans',system-ui,sans-serif}.ds-btn{display:inline-flex;align-items:center;justify-content:center;min-height:3rem;padding:.65rem 1.4rem;border:0;border-radius:0;background:var(--btn-bg,var(--c-ember));color:var(--btn-fg,var(--c-on-ember));font-family:var(--font-display);font-variant-ligatures:none;font-size:1.25rem;font-weight:600;letter-spacing:.02em;line-height:1.1;cursor:pointer;box-shadow:0 calc(-1*var(--px)) 0 0 #1a1815,0 var(--px) 0 0 #1a1815,calc(-1*var(--px)) 0 0 0 #1a1815,var(--px) 0 0 0 #1a1815,inset var(--px) var(--px) 0 0 var(--btn-hi,#e8ad6e),inset calc(-1*var(--px)) calc(-1*var(--px)) 0 0 var(--btn-lo,#8a4c19),0 calc(var(--px)*2.5) 0 0 rgba(0,0,0,.5)}.ds-btn:hover{animation:ds-flicker 900ms steps(1,end) infinite}.ds-btn:active{transform:translateY(var(--px));box-shadow:0 calc(-1*var(--px)) 0 0 #1a1815,0 var(--px) 0 0 #1a1815,calc(-1*var(--px)) 0 0 0 #1a1815,var(--px) 0 0 0 #1a1815,inset var(--px) var(--px) 0 0 var(--btn-lo,#8a4c19),inset calc(-1*var(--px)) calc(-1*var(--px)) 0 0 var(--btn-hi,#e8ad6e),0 calc(var(--px)*1.5) 0 0 rgba(0,0,0,.5)}.ds-btn:focus-visible{outline:var(--px) solid var(--c-ember);outline-offset:var(--px)}@keyframes ds-flicker{0%,100%{background-color:var(--btn-bg,var(--c-ember))}30%{background-color:#e39a4f}}@media (prefers-reduced-motion:reduce){.ds-btn:hover{animation:none}}.ds-btn--ghost{--btn-bg:var(--c-surface-2);--btn-fg:var(--c-text);--btn-hi:#6a665e;--btn-lo:var(--c-bg-deep)}.ds-btn--ghost:hover{animation:none;--btn-fg:var(--c-ember)}"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Text action with a gold pixel underline.",
+      "html": "<button class=\"ds-quiet\">Clear filters</button>",
+      "css": ":host{--px:4px;--c-bg:#26241f;--c-bg-deep:#1d1b17;--c-surface:#302d27;--c-surface-2:#3e3a33;--c-fog:#4a463e;--c-text:#e6dcc6;--c-text-muted:#b9ae98;--c-gold:#b8975a;--c-iron:#8f897c;--c-ember:#d9822b;--c-on-ember:#1d1712;--c-vellum:#e6dcc6;--c-ink:#2a241c;--font-display:'Pixelify Sans',ui-monospace,system-ui,sans-serif;--font-body:'Alegreya Sans','Gill Sans',system-ui,sans-serif}.ds-quiet{background:none;border:0;min-height:2.75rem;padding:0;color:var(--c-text);font-family:var(--font-display);font-variant-ligatures:none;font-size:1.25rem;font-weight:600;text-decoration:underline;text-decoration-color:var(--c-gold);text-decoration-thickness:2px;text-underline-offset:.3em;cursor:pointer}.ds-quiet:hover{color:var(--c-ember)}.ds-quiet:focus-visible{outline:var(--px) solid var(--c-ember);outline-offset:var(--px)}.ds-quiet:active{transform:translateY(var(--px))}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Inset slot field on deep stone; focus turns the outer ring amber.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field__label\">Email</span><input class=\"ds-input\" type=\"email\" placeholder=\"climber@guild.example\"></label>",
+      "css": ":host{--px:4px;--c-bg:#26241f;--c-bg-deep:#1d1b17;--c-surface:#302d27;--c-surface-2:#3e3a33;--c-fog:#4a463e;--c-text:#e6dcc6;--c-text-muted:#b9ae98;--c-gold:#b8975a;--c-iron:#8f897c;--c-ember:#d9822b;--c-on-ember:#1d1712;--c-vellum:#e6dcc6;--c-ink:#2a241c;--font-display:'Pixelify Sans',ui-monospace,system-ui,sans-serif;--font-body:'Alegreya Sans','Gill Sans',system-ui,sans-serif}.ds-field{display:grid;gap:.5rem;font-family:var(--font-display);font-variant-ligatures:none;}.ds-field__label{font-size:1.125rem;color:var(--c-text-muted)}.ds-input{width:100%;min-height:3rem;padding:.6rem .9rem;border:0;border-radius:0;color:var(--c-text);font-family:var(--font-display);font-variant-ligatures:none;font-size:1.125rem;background:var(--c-bg-deep);box-shadow:inset var(--px) var(--px) 0 0 #1a1815,inset calc(-1*var(--px)) calc(-1*var(--px)) 0 0 var(--c-fog),0 0 0 var(--px) var(--c-surface-2);}.ds-input::placeholder{color:var(--c-text-muted)}.ds-input:hover{background:#22201b}.ds-input:focus-visible{outline:none;box-shadow:inset var(--px) var(--px) 0 0 #1a1815,inset calc(-1*var(--px)) calc(-1*var(--px)) 0 0 var(--c-fog),0 0 0 var(--px) var(--c-ember)}.ds-input:active{background:var(--c-bg-deep)}"
+    },
+    {
+      "name": "Window",
+      "kind": "card",
+      "refersTo": "window",
+      "description": "Notched gold-rim panel with iron rivets and a hard 3-unit drop.",
+      "html": "<section class=\"ds-window\"><h3 class=\"ds-window__title\">Bounty board</h3><p class=\"ds-window__text\">Complete a class set to claim the guild bonus.</p></section>",
+      "css": ":host{--px:4px;--c-bg:#26241f;--c-bg-deep:#1d1b17;--c-surface:#302d27;--c-surface-2:#3e3a33;--c-fog:#4a463e;--c-text:#e6dcc6;--c-text-muted:#b9ae98;--c-gold:#b8975a;--c-iron:#8f897c;--c-ember:#d9822b;--c-on-ember:#1d1712;--c-vellum:#e6dcc6;--c-ink:#2a241c;--font-display:'Pixelify Sans',ui-monospace,system-ui,sans-serif;--font-body:'Alegreya Sans','Gill Sans',system-ui,sans-serif}.ds-window{position:relative;max-width:22rem;padding:1.5rem;background:var(--c-surface);color:var(--c-text);font-family:var(--font-display);font-variant-ligatures:none;box-shadow:0 calc(-1*var(--px)) 0 0 var(--c-gold),0 var(--px) 0 0 var(--c-gold),calc(-1*var(--px)) 0 0 0 var(--c-gold),var(--px) 0 0 0 var(--c-gold),0 calc(-2*var(--px)) 0 0 #1a1815,0 calc(2*var(--px)) 0 0 #1a1815,calc(-2*var(--px)) 0 0 0 #1a1815,calc(2*var(--px)) 0 0 0 #1a1815,calc(-1*var(--px)) calc(-1*var(--px)) 0 0 #1a1815,var(--px) calc(-1*var(--px)) 0 0 #1a1815,calc(-1*var(--px)) var(--px) 0 0 #1a1815,var(--px) var(--px) 0 0 #1a1815,inset var(--px) var(--px) 0 0 var(--c-fog),inset calc(-1*var(--px)) calc(-1*var(--px)) 0 0 var(--c-bg-deep),calc(3*var(--px)) calc(3*var(--px)) 0 0 rgba(0,0,0,.42);}.ds-window::before,.ds-window::after{content:'';position:absolute;top:calc(var(--px)*2);width:calc(var(--px)*2);height:calc(var(--px)*2);background:var(--c-iron)}.ds-window::before{left:calc(var(--px)*2)}.ds-window::after{right:calc(var(--px)*2)}.ds-window__title{margin:0 0 .75rem;font-size:1.5rem;font-weight:600;line-height:1.15}.ds-window__text{margin:0;font-size:1.125rem;line-height:1.5;color:var(--c-text-muted)}.ds-window:hover{}.ds-window:focus-visible{outline:var(--px) solid var(--c-ember);outline-offset:calc(var(--px)*3)}.ds-window:active{}"
+    },
+    {
+      "name": "Rarity Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Pixel tag that colours itself from --rarity and leads with a drawn gem.",
+      "html": "<span class=\"ds-badge\" style=\"--rarity:#e6a83e\">Legendary</span> <span class=\"ds-badge\" style=\"--rarity:#6ea9de\">Rare</span>",
+      "css": ":host{--px:4px;--c-bg:#26241f;--c-bg-deep:#1d1b17;--c-surface:#302d27;--c-surface-2:#3e3a33;--c-fog:#4a463e;--c-text:#e6dcc6;--c-text-muted:#b9ae98;--c-gold:#b8975a;--c-iron:#8f897c;--c-ember:#d9822b;--c-on-ember:#1d1712;--c-vellum:#e6dcc6;--c-ink:#2a241c;--font-display:'Pixelify Sans',ui-monospace,system-ui,sans-serif;--font-body:'Alegreya Sans','Gill Sans',system-ui,sans-serif}.ds-badge{display:inline-flex;align-items:center;gap:.45em;padding:.1rem .55rem;color:var(--rarity,#a8a294);background:var(--c-bg-deep);font-family:var(--font-display);font-variant-ligatures:none;font-size:.9375rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;line-height:1.4;box-shadow:0 0 0 calc(var(--px)*.75) currentColor}.ds-badge::before{content:'';width:calc(var(--px)*2);height:calc(var(--px)*2);background:currentColor;box-shadow:calc(var(--px)*-.5) 0 0 0 currentColor,calc(var(--px)*.5) 0 0 0 currentColor,0 calc(var(--px)*-.5) 0 0 currentColor,0 calc(var(--px)*.5) 0 0 currentColor}.ds-badge:hover{}.ds-badge:focus-visible{outline:var(--px) solid var(--c-ember)}.ds-badge:active{}"
+    },
+    {
+      "name": "Relic Card",
+      "kind": "card",
+      "refersTo": "slot",
+      "description": "Product card as an item slot: rarity-tinted dither plate, rarity ring, outline ring.",
+      "html": "<a class=\"ds-relic\" href=\"#\" style=\"--rarity:#b98ae0\"><span class=\"ds-relic__plate\"><svg viewBox=\"0 0 12 12\" shape-rendering=\"crispEdges\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M4 1h4v2h1v3h1v3h1v2h-10v-2h1v-3h1v-3h1z\"/></svg></span><span class=\"ds-relic__title\">Arcanist Mantle</span><span class=\"ds-relic__price\">₱1,250</span></a>",
+      "css": ":host{--px:4px;--c-bg:#26241f;--c-bg-deep:#1d1b17;--c-surface:#302d27;--c-surface-2:#3e3a33;--c-fog:#4a463e;--c-text:#e6dcc6;--c-text-muted:#b9ae98;--c-gold:#b8975a;--c-iron:#8f897c;--c-ember:#d9822b;--c-on-ember:#1d1712;--c-vellum:#e6dcc6;--c-ink:#2a241c;--font-display:'Pixelify Sans',ui-monospace,system-ui,sans-serif;--font-body:'Alegreya Sans','Gill Sans',system-ui,sans-serif}.ds-relic{display:grid;gap:.5rem;width:14rem;color:var(--c-text);text-decoration:none;font-family:var(--font-display);font-variant-ligatures:none;}.ds-relic__plate{display:grid;place-items:center;aspect-ratio:1;margin-bottom:1rem;color:color-mix(in srgb,var(--rarity) 45%,var(--c-fog));background-color:var(--c-bg-deep);background-image:repeating-conic-gradient(color-mix(in srgb,var(--rarity) 12%,var(--c-bg-deep)) 0 25%,transparent 0 50%);background-size:calc(var(--px)*2) calc(var(--px)*2);box-shadow:inset var(--px) var(--px) 0 0 #1a1815,inset calc(-1*var(--px)) calc(-1*var(--px)) 0 0 color-mix(in srgb,var(--rarity) 35%,var(--c-fog)),0 0 0 var(--px) var(--rarity),0 0 0 calc(var(--px)*2) #1a1815}.ds-relic__plate svg{width:50%;image-rendering:pixelated}.ds-relic__title{font-size:1.25rem;font-weight:600;line-height:1.2}.ds-relic__price{font-size:1.125rem;font-variant-numeric:tabular-nums}.ds-relic:hover .ds-relic__plate{transform:translateY(calc(var(--px)*-1))}.ds-relic:hover .ds-relic__title{color:var(--c-ember)}.ds-relic:focus-visible{outline:none}.ds-relic:focus-visible .ds-relic__plate{outline:var(--px) solid var(--c-ember);outline-offset:calc(var(--px)*3)}.ds-relic:active .ds-relic__plate{transform:none}"
+    },
+    {
+      "name": "Title Menu",
+      "kind": "nav",
+      "refersTo": "window",
+      "description": "Signature home menu: riveted window, drawn amber cursor on the primary row that jumps to the hovered or focused row.",
+      "html": "<nav class=\"ds-menu\"><a class=\"ds-menu__item is-primary\" href=\"#\">Shop the drop <span class=\"ds-menu__tag\">New</span></a><a class=\"ds-menu__item\" href=\"#\">Choose your class</a><a class=\"ds-menu__item\" href=\"#\">Climb the floors</a><a class=\"ds-menu__item\" href=\"#\">Armory</a></nav>",
+      "css": ":host{--px:4px;--c-bg:#26241f;--c-bg-deep:#1d1b17;--c-surface:#302d27;--c-surface-2:#3e3a33;--c-fog:#4a463e;--c-text:#e6dcc6;--c-text-muted:#b9ae98;--c-gold:#b8975a;--c-iron:#8f897c;--c-ember:#d9822b;--c-on-ember:#1d1712;--c-vellum:#e6dcc6;--c-ink:#2a241c;--font-display:'Pixelify Sans',ui-monospace,system-ui,sans-serif;--font-body:'Alegreya Sans','Gill Sans',system-ui,sans-serif}.ds-menu{display:grid;gap:.25rem;max-width:22rem;padding:1.25rem;background:var(--c-surface);font-family:var(--font-display);font-variant-ligatures:none;box-shadow:0 calc(-1*var(--px)) 0 0 var(--c-gold),0 var(--px) 0 0 var(--c-gold),calc(-1*var(--px)) 0 0 0 var(--c-gold),var(--px) 0 0 0 var(--c-gold),0 calc(-2*var(--px)) 0 0 #1a1815,0 calc(2*var(--px)) 0 0 #1a1815,calc(-2*var(--px)) 0 0 0 #1a1815,calc(2*var(--px)) 0 0 0 #1a1815,calc(-1*var(--px)) calc(-1*var(--px)) 0 0 #1a1815,var(--px) calc(-1*var(--px)) 0 0 #1a1815,calc(-1*var(--px)) var(--px) 0 0 #1a1815,var(--px) var(--px) 0 0 #1a1815,inset var(--px) var(--px) 0 0 var(--c-fog),inset calc(-1*var(--px)) calc(-1*var(--px)) 0 0 var(--c-bg-deep),calc(3*var(--px)) calc(3*var(--px)) 0 0 rgba(0,0,0,.42);}.ds-menu__item{position:relative;display:flex;align-items:center;gap:.5rem;padding:.4rem 0 .4rem calc(var(--px)*9);font-size:1.5rem;color:var(--c-text-muted);text-decoration:none}.ds-menu__item.is-primary{color:var(--c-text)}.ds-menu__item::before{content:'';position:absolute;left:calc(var(--px)*2);top:50%;width:calc(var(--px)*4);height:calc(var(--px)*7);margin-top:calc(var(--px)*-3.5);background:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 7' shape-rendering='crispEdges'%3E%3Cpath fill='%23d9822b' d='M0 0h1v7H0zM1 1h1v5H1zM2 2h1v3H2zM3 3h1v1H3z'/%3E%3C/svg%3E\") no-repeat center/100% 100%;opacity:0}.ds-menu__item.is-primary::before,.ds-menu__item:hover::before,.ds-menu__item:focus-visible::before{opacity:1;animation:ds-nudge .9s steps(2,jump-none) infinite}.ds-menu:has(.ds-menu__item:hover,.ds-menu__item:focus-visible) .ds-menu__item.is-primary:not(:hover):not(:focus-visible)::before{opacity:0;animation:none}.ds-menu__item:hover,.ds-menu__item:focus-visible{color:var(--c-text);outline:none}.ds-menu__item:active{transform:translateY(var(--px))}.ds-menu__tag{padding:0 .4em;font-size:.9375rem;letter-spacing:.08em;text-transform:uppercase;color:var(--c-on-ember);background:var(--c-ember)}@keyframes ds-nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(var(--px))}}@media (prefers-reduced-motion:reduce){.ds-menu__item::before{animation:none!important}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Title Screen",
+    "overview": "The store opens like the game. Every piece of chrome that is not reading text is drawn on one pixel grid: windows with notched corners and a gold rim, bevelled ember buttons that push down one unit, inset slots where items sit, two-tone dither in place of soft fades, and hard pixel drop shadows. The shop speaks the guild's language (Inventory, Armory, Floors, Patch Notes) while every shopping action stays plainly labelled.\n\nThe world is the Ashen Reliquary at dusk: ash stone, bone text, aged gold frames and one torch-amber action colour. Item rarity, floor tier and class each own a small accent family that is applied through data attributes, never painted ad hoc. The system was built to refuse the dark-luxe storefront template with pixel stickers pasted on: hairlines, blur, rounded cards and smooth gradients in chrome all read as that template and are absent.\n\nTheme settings own every colour (Shopify `settings_schema.json` defaults below). Merchants may retune the palette; the structure, the pixel unit and the rules here do not move.",
+    "keyCharacteristics": [
+      "One pixel unit (`--px`: 3px under 990px, 4px from 990px) sizes every rim, bevel, rule, focus ring and shadow.",
+      "Notched gold-rim windows with iron rivets; inset slots; ember bevel buttons; hard offset shadows with zero blur.",
+      "Square corners everywhere; no hairlines, no blur, no smooth gradients in chrome.",
+      "Pixelify Sans for all UI and lore, Silkscreen digits, Alegreya Sans only for long reading.",
+      "Rarity, tier and class accents arrive through `data-rarity`, `data-tier` and `data-class`.",
+      "Authored pixel SVGs replace typed glyphs; motion steps."
+    ],
+    "rules": [
+      {
+        "name": "The One Torch Rule",
+        "body": "Torch amber is the only action colour. If something is clickable and primary, it is amber; nothing decorative is amber.",
+        "section": "colors"
+      },
+      {
+        "name": "The Attribute Accent Rule",
+        "body": "Rarity, tier and class colours are never written onto a component directly; the component reads `var(--rarity)`, `var(--tier)` or `var(--class-accent)` and the nearest `data-*` attribute decides the hue.",
+        "section": "colors"
+      },
+      {
+        "name": "The Pixel Voice Rule",
+        "body": "If a reader scans it, it is Pixelify. Alegreya appears only where someone reads a paragraph through.",
+        "section": "typography"
+      },
+      {
+        "name": "The 15px Floor Rule",
+        "body": "No pixel text is set below 0.9375rem (15px); smaller Pixelify breaks into noise.",
+        "section": "typography"
+      },
+      {
+        "name": "The Zero Blur Rule",
+        "body": "Every shadow's blur radius is 0. A soft shadow or `backdrop-filter` anywhere in chrome is a defect.",
+        "section": "elevation"
+      },
+      {
+        "name": "The One Unit Rule",
+        "body": "Every rim, bevel, outline, rule and focus ring is `var(--px)` or a whole multiple of it; a 1px line in chrome is a hairline and does not belong.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Drawn Glyph Rule",
+        "body": "Arrows, cursors, checks, gems and slot marks are drawn on a pixel grid as SVG or CSS boxes. Typed Unicode glyphs (▶, ✓, ★, →) never stand in for them.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** size every rim, bevel, outline, shadow offset and focus ring from `var(--px)` (3px under 990px, 4px from 990px).",
+      "**Do** build depth from stacked zero-blur `box-shadow` rings: window, button and inset recipes from base.css.",
+      "**Do** set every UI string, heading, price and line of lore in Pixelify Sans via `--font-display`, so digits come from the Silkscreen subset.",
+      "**Do** keep Alegreya Sans inside `.rte` and `.prose` for paragraphs and long descriptions.",
+      "**Do** colour rarity, tier and class elements through `data-rarity`, `data-tier` and `data-class` and the `--rarity`, `--tier` and `--class-accent` variables.",
+      "**Do** draw arrows, cursors, marks and slot silhouettes as crisp-edged pixel SVGs.",
+      "**Do** animate with `steps()` timing, and wrap movement in a `prefers-reduced-motion: reduce` override that stops it while keeping colour and light changes.",
+      "**Do** keep primary actions labelled in plain shopping words (\"Add to cart\") with flavour text beside them, not instead of them."
+    ],
+    "donts": [
+      "**Don't** use `border-radius`, 1px hairline borders, blur, `backdrop-filter` or smooth gradients in chrome.",
+      "**Don't** place eyebrow or kicker labels above headings; a heading stands on its own.",
+      "**Don't** type Unicode glyphs (▶, ✓, ★, →, ×) as icons or cursors.",
+      "**Don't** re-enable ligatures or set pixel text below 0.9375rem.",
+      "**Don't** introduce a second action colour beside torch amber, or hard-code a rarity, tier or class hue onto a component.",
+      "**Don't** use system or serif display faces for headings; Pixelify is the only display voice."
+    ]
+  }
+}
