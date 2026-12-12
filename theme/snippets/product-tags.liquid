@@ -1,0 +1,27 @@
+{%- comment -%}
+  Parses Hundredfold tag conventions into data attributes.
+  Tags: rarity:*, class:*, slot:*, floor:*
+  Outputs: data-rarity / data-class / data-slot / data-tier attributes.
+{%- endcomment -%}
+{%- liquid
+  assign t_rarity = ''
+  assign t_class = ''
+  assign t_slot = ''
+  assign t_floor = ''
+  for tag in product.tags
+    assign tg = tag | downcase | strip
+    if tg contains 'rarity:'
+      assign t_rarity = tg | remove_first: 'rarity:' | strip
+    elsif tg contains 'class:'
+      assign t_class = tg | remove_first: 'class:' | strip
+    elsif tg contains 'slot:'
+      assign t_slot = tg | remove_first: 'slot:' | strip
+    elsif tg contains 'floor:'
+      assign t_floor = tg | remove_first: 'floor:' | strip
+    endif
+  endfor
+  if t_rarity == blank
+    assign t_rarity = 'common'
+  endif
+-%}
+data-rarity="{{ t_rarity }}"{% if t_class != blank %} data-class="{{ t_class }}"{% endif %}{% if t_slot != blank %} data-slot="{{ t_slot }}"{% endif %}{% if t_floor != blank %} data-tier="{{ t_floor }}"{% endif %}

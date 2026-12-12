@@ -1,0 +1,107 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Hundredfold",
+    "theme_version": "1.0.0",
+    "theme_author": "Hundredfold Guild",
+    "theme_documentation_url": "https://hundredfold.myshopify.com",
+    "theme_support_url": "https://hundredfold.myshopify.com"
+  },
+  {
+    "name": "Colors",
+    "settings": [
+      { "type": "header", "content": "Stone and vellum" },
+      { "type": "color", "id": "color_bg", "label": "Ash stone (background)", "default": "#26241f" },
+      { "type": "color", "id": "color_bg_deep", "label": "Deep stone (header, inputs)", "default": "#1d1b17" },
+      { "type": "color", "id": "color_surface", "label": "Raised stone (panels, cards)", "default": "#302d27" },
+      { "type": "color", "id": "color_fog", "label": "Fog (atmosphere)", "default": "#4a463e" },
+      { "type": "color", "id": "color_text", "label": "Bone (text)", "default": "#e6dcc6" },
+      { "type": "color", "id": "color_text_muted", "label": "Faded bone (secondary text)", "default": "#b9ae98" },
+      { "type": "color", "id": "color_vellum", "label": "Vellum (parchment panels)", "default": "#e6dcc6" },
+      { "type": "color", "id": "color_ink", "label": "Ink (text on vellum)", "default": "#2a241c" },
+      { "type": "header", "content": "Metal and fire" },
+      { "type": "color", "id": "color_gold", "label": "Aged gold (frames, hairlines)", "default": "#b8975a" },
+      { "type": "color", "id": "color_iron", "label": "Iron (rivets, borders)", "default": "#8f897c" },
+      { "type": "color", "id": "color_ember", "label": "Torch amber (primary actions)", "default": "#d9822b" },
+      { "type": "color", "id": "color_on_ember", "label": "Text on torch amber", "default": "#1d1712" },
+      { "type": "header", "content": "Floor tiers" },
+      { "type": "color", "id": "color_tier_verdant", "label": "Verdant Halls (1–25)", "default": "#8fb46a" },
+      { "type": "color", "id": "color_tier_archive", "label": "Sunken Archive (26–50)", "default": "#5fb3a8" },
+      { "type": "color", "id": "color_tier_forge", "label": "Ashen Forge (51–75)", "default": "#e5823a" },
+      { "type": "color", "id": "color_tier_frost", "label": "Frostcrown (76–99)", "default": "#aed2e4" },
+      { "type": "color", "id": "color_tier_summit", "label": "The Summit (100)", "default": "#ddb94f" },
+      { "type": "header", "content": "Rarity" },
+      { "type": "color", "id": "color_rarity_common", "label": "Common", "default": "#a8a294" },
+      { "type": "color", "id": "color_rarity_uncommon", "label": "Uncommon", "default": "#86b86f" },
+      { "type": "color", "id": "color_rarity_rare", "label": "Rare", "default": "#6ea9de" },
+      { "type": "color", "id": "color_rarity_epic", "label": "Epic", "default": "#b98ae0" },
+      { "type": "color", "id": "color_rarity_legendary", "label": "Legendary", "default": "#e6a83e" }
+    ]
+  },
+  {
+    "name": "Layout",
+    "settings": [
+      { "type": "range", "id": "page_width", "label": "Page width", "min": 1000, "max": 1600, "step": 20, "unit": "px", "default": 1320 },
+      { "type": "checkbox", "id": "show_fog", "label": "Show atmospheric fog", "default": true }
+    ]
+  },
+  {
+    "name": "Brand",
+    "settings": [
+      { "type": "image_picker", "id": "logo", "label": "Logo", "info": "Leave empty to use the pixel wordmark." },
+      { "type": "range", "id": "logo_width", "label": "Logo width", "min": 60, "max": 300, "step": 10, "unit": "px", "default": 160 },
+      { "type": "image_picker", "id": "favicon", "label": "Favicon", "info": "32 × 32px .png" }
+    ]
+  },
+  {
+    "name": "Cart",
+    "settings": [
+      {
+        "type": "select",
+        "id": "cart_type",
+        "label": "Cart type",
+        "info": "The Inventory opens as a full page. A slide-out drawer is planned.",
+        "options": [
+          { "value": "page", "label": "Page" }
+        ],
+        "default": "page"
+      },
+      { "type": "checkbox", "id": "cart_show_progress", "label": "Show Floor Progress bar", "default": true },
+      {
+        "type": "number",
+        "id": "free_shipping_threshold",
+        "label": "Free shipping threshold",
+        "info": "In your store currency's major unit (e.g. 2500 = ₱2,500). Match this to your shipping rate in Settings → Shipping.",
+        "default": 2500
+      },
+      { "type": "checkbox", "id": "cart_show_notes", "label": "Enable order notes", "default": true }
+    ]
+  },
+  {
+    "name": "Set bonus",
+    "settings": [
+      { "type": "paragraph", "content": "Shared by the Armory, Set bounties, Complete the set and the Inventory. The discount itself is an automatic discount in Shopify admin; keep these numbers matched to it." },
+      { "type": "text", "id": "class_collection_prefix", "label": "Class collection handle prefix", "default": "class-", "info": "A product tagged class:vanguard belongs to the collection with handle class-vanguard." },
+      { "type": "range", "id": "set_bonus_threshold", "label": "Pieces needed for the set bonus", "min": 2, "max": 6, "step": 1, "default": 4 },
+      { "type": "range", "id": "set_bonus_percent", "label": "Set bonus discount", "min": 5, "max": 50, "step": 5, "unit": "%", "default": 15 },
+      { "type": "page", "id": "armory_page", "label": "Armory page", "info": "The page using the page.armory template." }
+    ]
+  },
+  {
+    "name": "Products",
+    "settings": [
+      { "type": "checkbox", "id": "card_show_secondary_image", "label": "Show second image on hover", "default": true },
+      { "type": "checkbox", "id": "card_show_rarity", "label": "Show rarity on cards", "default": true }
+    ]
+  },
+  {
+    "name": "Social",
+    "settings": [
+      { "type": "text", "id": "social_discord", "label": "Discord", "placeholder": "https://discord.gg/" },
+      { "type": "text", "id": "social_x", "label": "X / Twitter", "placeholder": "https://x.com/" },
+      { "type": "text", "id": "social_instagram", "label": "Instagram", "placeholder": "https://instagram.com/" },
+      { "type": "text", "id": "social_youtube", "label": "YouTube", "placeholder": "https://youtube.com/" },
+      { "type": "text", "id": "social_tiktok", "label": "TikTok", "placeholder": "https://tiktok.com/@" }
+    ]
+  }
+]

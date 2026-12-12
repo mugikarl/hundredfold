@@ -1,0 +1,41 @@
+{%- comment -%}
+  Relic card. Accepts: product, sizes (optional), lazy (default true), show_flavor (bool)
+{%- endcomment -%}
+{%- liquid
+  assign sizes = sizes | default: '(min-width: 1100px) 22vw, (min-width: 750px) 30vw, 46vw'
+  assign loading = 'lazy'
+  if lazy == false
+    assign loading = 'eager'
+  endif
+  assign img = product.featured_media.preview_image
+  assign img_alt_2 = product.media[1].preview_image
+  assign flavor = product.metafields.custom.flavor_text.value
+  assign img_alt = img.alt | default: product.title | escape
+-%}
+<article class="relic-card" {% render 'product-tags', product: product %}>
+  <div class="relic-card__plate">
+    {%- if img -%}
+      {{ img | image_url: width: 800 | image_tag: widths: '300, 400, 560, 800', sizes: sizes, loading: loading, alt: img_alt, class: 'relic-card__img' }}
+      {%- if settings.card_show_secondary_image and img_alt_2 -%}
+        {{ img_alt_2 | image_url: width: 800 | image_tag: widths: '300, 400, 560, 800', sizes: sizes, loading: 'lazy', alt: '', class: 'relic-card__img relic-card__img--alt' }}
+      {%- endif -%}
+    {%- else -%}
+      {{ 'product-1' | placeholder_svg_tag: 'relic-card__placeholder' }}
+    {%- endif -%}
+    {%- unless product.available -%}
+      <span class="badge relic-card__sold">{{ 'products.product.sold_out' | t }}</span>
+    {%- endunless -%}
+  </div>
+  <div class="relic-card__body">
+    {%- if settings.card_show_rarity -%}
+      <div class="relic-card__meta">{% render 'rarity-badge', product: product %}</div>
+    {%- endif -%}
+    <h3 class="relic-card__title">
+      <a class="relic-card__link" href="{{ product.url }}">{{ product.title | escape }}</a>
+    </h3>
+    {%- if show_flavor and flavor != blank -%}
+      <p class="relic-card__flavor">{{ flavor | escape }}</p>
+    {%- endif -%}
+    {% render 'price', product: product, class: 'relic-card__price' %}
+  </div>
+</article>

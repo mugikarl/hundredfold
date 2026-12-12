@@ -1,0 +1,25 @@
+{%- comment -%}
+  Renders a price. Accepts: product (or variant via `variant`), class.
+{%- endcomment -%}
+{%- liquid
+  assign target = variant | default: product.selected_or_first_available_variant
+  assign price = target.price
+  assign compare = target.compare_at_price
+  if variant == blank and product.price_varies
+    assign show_from = true
+    assign price = product.price_min
+  endif
+-%}
+<span class="price {{ class }}">
+  {%- if compare > price -%}
+    <span class="visually-hidden">{{ 'products.product.price.sale' | t }}</span>
+    <span class="price__current">{{ price | money }}</span>
+    <span class="visually-hidden">{{ 'products.product.price.regular' | t }}</span>
+    <s class="price__compare">{{ compare | money }}</s>
+  {%- elsif show_from -%}
+    {%- assign price_money = price | money -%}
+    <span class="price__current">{{ 'products.product.price.from' | t: price: price_money }}</span>
+  {%- else -%}
+    <span class="price__current">{{ price | money }}</span>
+  {%- endif -%}
+</span>

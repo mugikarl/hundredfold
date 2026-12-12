@@ -1,0 +1,37 @@
+<style>
+  :root {
+    --c-bg: {{ settings.color_bg }};
+    --c-bg-deep: {{ settings.color_bg_deep }};
+    --c-surface: {{ settings.color_surface }};
+    --c-surface-2: {{ settings.color_surface | color_mix: settings.color_fog, 55 }};
+    --c-fog: {{ settings.color_fog }};
+    --c-text: {{ settings.color_text }};
+    --c-text-muted: {{ settings.color_text_muted }};
+    --c-vellum: {{ settings.color_vellum }};
+    --c-ink: {{ settings.color_ink }};
+    --c-ink-muted: {{ settings.color_ink | color_mix: settings.color_vellum, 72 }};
+    --c-gold: {{ settings.color_gold }};
+    --c-gold-rgb: {{ settings.color_gold.red }}, {{ settings.color_gold.green }}, {{ settings.color_gold.blue }};
+    --c-gold-ink: {{ settings.color_gold | color_darken: 22 }};
+    --c-iron: {{ settings.color_iron }};
+    --c-ember: {{ settings.color_ember }};
+    --c-ember-rgb: {{ settings.color_ember.red }}, {{ settings.color_ember.green }}, {{ settings.color_ember.blue }};
+    --c-on-ember: {{ settings.color_on_ember }};
+
+    --tier-verdant: {{ settings.color_tier_verdant }};
+    --tier-archive: {{ settings.color_tier_archive }};
+    --tier-forge: {{ settings.color_tier_forge }};
+    --tier-frost: {{ settings.color_tier_frost }};
+    --tier-summit: {{ settings.color_tier_summit }};
+
+    --rarity-common: {{ settings.color_rarity_common }};
+    --rarity-uncommon: {{ settings.color_rarity_uncommon }};
+    --rarity-rare: {{ settings.color_rarity_rare }};
+    --rarity-epic: {{ settings.color_rarity_epic }};
+    --rarity-legendary: {{ settings.color_rarity_legendary }};
+
+    --page-width: {{ settings.page_width }}px;
+    --logo-width: {{ settings.logo_width }}px;
+    --fog-opacity: {% if settings.show_fog %}1{% else %}0{% endif %};
+  }
+</style>

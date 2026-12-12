@@ -1,0 +1,48 @@
+{%- comment -%}
+  Pixel icon set, 16×16 grid, crisp edges. Usage: {% render 'icon', name: 'cart', class: 'icon--sm' %}
+{%- endcomment -%}
+{%- liquid
+  case name
+    when 'cart'
+      assign d = 'M5 1h6v1H5z M4 2h1v3H4z M11 2h1v3h-1z M2 5h12v1H2z M1 6h1v8H1z M14 6h1v8h-1z M2 14h12v1H2z M2 8h5v1H2z M9 8h5v1H9z M7 7h2v4H7z'
+    when 'search'
+      assign d = 'M5 1h4v1H5z M3 2h2v1H3z M9 2h2v1H9z M2 3h1v2H2z M11 3h1v2h-1z M1 5h1v4H1z M12 5h1v4h-1z M2 9h1v2H2z M11 9h1v2h-1z M3 11h2v1H3z M9 11h2v1H9z M5 12h4v1H5z M11 11h2v2h-2z M12 12h2v2h-2z M13 13h2v2h-2z'
+    when 'menu'
+      assign d = 'M1 3h14v2H1z M1 7h14v2H1z M1 11h14v2H1z'
+    when 'close'
+      assign d = 'M2 2h2v2h-2z M12 2h2v2h-2z M4 4h2v2h-2z M10 4h2v2h-2z M6 6h2v2h-2z M8 6h2v2h-2z M8 8h2v2h-2z M6 8h2v2h-2z M10 10h2v2h-2z M4 10h2v2h-2z M12 12h2v2h-2z M2 12h2v2h-2z'
+    when 'account'
+      assign d = 'M6 1h4v1H6z M5 2h1v5H5z M10 2h1v5h-1z M6 7h4v1H6z M4 10h8v1H4z M3 11h1v1H3z M12 11h1v1h-1z M2 12h1v3H2z M13 12h1v3h-1z M2 14h12v1H2z'
+    when 'chevron-down'
+      assign d = 'M2 5h2v2H2z M4 7h2v2H4z M6 9h4v2H6z M10 7h2v2h-2z M12 5h2v2h-2z'
+    when 'chevron-right'
+      assign d = 'M5 2h2v2H5z M7 4h2v2H7z M9 6h2v4H9z M7 10h2v2H7z M5 12h2v2H5z'
+    when 'chevron-left'
+      assign d = 'M9 2h2v2H9z M7 4h2v2H7z M5 6h2v4H5z M7 10h2v2H7z M9 12h2v2H9z'
+    when 'plus'
+      assign d = 'M7 2h2v12H7z M2 7h12v2H2z'
+    when 'minus'
+      assign d = 'M2 7h12v2H2z'
+    when 'trash'
+      assign d = 'M6 1h4v1H6z M2 3h12v2H2z M3 5h1v10H3z M12 5h1v10h-1z M4 14h8v1H4z M6 7h1v5H6z M9 7h1v5H9z'
+    when 'check'
+      assign d = 'M1 8h2v2H1z M3 10h2v2H3z M5 12h2v2H5z M7 10h2v2H7z M9 8h2v2H9z M11 6h2v2h-2z M13 4h2v2h-2z'
+    when 'arrow-right'
+      assign d = 'M1 7h11v2H1z M8 3h2v2H8z M10 5h2v2h-2z M12 7h2v2h-2z M10 9h2v2h-2z M8 11h2v2H8z'
+    when 'filter'
+      assign d = 'M1 2h14v2H1z M3 4h10v2H3z M5 6h6v2H5z M6 8h4v5H6z M7 13h2v2H7z'
+    when 'lantern'
+      assign d = 'M7 0h2v2H7z M5 2h6v1H5z M4 3h1v1H4z M11 3h1v1h-1z M3 4h10v1H3z M3 5h1v8H3z M12 5h1v8h-1z M7 7h2v4H7z M3 13h10v1H3z M5 14h6v1H5z'
+    when 'discord'
+      assign d = 'M3 3h3v1H3z M10 3h3v1h-3z M2 4h12v1H2z M1 5h14v6H1z M2 11h3v1H2z M11 11h3v1h-3z M3 12h2v1H3z M11 12h2v1h-2z'
+    when 'x'
+      assign d = 'M1 1h3v2H1z M3 3h2v2H3z M5 5h2v2H5z M7 7h2v2H7z M9 9h2v2H9z M11 11h2v2h-2z M12 13h3v2h-3z M12 1h3v2h-3z M10 3h2v2h-2z M4 11h2v2H4z M1 13h3v2H1z'
+    when 'instagram'
+      assign d = 'M3 1h10v1H3z M2 2h1v1H2z M13 2h1v1h-1z M1 3h1v10H1z M14 3h1v10h-1z M2 13h1v1H2z M13 13h1v1h-1z M3 14h10v1H3z M6 5h4v1H6z M5 6h1v4H5z M10 6h1v4h-1z M6 10h4v1H6z M11 3h2v2h-2z'
+    when 'youtube'
+      assign d = 'M2 3h12v1H2z M1 4h14v8H1z M2 12h12v1H2z M6 6h1v4H6z M7 6.5h1v3H7z M8 7h1v2H8z'
+    when 'tiktok'
+      assign d = 'M8 1h2v10H8z M10 2h1v1h-1z M11 3h2v2h-2z M4 9h4v1H4z M3 10h1v3H3z M4 13h4v1H4z'
+  endcase
+-%}
+<svg class="icon {{ class }}" viewBox="0 0 16 16" aria-hidden="true" focusable="false" shape-rendering="crispEdges"><path fill-rule="evenodd" d="{{ d }}"/></svg>

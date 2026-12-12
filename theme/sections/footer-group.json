@@ -1,0 +1,18 @@
+{
+  "type": "footer",
+  "name": "Footer group",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "blocks": {
+        "brand": { "type": "brand", "settings": {} },
+        "shop": { "type": "links", "settings": { "heading": "Shop", "menu": "main-menu" } },
+        "guild": { "type": "links", "settings": { "heading": "The Guild", "menu": "footer" } },
+        "newsletter": { "type": "newsletter", "settings": {} }
+      },
+      "block_order": ["brand", "shop", "guild", "newsletter"],
+      "settings": { "show_payment": true }
+    }
+  },
+  "order": ["footer"]
+}

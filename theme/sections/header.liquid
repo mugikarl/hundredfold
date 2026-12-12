@@ -1,0 +1,114 @@
+{{ 'section-header.css' | asset_url | stylesheet_tag }}
+
+<header class="site-header{% if section.settings.sticky %} site-header--sticky{% endif %}" data-site-header>
+  <div class="site-header__inner page-width">
+    <details class="mobile-nav" data-mobile-nav>
+      <summary class="site-header__icon mobile-nav__toggle" aria-label="{{ 'sections.header.menu' | t }}">
+        <span class="mobile-nav__open">{% render 'icon', name: 'menu' %}</span>
+        <span class="mobile-nav__close">{% render 'icon', name: 'close' %}</span>
+      </summary>
+      <div class="mobile-nav__panel">
+        <nav aria-label="{{ 'sections.header.menu' | t }}">
+          <ul class="mobile-nav__list" role="list">
+            {%- for link in section.settings.menu.links -%}
+              <li>
+                {%- if link.links != blank -%}
+                  <details class="mobile-nav__group">
+                    <summary class="mobile-nav__link">
+                      {{ link.title }}
+                      {% render 'icon', name: 'chevron-down', class: 'icon--sm' %}
+                    </summary>
+                    <ul role="list" class="mobile-nav__sub">
+                      <li><a class="mobile-nav__sublink" href="{{ link.url }}">{{ 'sections.header.view_all' | t: title: link.title }}</a></li>
+                      {%- for child in link.links -%}
+                        <li><a class="mobile-nav__sublink" href="{{ child.url }}"{% if child.current %} aria-current="page"{% endif %}>{{ child.title }}</a></li>
+                      {%- endfor -%}
+                    </ul>
+                  </details>
+                {%- else -%}
+                  <a class="mobile-nav__link" href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title }}</a>
+                {%- endif -%}
+              </li>
+            {%- endfor -%}
+          </ul>
+          {%- if shop.customer_accounts_enabled -%}
+            <a class="mobile-nav__account" href="{% if customer %}{{ routes.account_url }}{% else %}{{ routes.account_login_url }}{% endif %}">
+              {% render 'icon', name: 'account', class: 'icon--sm' %}
+              {%- if customer -%}{{ 'sections.header.account' | t }}{%- else -%}{{ 'sections.header.log_in' | t }}{%- endif -%}
+            </a>
+          {%- endif -%}
+        </nav>
+      </div>
+    </details>
+
+    <div class="site-header__brand">
+      <a href="{{ routes.root_url }}" class="wordmark">
+        {%- if settings.logo != blank -%}
+          {%- assign logo_alt = settings.logo.alt | default: shop.name -%}
+          {{ settings.logo | image_url: width: 600 | image_tag: class: 'wordmark__logo', widths: '160, 240, 320, 480, 600', sizes: 'var(--logo-width)', alt: logo_alt, loading: 'eager' }}
+        {%- else -%}
+          <img class="wordmark__pip pixel" src="{{ 'pip.svg' | asset_url }}" alt="" width="16" height="16" loading="eager">
+          <span class="wordmark__text">{{ shop.name }}</span>
+        {%- endif -%}
+      </a>
+    </div>
+
+    <nav class="primary-nav" aria-label="{{ 'sections.header.primary' | t }}">
+      <ul class="primary-nav__list" role="list">
+        {%- for link in section.settings.menu.links -%}
+          <li class="primary-nav__item">
+            {%- if link.links != blank -%}
+              <details class="primary-nav__dropdown" data-dropdown>
+                <summary class="primary-nav__link{% if link.child_active or link.active %} is-active{% endif %}">
+                  {{ link.title }}
+                  {% render 'icon', name: 'chevron-down', class: 'icon--sm' %}
+                </summary>
+                <ul class="primary-nav__menu frame" role="list">
+                  {%- for child in link.links -%}
+                    <li><a class="primary-nav__sublink" href="{{ child.url }}"{% if child.current %} aria-current="page"{% endif %}>{{ child.title }}</a></li>
+                  {%- endfor -%}
+                </ul>
+              </details>
+            {%- else -%}
+              <a class="primary-nav__link{% if link.active %} is-active{% endif %}" href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title }}</a>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    </nav>
+
+    <div class="site-header__actions">
+      <a class="site-header__icon" href="{{ routes.search_url }}" aria-label="{{ 'sections.header.search' | t }}">
+        {% render 'icon', name: 'search' %}
+      </a>
+      {%- if shop.customer_accounts_enabled -%}
+        <a class="site-header__icon site-header__account" href="{% if customer %}{{ routes.account_url }}{% else %}{{ routes.account_login_url }}{% endif %}" aria-label="{% if customer %}{{ 'sections.header.account' | t }}{% else %}{{ 'sections.header.log_in' | t }}{% endif %}">
+          {% render 'icon', name: 'account' %}
+        </a>
+      {%- endif -%}
+      <a
+        class="cart-link"
+        href="{{ routes.cart_url }}"
+        id="CartLink"
+        {% if settings.cart_type == 'drawer' %}data-cart-drawer-toggle aria-haspopup="dialog"{% endif %}
+      >
+        {% render 'icon', name: 'cart' %}
+        <span class="cart-link__label">{{ 'sections.header.cart' | t }}</span>
+        <span class="cart-link__count tabular" data-cart-count aria-hidden="true">{{ cart.item_count }}</span>
+        <span class="visually-hidden" data-cart-count-label>{{ 'cart.general.count_label' | t: count: cart.item_count }}</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+{% schema %}
+{
+  "name": "Header",
+  "class": "section-header",
+  "enabled_on": { "groups": ["header"] },
+  "settings": [
+    { "type": "link_list", "id": "menu", "label": "Menu", "default": "main-menu" },
+    { "type": "checkbox", "id": "sticky", "label": "Sticky header", "default": true }
+  ]
+}
+{% endschema %}

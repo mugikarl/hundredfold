@@ -1,0 +1,12 @@
+{%- comment -%} Accepts: product. Renders the rarity word with its color. {%- endcomment -%}
+{%- liquid
+  assign rarity = 'common'
+  for tag in product.tags
+    assign tg = tag | downcase
+    if tg contains 'rarity:'
+      assign rarity = tg | remove_first: 'rarity:' | strip
+    endif
+  endfor
+  assign rarity_key = 'products.rarity.' | append: rarity
+-%}
+<span class="badge rarity-badge {{ class }}" data-rarity="{{ rarity }}">{{ rarity_key | t }}</span>
