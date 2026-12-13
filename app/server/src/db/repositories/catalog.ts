@@ -1,6 +1,6 @@
 import { and, eq, inArray, notInArray } from 'drizzle-orm';
 import type { HeroClass } from '@drop-planner/shared';
-import { parseTags } from '../../domain/tags';
+import { parseTags } from '@drop-planner/shared';
 import { isPlaceholderGid } from '../../lib/catalogCsv';
 import { schema, type DbOrTx } from '../client';
 import { shopWhere } from '../scope';

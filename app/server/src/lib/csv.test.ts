@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { parseTags } from '../domain/tags';
+import { parseTags } from '@drop-planner/shared';
 import { catalogFromCsv } from './catalogCsv';
 import { parseCsv } from './csv';
 

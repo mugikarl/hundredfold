@@ -8,7 +8,7 @@ import {
   type HeroClass,
   type Rarity,
   type Slot,
-} from '@drop-planner/shared';
+} from './catalog';
 
 export interface ParsedTags {
   heroClass: HeroClass | null;
@@ -18,6 +18,9 @@ export interface ParsedTags {
 }
 
 /**
+ * Shared by the server (catalog sync) and the web app (products picked in the resource
+ * picker), so both read a product's class and slot the same way.
+ *
  * Reads the catalog's `class:*`, `slot:*`, `rarity:*` and `floor:*` tags. Unknown values
  * are ignored rather than rejected, so a typo in admin degrades to "Guild-wide" instead
  * of breaking sync. A product with no `class:` tag is Guild-wide and never part of a set.
