@@ -29,7 +29,7 @@
           "type": "menu_item",
           "settings": {
             "label": "Enter the Armory",
-            "link": "/pages/armory"
+            "link": "shopify://pages/the-armory"
           }
         },
         "m5": {
