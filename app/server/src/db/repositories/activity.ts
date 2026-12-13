@@ -1,0 +1,89 @@
+import { desc, eq, gte, lt, lte } from 'drizzle-orm';
+import type {
+  ActivityDiff,
+  ActivityEntry,
+  ActivityQuery,
+  ActorType,
+  CursorPage,
+  EntityType,
+} from '@drop-planner/shared';
+import { schema, type DbOrTx } from '../client';
+import { shopWhere } from '../scope';
+
+const { activityLog } = schema;
+
+export interface ActivityInput {
+  actorType: ActorType;
+  actorId?: string | null;
+  entityType: EntityType;
+  entityId?: string | number | null;
+  action: string;
+  diff?: ActivityDiff | null;
+}
+
+function toEntry(row: typeof activityLog.$inferSelect): ActivityEntry {
+  return {
+    id: row.id,
+    actorType: row.actorType,
+    actorId: row.actorId,
+    entityType: row.entityType as EntityType,
+    entityId: row.entityId,
+    action: row.action,
+    diff: row.diff,
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+export function activityRepository(db: DbOrTx, shopId: number) {
+  return {
+    async record(entry: ActivityInput): Promise<void> {
+      await this.recordMany([entry]);
+    },
+
+    async recordMany(entries: readonly ActivityInput[]): Promise<void> {
+      if (entries.length === 0) return;
+      await db.insert(activityLog).values(
+        entries.map((e) => ({
+          shopId,
+          actorType: e.actorType,
+          actorId: e.actorId ?? null,
+          entityType: e.entityType,
+          entityId: e.entityId == null ? null : String(e.entityId),
+          action: e.action,
+          diff: e.diff ?? null,
+        })),
+      );
+    },
+
+    /**
+     * Newest first, keyset-paginated on id (ids grow with created_at), so pages stay
+     * stable while new entries arrive and deep pages cost the same as the first.
+     */
+    async list(query: ActivityQuery): Promise<CursorPage<ActivityEntry>> {
+      const cursorId = query.cursor ? Number.parseInt(query.cursor, 10) : undefined;
+      const rows = await db
+        .select()
+        .from(activityLog)
+        .where(
+          shopWhere(
+            activityLog,
+            shopId,
+            query.actor ? eq(activityLog.actorType, query.actor) : undefined,
+            query.entityType ? eq(activityLog.entityType, query.entityType) : undefined,
+            query.entityId ? eq(activityLog.entityId, query.entityId) : undefined,
+            query.action ? eq(activityLog.action, query.action) : undefined,
+            query.from ? gte(activityLog.createdAt, new Date(query.from)) : undefined,
+            query.to ? lte(activityLog.createdAt, new Date(query.to)) : undefined,
+            cursorId && Number.isFinite(cursorId) ? lt(activityLog.id, cursorId) : undefined,
+          ),
+        )
+        .orderBy(desc(activityLog.id))
+        .limit(query.limit + 1);
+
+      const hasMore = rows.length > query.limit;
+      const items = rows.slice(0, query.limit).map(toEntry);
+      const last = items.at(-1);
+      return { items, nextCursor: hasMore && last ? String(last.id) : null };
+    },
+  };
+}
