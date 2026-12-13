@@ -373,3 +373,26 @@ body {
   border-block-start: 0;
   padding-block-start: 0;
 }
+
+/* Drops list filters: search on its own row, the four filters share the next. */
+.dp-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Polaris field hosts are display: contents, so the wrappers carry the sizing. */
+.dp-filters__search {
+  flex: 1 1 100%;
+}
+
+.dp-filters__field {
+  flex: 1 1 150px;
+  min-inline-size: 0;
+}
+
+/* Date fields need more room than a half row on phones, so they take their own rows. */
+.dp-filters__field--date {
+  flex-basis: 200px;
+}
