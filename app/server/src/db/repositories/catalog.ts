@@ -217,6 +217,35 @@ export function catalogRepository(db: DbOrTx, shopId: number) {
       return row ?? null;
     },
 
+    /**
+     * Row locks on the variants a drop save touches (inside a transaction). Two saves
+     * that share a variant are serialised, so the overlap check cannot be raced.
+     */
+    async lockVariants(variantIds: readonly number[]): Promise<void> {
+      if (variantIds.length === 0) return;
+      await db
+        .select({ id: variants.id })
+        .from(variants)
+        .where(shopWhere(variants, shopId, inArray(variants.id, [...variantIds])))
+        .for('update');
+    },
+
+    /** Every variant of the active products tagged with this class ("Add whole class set"). */
+    async listClassVariants(heroClass: HeroClass) {
+      return db
+        .select({ variant: variants, product: products })
+        .from(variants)
+        .innerJoin(products, eq(products.id, variants.productId))
+        .where(
+          shopWhere(
+            variants,
+            shopId,
+            eq(products.heroClass, heroClass),
+            eq(products.status, 'ACTIVE'),
+          ),
+        );
+    },
+
     async countProducts(): Promise<number> {
       const rows = await db
         .select({ id: products.id })

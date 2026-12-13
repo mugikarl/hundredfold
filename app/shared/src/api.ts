@@ -158,8 +158,10 @@ export interface DropDetail extends DropSummary {
 
 export interface ItemHistory {
   scores: { computedAt: string; score: number; tier: Tier }[];
-  /** Hourly unit buckets over the drop window (or the last 14 days before launch). */
+  /** Units sold per bucket from the drop's sales window start until now (or the end). */
   velocity: { bucketStart: string; units: number }[];
+  /** Bucket width: 1 h for short windows, 6 h up to two weeks, else 24 h. */
+  bucketHours: number;
 }
 
 /* ───────────────────────── Alerts & set health ───────────────────────── */

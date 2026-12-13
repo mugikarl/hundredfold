@@ -119,6 +119,15 @@ export function fakeAdmin(products: CatalogProduct[] = []): FakeAdmin {
         }
         return { inventoryItem: null };
       }
+      case 'VariantProducts': {
+        const ids = (v.ids as string[]) ?? [];
+        return {
+          nodes: ids.map((id) => {
+            const product = fake.products.find((p) => p.variants.nodes.some((n) => n.id === id));
+            return product ? { id, product: { id: product.id } } : null;
+          }),
+        };
+      }
       default:
         throw new Error(`fakeAdmin: unhandled operation ${operation}`);
     }

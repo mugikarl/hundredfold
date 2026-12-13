@@ -7,6 +7,7 @@ import { requestLogger } from './middleware/requestLogger';
 import { sessionTokenAuth } from './middleware/sessionToken';
 import { authRouter } from './routes/auth';
 import { catalogRouter } from './routes/catalog';
+import { dropsRouter } from './routes/drops';
 import { sessionRouter } from './routes/session';
 import { webhooksRouter } from './routes/webhooks';
 
@@ -46,6 +47,7 @@ export function createApp(ctx: AppContext): Express {
   api.use(sessionTokenAuth(ctx));
   api.use('/session', sessionRouter(ctx));
   api.use('/catalog', catalogRouter(ctx));
+  api.use('/drops', dropsRouter(ctx));
   app.use('/api', api);
 
   app.use('/api', (_req, res) => {
