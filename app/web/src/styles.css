@@ -396,3 +396,111 @@ body {
 .dp-filters__field--date {
   flex-basis: 200px;
 }
+
+/* Drop form: two-column details, stacked on narrow screens. */
+.dp-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+  align-items: start;
+}
+
+.dp-form-grid__full {
+  grid-column: 1 / -1;
+}
+
+.dp-datetime {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 8px;
+  align-items: start;
+}
+
+@media (max-width: 640px) {
+  .dp-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dp-form-grid > span[aria-hidden] {
+    display: none;
+  }
+
+  /* The date field's minimum width needs the whole row on phones. */
+  .dp-datetime {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Items grouped by Armory slot: a label column, then that slot's rows. */
+.dp-lanes {
+  container-type: inline-size;
+}
+
+.dp-lane {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 12px;
+  padding-block: 12px;
+  border-block-start: 1px solid var(--p-color-border-secondary, #ebebeb);
+}
+
+.dp-lane:first-child {
+  border-block-start: 0;
+  padding-block-start: 0;
+}
+
+.dp-lane__label,
+.dp-item__name {
+  display: grid;
+  align-content: start;
+}
+
+.dp-lane__rows {
+  display: grid;
+  gap: 8px;
+}
+
+.dp-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px auto 104px auto;
+  gap: 8px 12px;
+  align-items: start;
+  padding: 4px;
+  border-radius: 8px;
+}
+
+.dp-item[data-error] {
+  background: var(--p-color-bg-surface-critical, #fee9e8);
+}
+
+.dp-item__preorder {
+  padding-block-start: 6px;
+}
+
+.dp-lane--head {
+  padding-block: 0 4px;
+  border-block-start: 0;
+}
+
+.dp-item--head {
+  padding-block: 0;
+}
+
+.dp-lane--head + .dp-lane {
+  border-block-start: 0;
+}
+
+@container (max-width: 640px) {
+  .dp-lane {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .dp-item {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .dp-item__name {
+    grid-column: 1 / -1;
+  }
+}

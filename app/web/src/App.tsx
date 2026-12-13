@@ -5,6 +5,7 @@ import { isDevPreview } from './lib/env';
 import { useShopifyNavigation } from './lib/useShopifyNavigation';
 import { ClassSets } from './pages/ClassSets';
 import { Dashboard } from './pages/Dashboard';
+import { EditDrop, NewDrop } from './pages/DropForm';
 import { DropsList } from './pages/DropsList';
 import { ScreenPending } from './pages/ScreenPending';
 
@@ -17,9 +18,9 @@ export function App() {
       <Routes>
         <Route path="/" element={<Dashboard />} />
         <Route path="/drops" element={<DropsList />} />
-        <Route path="/drops/new" element={<ScreenPending title="New drop" />} />
+        <Route path="/drops/new" element={<NewDrop />} />
         <Route path="/drops/:id" element={<ScreenPending title="Drop" />} />
-        <Route path="/drops/:id/edit" element={<ScreenPending title="Edit drop" />} />
+        <Route path="/drops/:id/edit" element={<EditDrop />} />
         <Route path="/sets" element={<ClassSets />} />
         <Route path="/activity" element={<ScreenPending title="Activity" />} />
         <Route path="/settings" element={<ScreenPending title="Settings" />} />
