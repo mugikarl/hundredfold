@@ -900,3 +900,131 @@ body {
     display: block;
   }
 }
+
+/* ───────── Activity log ───────── */
+
+.dp-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.dp-log__entry {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 12px;
+  padding-block: 12px;
+  border-block-start: 1px solid var(--p-color-border-secondary, #ebebeb);
+}
+
+.dp-log__entry:first-child {
+  border-block-start: 0;
+  padding-block-start: 4px;
+}
+
+.dp-log__time {
+  font-size: 13px;
+  color: var(--p-color-text-secondary, #616161);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dp-log__body {
+  display: grid;
+  gap: 4px;
+  min-inline-size: 0;
+}
+
+.dp-log__headline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dp-log__details {
+  margin-block-start: 4px;
+  font-size: 13px;
+}
+
+.dp-log__details > summary {
+  inline-size: fit-content;
+  color: var(--p-color-text-link, #005bd3);
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.dp-log__details > summary:focus-visible {
+  outline: 2px solid var(--p-color-border-focus, #005bd3);
+  outline-offset: 2px;
+}
+
+.dp-log__details[open] > summary {
+  margin-block-end: 8px;
+}
+
+.dp-log__items {
+  display: grid;
+  gap: 8px;
+  margin-block-start: 8px;
+}
+
+.dp-diff {
+  inline-size: 100%;
+  max-inline-size: 640px;
+  border-collapse: collapse;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.dp-diff th,
+.dp-diff td {
+  padding: 6px 12px 6px 0;
+  text-align: start;
+  vertical-align: top;
+  border-block-start: 1px solid var(--p-color-border-secondary, #ebebeb);
+}
+
+.dp-diff thead th {
+  border-block-start: 0;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--p-color-text-secondary, #616161);
+}
+
+.dp-diff tbody th {
+  font-weight: 450;
+  color: var(--p-color-text-secondary, #616161);
+  inline-size: 34%;
+}
+
+.dp-diff__before {
+  color: var(--p-color-text-secondary, #616161);
+  text-decoration: line-through;
+  text-decoration-color: #b5b5b5;
+}
+
+@media (max-width: 520px) {
+  .dp-log__entry {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}
+
+/* Equal-width filter fields that wrap, for filter bars outside an s-table. */
+.dp-filters--grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+/* Polaris date fields need about 220px, so wide bars give them their own share. */
+@media (min-width: 1100px) {
+  .dp-filters--grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) repeat(2, minmax(224px, 1fr));
+  }
+}
+
+.dp-filters--grid > .dp-filters__field {
+  min-inline-size: 0;
+  flex-basis: auto;
+}

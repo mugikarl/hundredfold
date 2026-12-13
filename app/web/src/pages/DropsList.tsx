@@ -21,11 +21,9 @@ import { formatNumber, formatRange } from '../lib/format';
 import { useDrops } from '../lib/queries';
 import { usePolarisEvent } from '../lib/usePolarisEvent';
 import { PageActions } from '../components/PageActions';
+import { valueOf } from '../lib/fieldValue';
 
 /** Polaris fields expose their value on the element, like native inputs. */
-const valueOf = (event: { currentTarget: EventTarget | null }) =>
-  (event.currentTarget as unknown as { value?: string } | null)?.value ?? '';
-
 const SEARCH_DEBOUNCE_MS = 300;
 
 const oneOfOrNull = <T extends string>(values: readonly T[], value: string): T | null =>

@@ -18,7 +18,8 @@ export const ACTOR_LABELS: Record<ActorType, string> = {
   webhook: 'Shopify',
 };
 
-const TITLES: Record<string, string> = {
+/** Every action the server logs, with its plain-words title (also the action filter). */
+export const ACTION_TITLES: Record<string, string> = {
   'drop.created': 'Drop created',
   'drop.updated': 'Drop edited',
   'drop.status_changed': 'Status changed',
@@ -61,7 +62,7 @@ const str = (value: unknown) => (typeof value === 'string' ? value : null);
 export function describeActivity(entry: ActivityEntry): { title: string; detail: string | null } {
   const before = entry.diff?.before ?? null;
   const after = entry.diff?.after ?? null;
-  const title = TITLES[entry.action] ?? humanize(entry.action);
+  const title = ACTION_TITLES[entry.action] ?? humanize(entry.action);
 
   switch (entry.action) {
     case 'drop.created':

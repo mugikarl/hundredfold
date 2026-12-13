@@ -4,6 +4,7 @@ import { AppNav } from './components/AppNav';
 import { PreviewBar, PreviewToasts } from './components/PreviewChrome';
 import { isDevPreview } from './lib/env';
 import { useShopifyNavigation } from './lib/useShopifyNavigation';
+import { ActivityLog } from './pages/ActivityLog';
 import { ClassSets } from './pages/ClassSets';
 import { Dashboard } from './pages/Dashboard';
 import { EditDrop, NewDrop } from './pages/DropForm';
@@ -36,7 +37,7 @@ export function App() {
         />
         <Route path="/drops/:id/edit" element={<EditDrop />} />
         <Route path="/sets" element={<ClassSets />} />
-        <Route path="/activity" element={<ScreenPending title="Activity" />} />
+        <Route path="/activity" element={<ActivityLog />} />
         <Route path="/settings" element={<ScreenPending title="Settings" />} />
         <Route path="*" element={<NotFound />} />
       </Routes>

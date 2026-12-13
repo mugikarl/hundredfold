@@ -54,7 +54,8 @@ export function hasActiveFilters(filters: DropFilters): boolean {
   return Boolean(filters.q || filters.status || filters.floor || filters.from || filters.to);
 }
 
-function localDay(day: string, endOfDay: boolean): string {
+/** A plain day (2026-12-20) as the start or end of that day in the viewer's time zone. */
+export function dayToIso(day: string, endOfDay: boolean): string {
   const [y, m, d] = day.split('-').map(Number) as [number, number, number];
   const date = endOfDay ? new Date(y, m - 1, d, 23, 59, 59, 999) : new Date(y, m - 1, d);
   return date.toISOString();
@@ -65,8 +66,8 @@ export function apiParamsFromFilters(filters: DropFilters): DropListParams {
     ...(filters.q ? { q: filters.q } : {}),
     ...(filters.status ? { status: filters.status } : {}),
     ...(filters.floor ? { floor: filters.floor } : {}),
-    ...(filters.from ? { from: localDay(filters.from, false) } : {}),
-    ...(filters.to ? { to: localDay(filters.to, true) } : {}),
+    ...(filters.from ? { from: dayToIso(filters.from, false) } : {}),
+    ...(filters.to ? { to: dayToIso(filters.to, true) } : {}),
     page: filters.page,
   };
 }
