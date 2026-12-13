@@ -1,4 +1,4 @@
-import { desc, eq, gte, lt, lte } from 'drizzle-orm';
+import { and, desc, eq, gte, lt, lte, or } from 'drizzle-orm';
 import type {
   ActivityDiff,
   ActivityEntry,
@@ -19,6 +19,16 @@ export interface ActivityInput {
   entityId?: string | number | null;
   action: string;
   diff?: ActivityDiff | null;
+}
+
+/**
+ * Keyset cursor "<createdAt ms>.<id>": entries are ordered by time (backdated imports
+ * such as the seed can arrive out of id order), with id breaking ties within a second.
+ */
+function parseCursor(cursor: string | undefined): { at: Date; id: number } | null {
+  const match = cursor ? /^(\d{1,15})\.(\d{1,15})$/.exec(cursor) : null;
+  if (!match) return null;
+  return { at: new Date(Number(match[1])), id: Number(match[2]) };
 }
 
 function toEntry(row: typeof activityLog.$inferSelect): ActivityEntry {
@@ -56,11 +66,11 @@ export function activityRepository(db: DbOrTx, shopId: number) {
     },
 
     /**
-     * Newest first, keyset-paginated on id (ids grow with created_at), so pages stay
-     * stable while new entries arrive and deep pages cost the same as the first.
+     * Newest first, keyset-paginated on (created_at, id), so pages stay stable while new
+     * entries arrive and deep pages cost the same as the first.
      */
     async list(query: ActivityQuery): Promise<CursorPage<ActivityEntry>> {
-      const cursorId = query.cursor ? Number.parseInt(query.cursor, 10) : undefined;
+      const cursor = parseCursor(query.cursor);
       const rows = await db
         .select()
         .from(activityLog)
@@ -74,16 +84,24 @@ export function activityRepository(db: DbOrTx, shopId: number) {
             query.action ? eq(activityLog.action, query.action) : undefined,
             query.from ? gte(activityLog.createdAt, new Date(query.from)) : undefined,
             query.to ? lte(activityLog.createdAt, new Date(query.to)) : undefined,
-            cursorId && Number.isFinite(cursorId) ? lt(activityLog.id, cursorId) : undefined,
+            cursor
+              ? or(
+                  lt(activityLog.createdAt, cursor.at),
+                  and(eq(activityLog.createdAt, cursor.at), lt(activityLog.id, cursor.id)),
+                )
+              : undefined,
           ),
         )
-        .orderBy(desc(activityLog.id))
+        .orderBy(desc(activityLog.createdAt), desc(activityLog.id))
         .limit(query.limit + 1);
 
       const hasMore = rows.length > query.limit;
       const items = rows.slice(0, query.limit).map(toEntry);
       const last = items.at(-1);
-      return { items, nextCursor: hasMore && last ? String(last.id) : null };
+      return {
+        items,
+        nextCursor: hasMore && last ? `${Date.parse(last.createdAt)}.${last.id}` : null,
+      };
     },
   };
 }

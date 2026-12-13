@@ -1,4 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { eq } from 'drizzle-orm';
 import { DEFAULT_SETTINGS } from '@drop-planner/shared';
 import { closeDb, getDb, isDuplicateKeyError, schema } from '../../src/db/client';
 import { forShop } from '../../src/db/scoped';
@@ -141,6 +142,29 @@ describe('activity pagination', () => {
     const third = await scope.activity.list({ limit: 2, cursor: second.nextCursor ?? undefined });
     expect(third.items.map((e) => e.entityId)).toEqual(['0']);
     expect(third.nextCursor).toBeNull();
+  });
+
+  it('orders by time, not insertion, so backdated entries sort into place', async () => {
+    const scope = forShop(await createShop());
+    for (const id of ['old', 'new', 'backdated']) {
+      await scope.activity.record({
+        actorType: 'system',
+        entityType: 'drop',
+        entityId: id,
+        action: 'drop.created',
+      });
+    }
+    // The last insert happened "two days ago" (as the synthetic seed writes history).
+    await getDb()
+      .update(schema.activityLog)
+      .set({ createdAt: new Date(Date.now() - 2 * 86_400_000) })
+      .where(eq(schema.activityLog.entityId, 'backdated'));
+
+    const first = await scope.activity.list({ limit: 2 });
+    expect(first.items.map((e) => e.entityId)).toEqual(['new', 'old']);
+    const rest = await scope.activity.list({ limit: 2, cursor: first.nextCursor ?? undefined });
+    expect(rest.items.map((e) => e.entityId)).toEqual(['backdated']);
+    expect(rest.nextCursor).toBeNull();
   });
 
   it('filters by actor and entity', async () => {
