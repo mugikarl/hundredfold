@@ -21,7 +21,7 @@ import { AppError, notFound } from '../lib/errors';
 import type { AuthContext } from '../middleware/locals';
 import { staffActor } from './activityService';
 import { syncCatalog } from './syncService';
-import { toDropSummary, toScoreSnapshot, toVariantRef, topTierOf } from './views';
+import { toDropSummary, toScoreSnapshot, toVariantRef, topTierOf, variantLabel } from './views';
 
 /* ───────────────────────── Reads ───────────────────────── */
 
@@ -207,9 +207,6 @@ function itemRows(input: DropInput, variants: ResolvedVariants) {
   });
 }
 
-const variantLabel = (v: { productTitle: string; title: string }) =>
-  v.title === 'Default Title' ? v.productTitle : `${v.productTitle} / ${v.title}`;
-
 /**
  * "The same variant cannot be in two drops whose dates overlap." Runs inside the save
  * transaction after locking the variant rows; conflicts are reported on the exact form
@@ -312,7 +309,7 @@ export async function createDrop(
         after: {
           ...loggable(fields),
           status: 'draft',
-          items: [...variants.values()].map(variantLabel),
+          items: [...variants.values()].map((v) => variantLabel(v.productTitle, v.title)),
         },
       },
     });
@@ -356,7 +353,7 @@ export async function updateDrop(
     const snapshot = (rows: typeof beforeItems): ItemSnapshot[] =>
       rows.map(({ item, variant, product }) => ({
         key: variant.shopifyVariantId,
-        label: variantLabel({ productTitle: product.title, title: variant.title }),
+        label: variantLabel(product.title, variant.title),
         stockCap: item.stockCap,
         preorderEnabled: item.preorderEnabled,
         preorderCap: item.preorderCap,

@@ -2,15 +2,22 @@ import { loadConfig } from './config';
 import { createApp } from './app';
 import { closeDb } from './db/client';
 import { createContext } from './lib/context';
+import { recomputeAllShops, startScheduler, type Scheduler } from './jobs/scheduler';
 import { ensureWebhooks } from './services/webhookRegistration';
 
 const config = loadConfig();
 const ctx = createContext(config);
 const app = createApp(ctx);
+let scheduler: Scheduler | null = null;
 
 const server = app.listen(config.port, () => {
   ctx.logger.info({ port: config.port, appUrl: config.appUrl }, 'Drop Planner API listening');
   void reconcileWebhooks();
+  if (config.schedulerEnabled) {
+    scheduler = startScheduler(ctx);
+    // Fresh numbers right after a restart instead of up to 15 minutes later.
+    void recomputeAllShops(ctx);
+  }
 });
 
 /**
@@ -34,6 +41,7 @@ async function shutdown(signal: string): Promise<void> {
   shuttingDown = true;
   ctx.logger.info({ signal }, 'shutting down');
   server.close();
+  await scheduler?.stop();
   await closeDb();
   process.exit(0);
 }

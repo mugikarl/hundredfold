@@ -1,5 +1,5 @@
 import { asc, desc, eq, inArray, ne } from 'drizzle-orm';
-import type { ActorType, AlertSeverity, AlertView } from '@drop-planner/shared';
+import type { ActorType, AlertListQuery, AlertSeverity, AlertView } from '@drop-planner/shared';
 import { schema, type DbOrTx } from '../client';
 import { shopWhere } from '../scope';
 import type { DesiredAlert, ExistingAlert } from '../../domain/alertRules';
@@ -24,11 +24,33 @@ export function alertsRepository(db: DbOrTx, shopId: number) {
     },
 
     async listActive(): Promise<AlertView[]> {
+      return this.list({});
+    },
+
+    /**
+     * Alert views. Without a status filter only active (open + acknowledged) alerts are
+     * listed; a lookup by id matches any status.
+     */
+    async list(query: AlertListQuery & { id?: number }, limit = 200): Promise<AlertView[]> {
       const rows = await db
         .select({ alert: alerts, dropName: drops.name })
         .from(alerts)
         .leftJoin(drops, eq(drops.id, alerts.dropId))
-        .where(shopWhere(alerts, shopId, ne(alerts.status, 'resolved')))
+        .where(
+          shopWhere(
+            alerts,
+            shopId,
+            query.status
+              ? eq(alerts.status, query.status)
+              : query.id
+                ? undefined
+                : ne(alerts.status, 'resolved'),
+            query.severity ? eq(alerts.severity, query.severity) : undefined,
+            query.dropId ? eq(alerts.dropId, query.dropId) : undefined,
+            query.id ? eq(alerts.id, query.id) : undefined,
+          ),
+        )
+        .limit(limit)
         // MySQL orders ENUMs by declaration index: critical, warning, info.
         .orderBy(asc(alerts.severity), desc(alerts.createdAt));
       return rows.map(({ alert, dropName }) => ({
@@ -46,6 +68,12 @@ export function alertsRepository(db: DbOrTx, shopId: number) {
         resolvedAt: alert.resolvedAt?.toISOString() ?? null,
         resolvedBy: alert.resolvedBy,
       }));
+    },
+
+    /** One alert in any status. */
+    async findView(id: number): Promise<AlertView | null> {
+      const [view] = await this.list({ id }, 1);
+      return view ?? null;
     },
 
     async findById(id: number) {

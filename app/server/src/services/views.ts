@@ -68,6 +68,11 @@ export function toDropSummary(
   };
 }
 
+/** "Vanguard Guild Hoodie / M", or just the product title for single-variant products. */
+export function variantLabel(productTitle: string, variantTitle: string): string {
+  return variantTitle === 'Default Title' ? productTitle : `${productTitle} / ${variantTitle}`;
+}
+
 /** Hottest tier among scores (Hot beats Watch …), or null when nothing is scored yet. */
 export function topTierOf(tiers: readonly Tier[]): Tier | null {
   const ranks = tiers.map((t) => TIERS.indexOf(t));
