@@ -504,3 +504,399 @@ body {
     grid-column: 1 / -1;
   }
 }
+
+/* ───────── Drop detail ───────── */
+
+.dp-num {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Overview: label over value, wrapping into as many columns as fit. */
+.dp-overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 16px 24px;
+  margin: 0;
+}
+
+.dp-overview__wide {
+  grid-column: span 2;
+}
+
+.dp-overview dt {
+  font-size: 12px;
+  color: var(--p-color-text-secondary, #616161);
+  margin-block-end: 4px;
+}
+
+.dp-overview dd {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 550;
+  &.dp-num {
+    text-align: start;
+  }
+}
+
+.dp-overview__sub {
+  display: block;
+  font-weight: 450;
+  color: var(--p-color-text-secondary, #616161);
+}
+
+.dp-overview__notes {
+  display: grid;
+  gap: 4px;
+  margin-block-start: 16px;
+  padding-block-start: 16px;
+  border-block-start: 1px solid var(--p-color-border-secondary, #ebebeb);
+}
+
+/* Items table: Polaris index-table look; a row opens into its breakdown. */
+.dp-items-wrap {
+  container-type: inline-size;
+  overflow-x: auto;
+  margin-inline: -16px;
+}
+
+.dp-items {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.dp-items th,
+.dp-items td {
+  padding: 8px 16px;
+  text-align: start;
+  vertical-align: top;
+  border-block-start: 1px solid var(--p-color-border-secondary, #ebebeb);
+}
+
+.dp-items thead th {
+  padding-block: 6px;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--p-color-text-secondary, #616161);
+  background: var(--p-color-bg-surface-secondary, #f7f7f7);
+  white-space: nowrap;
+}
+
+.dp-items thead th.dp-num,
+.dp-items td.dp-num {
+  text-align: end;
+}
+
+.dp-items tbody th {
+  font-weight: 450;
+}
+
+.dp-items__row[data-open] > * {
+  background: var(--p-color-bg-surface-secondary, #f7f7f7);
+}
+
+.dp-items__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: -2px -4px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+  font-weight: 650;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.dp-items__toggle:hover .dp-items__name {
+  text-decoration: underline;
+}
+
+.dp-items__toggle:focus-visible {
+  outline: 2px solid var(--p-color-border-focus, #005bd3);
+  outline-offset: 1px;
+}
+
+/* A drawn chevron: rotates from "closed" to "open" with the row. */
+.dp-items__chevron {
+  inline-size: 6px;
+  block-size: 6px;
+  flex: none;
+  border-inline-end: 1.5px solid currentColor;
+  border-block-end: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.dp-items__toggle[aria-expanded='true'] .dp-items__chevron {
+  transform: rotate(45deg) translate(-1px, -1px);
+}
+
+.dp-items__meta {
+  padding-inline-start: 16px;
+}
+
+.dp-items__demand {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.dp-items__trend {
+  display: inline-flex;
+}
+
+.dp-items__panel-row > td {
+  padding: 0;
+  border-block-start: 0;
+}
+
+.dp-items__panel {
+  display: grid;
+  gap: 16px;
+  padding: 12px 16px 20px;
+  background: var(--p-color-bg-surface-secondary, #f7f7f7);
+}
+
+/* Points breakdown: factor rows beside the score summary. */
+.dp-points {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: 24px;
+  align-items: start;
+}
+
+.dp-points__factors {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.dp-points__row {
+  display: grid;
+  grid-template-columns: minmax(180px, 1.2fr) minmax(0, 1fr) 84px;
+  align-items: center;
+  gap: 16px;
+}
+
+.dp-points__label {
+  display: grid;
+}
+
+.dp-points__track {
+  block-size: 8px;
+  border-radius: 4px;
+  background: #e3e3e3;
+  overflow: hidden;
+}
+
+.dp-points__fill {
+  block-size: 100%;
+  border-radius: 4px;
+  background: #2c6ecb;
+}
+
+.dp-points__value {
+  display: block;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dp-points__summary {
+  display: grid;
+  gap: 6px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--p-color-bg-surface, #fff);
+  box-shadow: 0 0 0 1px var(--p-color-border-secondary, #ebebeb);
+}
+
+.dp-points__score {
+  margin: 0;
+  font-size: 32px;
+  line-height: 1;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  & span {
+    font-size: 13px;
+    font-weight: 450;
+    color: var(--p-color-text-secondary, #616161);
+  }
+}
+
+/* Charts: two side by side, stacked when narrow. */
+.dp-charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.dp-charts--loading {
+  display: flex;
+  justify-content: center;
+  padding-block: 48px;
+}
+
+.dp-chart {
+  margin: 0;
+  padding: 12px 16px 8px;
+  border-radius: 12px;
+  background: var(--p-color-bg-surface, #fff);
+  box-shadow: 0 0 0 1px var(--p-color-border-secondary, #ebebeb);
+}
+
+.dp-chart__caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-block-end: 8px;
+}
+
+.dp-chart__plot,
+.dp-chart__empty {
+  block-size: 180px;
+}
+
+.dp-chart__empty {
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+
+.dp-chart__tip {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow:
+    0 4px 12px rgba(26, 26, 26, 0.12),
+    0 0 0 1px rgba(26, 26, 26, 0.06);
+  font-size: 12px;
+  color: #303030;
+  font-variant-numeric: tabular-nums;
+}
+
+.dp-chart__tip-title {
+  font-weight: 650;
+}
+
+@container (max-width: 720px) {
+  .dp-points,
+  .dp-charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dp-points__row {
+    grid-template-columns: minmax(0, 1fr) 84px;
+    row-gap: 4px;
+  }
+
+  .dp-points__track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+/* Activity timeline: dots on a rail, newest first. */
+.dp-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.dp-timeline__item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr);
+  gap: 12px;
+  padding-block-end: 16px;
+}
+
+.dp-timeline__item:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  inset-block: 14px 0;
+  inset-inline-start: 5px;
+  inline-size: 2px;
+  background: var(--p-color-border-secondary, #ebebeb);
+}
+
+.dp-timeline__dot {
+  inline-size: 8px;
+  block-size: 8px;
+  margin: 5px 2px 0;
+  border-radius: 50%;
+  background: #8a8a8a;
+}
+
+.dp-timeline__body {
+  display: grid;
+  gap: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dp-items__chevron {
+    transition: none;
+  }
+}
+
+/* Narrow: each item becomes a block; the four figures sit in a labelled 2×2 grid. */
+@container (max-width: 600px) {
+  .dp-items thead {
+    display: none;
+  }
+
+  .dp-items,
+  .dp-items tbody {
+    display: block;
+  }
+
+  .dp-items__row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 16px;
+    padding: 12px 16px;
+    border-block-start: 1px solid var(--p-color-border-secondary, #ebebeb);
+  }
+
+  .dp-items__row > th,
+  .dp-items__row > td {
+    display: block;
+    padding: 0;
+    border: 0;
+    text-align: start;
+  }
+
+  .dp-items__row > th {
+    grid-column: 1 / -1;
+  }
+
+  .dp-items__row[data-open],
+  .dp-items__row[data-open] > * {
+    background: var(--p-color-bg-surface-secondary, #f7f7f7);
+  }
+
+  .dp-items .dp-items__row > td.dp-num {
+    text-align: start;
+  }
+
+  .dp-items__row > td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 12px;
+    color: var(--p-color-text-secondary, #616161);
+  }
+
+  .dp-items__panel-row,
+  .dp-items__panel-row > td {
+    display: block;
+  }
+}

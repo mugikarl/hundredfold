@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router';
 import { AppNav } from './components/AppNav';
 import { PreviewBar, PreviewToasts } from './components/PreviewChrome';
@@ -8,6 +9,12 @@ import { Dashboard } from './pages/Dashboard';
 import { EditDrop, NewDrop } from './pages/DropForm';
 import { DropsList } from './pages/DropsList';
 import { ScreenPending } from './pages/ScreenPending';
+import { PageLoading } from './components/PageStates';
+
+// Drop detail carries Recharts (most of the bundle); load it only when a drop is opened.
+const DropDetail = lazy(() =>
+  import('./pages/DropDetail').then((module) => ({ default: module.DropDetail })),
+);
 
 export function App() {
   useShopifyNavigation();
@@ -19,7 +26,14 @@ export function App() {
         <Route path="/" element={<Dashboard />} />
         <Route path="/drops" element={<DropsList />} />
         <Route path="/drops/new" element={<NewDrop />} />
-        <Route path="/drops/:id" element={<ScreenPending title="Drop" />} />
+        <Route
+          path="/drops/:id"
+          element={
+            <Suspense fallback={<PageLoading label="Loading drop" />}>
+              <DropDetail />
+            </Suspense>
+          }
+        />
         <Route path="/drops/:id/edit" element={<EditDrop />} />
         <Route path="/sets" element={<ClassSets />} />
         <Route path="/activity" element={<ScreenPending title="Activity" />} />
