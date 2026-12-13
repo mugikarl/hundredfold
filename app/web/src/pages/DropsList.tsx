@@ -20,6 +20,7 @@ import {
 import { formatNumber, formatRange } from '../lib/format';
 import { useDrops } from '../lib/queries';
 import { usePolarisEvent } from '../lib/usePolarisEvent';
+import { PageActions } from '../components/PageActions';
 
 /** Polaris fields expose their value on the element, like native inputs. */
 const valueOf = (event: { currentTarget: EventTarget | null }) =>
@@ -77,9 +78,11 @@ export function DropsList() {
 
   return (
     <s-page heading="Drops">
-      <s-button slot="primary-action" variant="primary" href="/drops/new">
-        Create drop
-      </s-button>
+      <PageActions>
+        <s-button slot="primary-action" variant="primary" href="/drops/new">
+          Create drop
+        </s-button>
+      </PageActions>
 
       {query.error && !data ? (
         <PageError error={query.error} onRetry={() => void query.refetch()} />

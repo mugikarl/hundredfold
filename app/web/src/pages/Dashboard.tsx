@@ -9,6 +9,7 @@ import { ApiError } from '../lib/api';
 import { formatNumber, formatRelative } from '../lib/format';
 import { notify } from '../lib/notify';
 import { useDashboard, useRecompute } from '../lib/queries';
+import { PageActions } from '../components/PageActions';
 
 /**
  * Dashboard, "calendar first" (decision 1, .impeccable/surfaces/drop-planner.md):
@@ -33,16 +34,18 @@ export function Dashboard() {
 
   return (
     <s-page heading="Dashboard">
-      <s-button slot="primary-action" variant="primary" href="/drops/new">
-        Create drop
-      </s-button>
-      <s-button
-        slot="secondary-actions"
-        onClick={recalculate}
-        loading={recompute.isPending || undefined}
-      >
-        Recalculate now
-      </s-button>
+      <PageActions>
+        <s-button slot="primary-action" variant="primary" href="/drops/new">
+          Create drop
+        </s-button>
+        <s-button
+          slot="secondary-actions"
+          onClick={recalculate}
+          loading={recompute.isPending || undefined}
+        >
+          Recalculate now
+        </s-button>
+      </PageActions>
       <QueryBoundary query={query} loadingLabel="Loading dashboard">
         {(data) => <DashboardBody data={data} updatedAt={query.dataUpdatedAt} />}
       </QueryBoundary>
