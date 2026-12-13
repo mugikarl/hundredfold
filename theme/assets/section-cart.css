@@ -20,6 +20,9 @@ cart-inventory.is-busy { opacity: 0.6; pointer-events: none; }
 @media (min-width: 990px) {
   .inventory__form { grid-template-columns: auto minmax(20rem, 1fr); gap: var(--sp-7) var(--sp-8); }
 }
+/* Left column: the bag, then the Item list. On phones this column comes first, so the
+   order is bag, list, selected item, summary. */
+.inventory__main { display: grid; gap: var(--sp-6); min-width: 0; align-content: start; }
 
 /* ---------- Backpack ---------- */
 .inventory__bag { padding: var(--sp-6) var(--sp-5); }
@@ -32,7 +35,7 @@ cart-inventory.is-busy { opacity: 0.6; pointer-events: none; }
   list-style: none; margin: 0; padding: 0;
 }
 @media (min-width: 600px) { .bag-grid { grid-template-columns: repeat(6, var(--cell)); } }
-@media (min-width: 990px) { .bag-grid { --cell: clamp(5rem, 7vw, 6.5rem); } }
+@media (min-width: 990px) { .bag-grid { --cell: clamp(4.5rem, 5.6vw, 5.5rem); } }
 
 .bag-grid__cell { position: relative; }
 .bag-grid__radio { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; pointer-events: none; }
@@ -55,10 +58,10 @@ label.bag-grid__slot {
   transition: transform var(--dur-fast) var(--ease-out);
 }
 .bag-grid__img, .bag-grid__placeholder { width: 100%; height: 100%; object-fit: contain; }
-.bag-grid__img { padding: 12%; }
+.bag-grid__img { position: relative; z-index: 1; padding: 12%; }
 .bag-grid__placeholder { padding: 18%; fill: color-mix(in srgb, var(--rarity) 45%, var(--c-fog)); }
 .bag-grid__qty {
-  position: absolute; right: var(--px); bottom: var(--px);
+  position: absolute; z-index: 2; right: var(--px); bottom: var(--px);
   min-width: calc(var(--px) * 7); padding: 0 calc(var(--px) * 1.5);
   font-family: var(--font-display); font-size: var(--fs-xs); font-weight: 600; line-height: 1.4; text-align: center;
   color: var(--c-text);
@@ -80,6 +83,63 @@ label.bag-grid__slot:hover { transform: translateY(calc(var(--px) * -1)); }
 }
 .bag-grid__radio:checked + .bag-grid__slot { outline: var(--px) solid var(--c-ember); outline-offset: calc(var(--px) * 2); }
 .bag-grid__radio:focus-visible + .bag-grid__slot { outline: var(--px) dashed var(--c-ember); outline-offset: calc(var(--px) * 2); }
+
+/* ---------- Item list: every line at a glance ---------- */
+.inventory__list { padding: var(--sp-4) var(--sp-5) var(--sp-3); }
+.item-list__count { color: var(--c-text-muted); letter-spacing: 0.06em; }
+.item-list { list-style: none; margin: var(--sp-2) 0 0; padding: 0; }
+.item-row {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr) auto 9.5rem auto;
+  grid-template-areas: "thumb info qty price remove" "thumb error error error error";
+  align-items: center;
+  column-gap: var(--sp-4);
+  padding: var(--sp-3) var(--sp-2);
+  margin-inline: calc(var(--sp-2) * -1);
+  background: var(--row-bg, transparent);
+}
+.item-row + .item-row { box-shadow: 0 calc(-1 * var(--px)) 0 var(--c-surface-2); }
+.item-row__thumb {
+  grid-area: thumb;
+  position: relative; display: block;
+  width: 3.5rem; height: 3.5rem;
+  cursor: pointer;
+  background-color: var(--c-bg-deep);
+  background-image: repeating-conic-gradient(color-mix(in srgb, var(--rarity) 12%, var(--c-bg-deep)) 0 25%, transparent 0 50%);
+  background-size: calc(var(--px) * 2) calc(var(--px) * 2);
+  box-shadow: inset var(--px) var(--px) 0 0 var(--c-outline), 0 0 0 var(--px) var(--rarity), 0 0 0 calc(var(--px) * 2) var(--c-outline);
+  outline: var(--px) solid var(--row-ring, transparent);
+  outline-offset: calc(var(--px) * 2);
+}
+.item-row__thumb:hover { --row-ring: color-mix(in srgb, var(--c-ember) 55%, transparent); }
+.item-row__img, .item-row__placeholder { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; padding: 8%; }
+.item-row__placeholder { fill: color-mix(in srgb, var(--rarity) 45%, var(--c-fog)); }
+.item-row__info { grid-area: info; display: grid; gap: 0.125rem; min-width: 0; }
+.item-row__title { font-family: var(--font-display); font-size: var(--fs-base); font-weight: 600; line-height: 1.2; color: var(--c-text); text-decoration: none; }
+.item-row__title:hover { color: var(--c-ember); }
+.item-row__variant { font-family: var(--font-display); font-size: var(--fs-xs); color: var(--c-text-muted); }
+.item-row__qty { grid-area: qty; }
+.item-row__price { grid-area: price; display: grid; justify-items: end; gap: 0; margin: 0; font-family: var(--font-display); text-align: right; }
+.item-row__was { font-size: var(--fs-xs); color: var(--c-text-muted); text-decoration-thickness: 2px; }
+.item-row__now { font-size: var(--fs-base); color: var(--c-text); }
+.item-row__discount { font-size: var(--fs-xs); color: var(--rarity-legendary); }
+.item-row__remove { grid-area: remove; font-family: var(--font-display); font-size: var(--fs-sm); }
+.item-row__error { grid-area: error; margin-top: var(--sp-2); font-family: var(--font-display); font-size: var(--fs-sm); color: #f0a08a; }
+.item-list__update { margin-block: var(--sp-3) var(--sp-2); }
+/* Phones: name across the top, controls on a second line under it. */
+@media (max-width: 599px) {
+  .inventory__list { padding-inline: var(--sp-4); }
+  .item-row {
+    grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+    grid-template-areas: "thumb info price" "thumb qty remove" "thumb error error";
+    row-gap: var(--sp-3);
+    column-gap: var(--sp-3);
+    align-items: start;
+  }
+  .item-row__qty { justify-self: start; }
+  .item-row__remove { align-self: center; justify-self: end; }
+  .item-row__discount { max-width: 8rem; }
+}
 
 /* ---------- Side column ---------- */
 .inventory__side { display: grid; gap: var(--sp-4); align-content: start; }
@@ -103,6 +163,7 @@ label.bag-grid__slot:hover { transform: translateY(calc(var(--px) * -1)); }
 .line-detail__discounts { list-style: none; margin: 0; padding: 0; font-family: var(--font-display); font-size: var(--fs-sm); color: var(--rarity-legendary); }
 .line-detail__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4); }
 .line-detail__remove { display: inline-flex; align-items: center; gap: var(--sp-2); font-family: var(--font-display); font-size: var(--fs-sm); }
+.line-detail__qty-text { font-family: var(--font-display); color: var(--c-text-muted); }
 .line-detail__error, .inventory__error { font-family: var(--font-display); font-size: var(--fs-sm); color: #f0a08a; }
 
 /* ---------- Summary ---------- */

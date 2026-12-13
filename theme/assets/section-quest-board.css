@@ -48,7 +48,7 @@
 .quest__sigil img { width: 70%; height: 70%; image-rendering: pixelated; }
 .quest__body { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-2); flex: 1; padding-top: var(--sp-4); }
 .quest__title { font-size: var(--fs-md); line-height: 1.2; }
-.quest__flavor { font-size: var(--fs-sm); color: var(--c-ink-muted); }
+.quest__flavor { font-family: var(--font-lore); font-size: var(--fs-base); line-height: 1.4; color: var(--c-ink-muted); }
 .quest__reward {
   display: grid; gap: 0.125rem;
   width: 100%;

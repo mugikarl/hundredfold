@@ -49,7 +49,7 @@
   text-transform: uppercase;
   color: color-mix(in srgb, var(--class-accent) 60%, var(--c-text));
 }
-.class-card__lore { color: var(--c-text-muted); margin-top: var(--sp-2); }
+.class-card__lore { font-family: var(--font-lore); font-size: var(--fs-base); line-height: 1.5; color: var(--c-text-muted); margin-top: var(--sp-2); }
 .class-card__cta {
   display: inline-flex;
   align-items: center;

@@ -4,9 +4,11 @@
 {%- comment -%}
   The Inventory: the cart as a backpack.
   Each line is a rarity-framed slot. Choosing a slot (a radio, so it works without JS) shows its
-  detail panel: variant, quantity, line price, set-bonus savings, remove. The whole thing is one
-  /cart form (updates[] + note + checkout), so it all works without JS; cart.js adds instant
-  quantity changes through the AJAX Cart API and re-renders this section in place.
+  detail panel: variant, quantity, line price, set-bonus savings, remove. Under the bag, the
+  Item list shows every line at a glance with its own stepper and remove. The list's inputs are
+  the only ones named updates[], so the whole thing is one /cart form (updates[] + note +
+  checkout) that works without JS; cart.js adds instant quantity changes through the AJAX Cart
+  API and re-renders this section in place. The detail stepper drives the same line.
 {%- endcomment -%}
 {%- liquid
   assign line_count = cart.items.size
@@ -33,10 +35,12 @@
         <style>
           {%- for item in cart.items -%}
             .inventory__form:has(#Slot-{{ forloop.index }}:checked) [data-line-detail="{{ forloop.index }}"] { display: grid; }
+            .inventory__form:has(#Slot-{{ forloop.index }}:checked) [data-line-row="{{ forloop.index }}"] { --row-bg: color-mix(in srgb, var(--c-ember) 9%, transparent); --row-ring: var(--c-ember); }
           {%- endfor -%}
         </style>
       {%- endif -%}
 
+      <div class="inventory__main">
       <section class="inventory__bag window window--rivets" aria-labelledby="BagTitle">
         <h2 class="visually-hidden" id="BagTitle">{{ 'cart.inventory.bag' | t }}</h2>
         <ul class="bag-grid" role="list">
@@ -83,6 +87,67 @@
         </ul>
       </section>
 
+      {%- if line_count > 0 -%}
+        <section class="inventory__list window" aria-labelledby="ListTitle">
+          <h2 class="inventory__label item-list__title" id="ListTitle">{{ 'cart.inventory.list_title' | t }} <span class="item-list__count tabular">· {{ 'cart.inventory.list_count' | t: count: cart.item_count }}</span></h2>
+          <ul class="item-list" role="list">
+            {%- for item in cart.items -%}
+              {%- liquid
+                assign rarity = 'common'
+                for tag in item.product.tags
+                  assign tg = tag | downcase | strip
+                  if tg contains 'rarity:'
+                    assign rarity = tg | remove_first: 'rarity:' | strip
+                  endif
+                endfor
+                assign title = item.product.title | escape
+              -%}
+              <li class="item-row" data-rarity="{{ rarity }}" data-line-row="{{ forloop.index }}">
+                <label class="item-row__thumb" for="Slot-{{ forloop.index }}">
+                  {%- if item.image -%}
+                    {{ item.image | image_url: width: 160 | image_tag: widths: '80, 120, 160', sizes: '3.5rem', loading: 'lazy', alt: '', class: 'item-row__img' }}
+                  {%- else -%}
+                    {{ 'product-1' | placeholder_svg_tag: 'item-row__placeholder' }}
+                  {%- endif -%}
+                  <span class="visually-hidden">{{ 'cart.inventory.select_a11y' | t: title: title }}</span>
+                </label>
+                <div class="item-row__info">
+                  <a class="item-row__title" href="{{ item.url }}">{{ title }}</a>
+                  {%- unless item.product.has_only_default_variant -%}
+                    <p class="item-row__variant">
+                      {%- for option in item.options_with_values -%}
+                        {{ option.name | escape }}: {{ option.value | escape }}{% unless forloop.last %} · {% endunless %}
+                      {%- endfor -%}
+                    </p>
+                  {%- endunless -%}
+                </div>
+                <div class="qty item-row__qty" data-qty>
+                  <button type="button" class="qty__btn js-only" id="RowQtyBtn-{{ forloop.index }}-dec" data-qty-step="-1" aria-label="{{ 'cart.inventory.decrease' | t: title: title }}">{% render 'icon', name: 'minus', class: 'icon--sm' %}</button>
+                  <label class="visually-hidden" for="RowQty-{{ forloop.index }}">{{ 'cart.inventory.quantity' | t: title: title }}</label>
+                  <input class="qty__input" type="number" inputmode="numeric" id="RowQty-{{ forloop.index }}" name="updates[]" value="{{ item.quantity }}" min="0" data-qty-input data-line="{{ forloop.index }}">
+                  <button type="button" class="qty__btn js-only" id="RowQtyBtn-{{ forloop.index }}-inc" data-qty-step="1" aria-label="{{ 'cart.inventory.increase' | t: title: title }}">{% render 'icon', name: 'plus', class: 'icon--sm' %}</button>
+                </div>
+                <p class="item-row__price tabular">
+                  {%- if item.original_line_price > item.final_line_price -%}
+                    <s class="item-row__was"><span class="visually-hidden">{{ 'products.product.price.regular' | t }}</span>{{ item.original_line_price | money }}</s>
+                  {%- endif -%}
+                  <span class="item-row__now">{{ item.final_line_price | money }}</span>
+                  {%- for allocation in item.line_level_discount_allocations -%}
+                    <span class="item-row__discount">{{ allocation.discount_application.title | escape }}</span>
+                  {%- endfor -%}
+                </p>
+                <a class="link item-row__remove" href="{{ item.url_to_remove }}" data-remove-line="{{ forloop.index }}">
+                  <span aria-hidden="true">{{ 'cart.inventory.remove_short' | t }}</span><span class="visually-hidden">{{ 'cart.inventory.remove_a11y' | t: title: title }}</span>
+                </a>
+                <p class="item-row__error" role="alert" data-line-error hidden></p>
+              </li>
+            {%- endfor -%}
+          </ul>
+          <button type="submit" class="btn btn--ghost btn--small no-js-only item-list__update">{{ 'cart.inventory.update' | t }}</button>
+        </section>
+      {%- endif -%}
+      </div>
+
       <div class="inventory__side">
         {%- if line_count > 0 -%}
           <section class="inventory__detail window" aria-labelledby="DetailTitle" aria-live="polite">
@@ -126,11 +191,12 @@
                 {%- endunless -%}
 
                 <div class="line-detail__row">
-                  <div class="qty" data-qty>
-                    <button type="button" class="qty__btn js-only" id="QtyBtn-{{ forloop.index }}-dec" data-qty-step="-1" aria-label="{{ 'cart.inventory.decrease' | t: title: item.product.title | escape }}">{% render 'icon', name: 'minus', class: 'icon--sm' %}</button>
+                  <p class="line-detail__qty-text no-js-only">{{ 'cart.inventory.quantity_count' | t: count: item.quantity }}</p>
+                  <div class="qty js-only" data-qty>
+                    <button type="button" class="qty__btn" id="QtyBtn-{{ forloop.index }}-dec" data-qty-step="-1" aria-label="{{ 'cart.inventory.decrease' | t: title: item.product.title | escape }}">{% render 'icon', name: 'minus', class: 'icon--sm' %}</button>
                     <label class="visually-hidden" for="Qty-{{ forloop.index }}">{{ 'cart.inventory.quantity' | t: title: item.product.title | escape }}</label>
-                    <input class="qty__input" type="number" inputmode="numeric" id="Qty-{{ forloop.index }}" name="updates[]" value="{{ item.quantity }}" min="0" data-qty-input data-line="{{ forloop.index }}">
-                    <button type="button" class="qty__btn js-only" id="QtyBtn-{{ forloop.index }}-inc" data-qty-step="1" aria-label="{{ 'cart.inventory.increase' | t: title: item.product.title | escape }}">{% render 'icon', name: 'plus', class: 'icon--sm' %}</button>
+                    <input class="qty__input" type="number" inputmode="numeric" id="Qty-{{ forloop.index }}" value="{{ item.quantity }}" min="0" data-qty-input data-line="{{ forloop.index }}">
+                    <button type="button" class="qty__btn" id="QtyBtn-{{ forloop.index }}-inc" data-qty-step="1" aria-label="{{ 'cart.inventory.increase' | t: title: item.product.title | escape }}">{% render 'icon', name: 'plus', class: 'icon--sm' %}</button>
                   </div>
                   <span class="line-detail__price tabular">
                     {%- if item.original_line_price > item.final_line_price -%}
@@ -149,9 +215,8 @@
                 {%- endif -%}
 
                 <div class="line-detail__actions">
-                  <button type="submit" class="btn btn--ghost btn--small no-js-only">{{ 'cart.inventory.update' | t }}</button>
                   <a class="link line-detail__remove" href="{{ item.url_to_remove }}" data-remove-line="{{ forloop.index }}">
-                    {% render 'icon', name: 'trash', class: 'icon--sm' %}{{ 'cart.inventory.remove' | t }}<span class="visually-hidden">: {{ item.product.title | escape }}</span>
+                    {% render 'icon', name: 'trash', class: 'icon--sm' %}<span aria-hidden="true">{{ 'cart.inventory.remove' | t }}</span><span class="visually-hidden">{{ 'cart.inventory.remove_a11y' | t: title: item.product.title | escape }}</span>
                   </a>
                 </div>
                 <p class="line-detail__error" role="alert" data-line-error hidden></p>

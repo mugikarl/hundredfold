@@ -112,7 +112,7 @@
                       <input class="qty__input" type="number" inputmode="numeric" id="CDQty-{{ forloop.index }}" name="updates[]" value="{{ item.quantity }}" min="0" data-qty-input data-line="{{ forloop.index }}">
                       <button type="button" class="qty__btn" id="CDQty-{{ forloop.index }}-inc" data-qty-step="1" aria-label="{{ 'cart.inventory.increase' | t: title: title }}">{% render 'icon', name: 'plus', class: 'icon--sm' %}</button>
                     </div>
-                    <a class="cd-line__remove" href="{{ item.url_to_remove }}" data-remove-line="{{ forloop.index }}" aria-label="{{ 'cart.inventory.remove' | t }}: {{ title }}" title="{{ 'cart.inventory.remove' | t }}">
+                    <a class="cd-line__remove" href="{{ item.url_to_remove }}" data-remove-line="{{ forloop.index }}" aria-label="{{ 'cart.inventory.remove_a11y' | t: title: title }}" title="{{ 'cart.inventory.remove' | t }}">
                       {%- render 'icon', name: 'trash', class: 'icon--sm' -%}
                     </a>
                     <span class="cd-line__price tabular">

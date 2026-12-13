@@ -17,11 +17,17 @@
     {{ 'silkscreen-digits.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
     {{ 'alegreya-sans-400-latin.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
 
+    {%- liquid
+      assign doc_title = page_title
+      if template.name == 'collection' and collection.handle == 'all'
+        assign doc_title = 'collections.all.title' | t
+      endif
+    -%}
     <title>
-      {{ page_title }}
+      {{ doc_title }}
       {%- if current_tags -%}{%- assign tags_joined = current_tags | join: ', ' %} &ndash; {{ 'general.meta.tags' | t: tags: tags_joined }}{%- endif -%}
       {%- if current_page != 1 %} &ndash; {{ 'general.meta.page' | t: page: current_page }}{% endif -%}
-      {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+      {%- unless doc_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
     </title>
     {%- if page_description -%}
       <meta name="description" content="{{ page_description | escape }}">

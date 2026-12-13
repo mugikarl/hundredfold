@@ -99,6 +99,7 @@
       "equip": "Equip",
       "equipped": "Equipped",
       "details": "Details",
+      "details_a11y": "Details for {{ title }}",
       "variant_label": "{{ option }} for {{ title }}",
       "reward_js": "[percent]% off the set",
       "was": "was"
@@ -111,7 +112,9 @@
       "progress": "{{ have }} / {{ count }} in your Inventory",
       "complete": "Complete: reward applies at checkout",
       "accept": "Take the bounty",
+      "accept_a11y": "Take the {{ class }} bounty",
       "claim": "Claim it at checkout",
+      "claim_a11y": "Claim the {{ class }} set bonus at checkout",
       "browse": "Browse the {{ class }} set",
       "empty": "The board is bare. Pip is pinning new bounties soon.",
       "view_all": "Open the Armory"
@@ -269,11 +272,20 @@
         "other": "{{ title }}, quantity {{ count }}. Show details"
       },
       "selected": "Selected item",
+      "list_title": "Item list",
+      "list_count": {
+        "one": "{{ count }} item",
+        "other": "{{ count }} items"
+      },
+      "select_a11y": "Show details for {{ title }}",
+      "quantity_count": "Quantity: {{ count }}",
       "decrease": "Decrease quantity of {{ title }}",
       "increase": "Increase quantity of {{ title }}",
       "quantity": "Quantity of {{ title }}",
       "update": "Update inventory",
       "remove": "Remove from inventory",
+      "remove_a11y": "Remove {{ title }} from inventory",
+      "remove_short": "Remove",
       "summary": "Order summary",
       "empty_title": "Your backpack is empty",
       "empty_text": "Pip checked every pocket. Nothing yet: grab some loot or kit out a class in the Armory.",
@@ -354,6 +366,10 @@
     }
   },
   "collections": {
+    "all": {
+      "title": "The Loot Table",
+      "subtitle": "Every relic from every floor"
+    },
     "general": {
       "all_floors": "All floors",
       "relics": {

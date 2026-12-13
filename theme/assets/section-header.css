@@ -243,8 +243,25 @@ a.announcement__text:hover { color: var(--c-text); }
   .site-header__brand { justify-self: start; }
 }
 
+@media (max-width: 989px) {
+  /* The brand column may shrink: it can never push into the icons. */
+  .site-header__brand, .wordmark { min-width: 0; }
+  .wordmark__text { white-space: nowrap; overflow: hidden; }
+}
+/* Phones: 12px between header items, and a wordmark sized to fit beside them
+   (budget at 320px: 288px row − 2×12 gaps − toggle 44 − actions 126 = 94px). */
 @media (max-width: 420px) {
-  .wordmark__text { letter-spacing: 0.06em; font-size: 1.05rem; }
-  .wordmark__pip { width: 22px; height: 22px; }
+  .site-header__inner { gap: 12px; }
+  .wordmark { gap: 6px; }
+  .wordmark__text { letter-spacing: 0.02em; font-size: 1rem; }
+  .wordmark__pip { width: 18px; height: 18px; }
   .site-header__actions .site-header__icon[href*="search"] { width: 2.5rem; }
+  .cart-link { margin-left: var(--sp-1); padding: 0 0.6rem; }
+}
+@media (max-width: 374px) {
+  .wordmark__text { font-size: 0.875rem; }
+}
+@media (max-width: 359px) {
+  .wordmark__pip { display: none; }
+  .wordmark__text { font-size: 0.8125rem; letter-spacing: 0.01em; }
 }

@@ -79,6 +79,8 @@
 {% stylesheet %}
   product-recommendations { display: block; min-height: 1px; }
   .set:has(product-recommendations.is-empty) { display: none; }
+  /* Without JS the recommendations can't be fetched: drop the section instead of leaving a gap. */
+  .no-js .set:has(product-recommendations) { display: none; }
   .set__hint { font-family: var(--font-display); color: var(--c-text-muted); }
 {% endstylesheet %}
 

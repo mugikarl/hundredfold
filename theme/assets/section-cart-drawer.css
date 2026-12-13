@@ -74,10 +74,10 @@ html.has-cart-drawer { overflow: hidden; }
     0 0 0 var(--px) var(--rarity),
     0 0 0 calc(var(--px) * 2) var(--c-outline);
 }
-.cd-line__img, .cd-line__placeholder { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cd-line__img, .cd-line__placeholder { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; display: block; }
 .cd-line__placeholder { padding: 18%; fill: color-mix(in srgb, var(--rarity) 45%, var(--c-fog)); }
 .cd-line__qty {
-  position: absolute; right: var(--px); bottom: var(--px);
+  position: absolute; z-index: 2; right: var(--px); bottom: var(--px);
   min-width: calc(var(--px) * 6); padding: 0 var(--px);
   font-family: var(--font-display); font-size: var(--fs-xs); line-height: 1.4; text-align: center;
   color: var(--c-text); background: var(--c-bg-deep);
@@ -236,6 +236,23 @@ html.has-cart-drawer { overflow: hidden; }
   .cart-drawer__head { padding-block: var(--sp-3); }
   .cart-drawer__body { padding: calc(var(--sp-5) + var(--sp-2)) var(--sp-4) var(--sp-5); }
   .cart-drawer__foot { padding-inline: var(--sp-4); }
+}
+
+/* Short screens (laptops at 900px and under): the looted window turns compact so the rest
+   of the bag shows and Check out never needs a scroll. */
+@media (max-height: 900px) {
+  .cart-drawer__head { padding-block: var(--sp-3); }
+  .cart-drawer__body { padding-top: calc(var(--sp-5) + var(--sp-2)); padding-bottom: var(--sp-4); }
+  .cd-line.is-looted { --cell: 4.5rem; gap: var(--sp-2) var(--sp-4); padding: var(--sp-5) var(--sp-4) var(--sp-4); }
+  .cd-line.is-looted .cd-line__meta { flex-wrap: nowrap; min-width: 0; overflow: hidden; white-space: nowrap; }
+  .cd-line.is-looted .cd-line__meta > * { flex: none; }
+  .cd-line.is-looted .cd-line__meta > :last-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .cd-line.is-looted .cd-line__title { font-size: var(--fs-base); margin-top: 0; }
+  .cd-line.is-looted .cd-line__price { font-size: var(--fs-base); }
+  /* Price rides on the stepper row instead of taking its own line. */
+  .cd-line.is-looted .cd-line__price--info { display: none; }
+  .cd-line.is-looted .cd-line__row .cd-line__price { display: inline-flex; }
+  .cart-drawer__lines { gap: var(--sp-3); }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -8,11 +8,12 @@
 :root {
   --px: 3px;
 
-  /* Type — Pixelify for every UI string and lore; Alegreya Sans only for long reading */
+  /* Type — Pixelify for every UI string (labels, buttons, tags, stats, headings);
+     Alegreya Sans (--font-body / --font-lore) for paragraphs and lore */
   /* Digits come from a Silkscreen subset: Pixelify's 5 reads as S/8 */
   --font-display: "Hundredfold Digits", "Pixelify Sans", ui-monospace, system-ui, sans-serif;
   --font-body: "Alegreya Sans", "Gill Sans", "Segoe UI", system-ui, sans-serif;
-  --font-lore: var(--font-display);
+  --font-lore: var(--font-body);
 
   --fs-xs: 0.9375rem;   /* 15 — floor for pixel text */
   --fs-sm: 1rem;        /* 16 */
@@ -115,7 +116,7 @@ h4, .h4 { font-size: var(--fs-md); line-height: 1.2; }
 .vellum :where(h2, .h2) { text-shadow: none; }
 p { text-wrap: pretty; }
 
-.lore { font-family: var(--font-display); font-size: var(--fs-base); line-height: 1.5; color: var(--c-text-muted); }
+.lore { font-family: var(--font-lore); font-size: var(--fs-base); line-height: 1.55; color: var(--c-text-muted); }
 .vellum .lore { color: var(--c-ink-muted); }
 .label { font-family: var(--font-display); font-size: var(--fs-sm); font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; }
 .muted { color: var(--c-text-muted); }

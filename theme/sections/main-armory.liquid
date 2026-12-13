@@ -251,7 +251,7 @@
                   {%- endif -%}
                   <span class="bag-item__foot">
                     <span class="price bag-item__price" data-item-price>{{ v.price | money }}</span>
-                    <a class="link bag-item__details" href="{{ p.url }}">{{ 'sections.armory.details' | t }}<span class="visually-hidden">: {{ p.title | escape }}</span></a>
+                    <a class="link bag-item__details" href="{{ p.url }}"><span aria-hidden="true">{{ 'sections.armory.details' | t }}</span><span class="visually-hidden">{{ 'sections.armory.details_a11y' | t: title: p.title | escape }}</span></a>
                   </span>
                 </li>
                 {%- assign item_index = item_index | plus: 1 -%}

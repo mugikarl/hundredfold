@@ -1,7 +1,8 @@
 /* Hundredfold: <cart-inventory>. The backpack cart.
    Without JS: slot radios + :has() show the selected line, and the /cart form posts updates[].
-   With JS: steppers, typed quantities and Remove go through H.cart.change; the section re-renders
-   in place (data-cart-section) and the selected slot and focused control are restored. */
+   With JS: steppers, typed quantities and Remove (in the Item list and the detail panel alike) go
+   through H.cart.change; the section re-renders in place (data-cart-section) and the selected slot
+   and focused control are restored. */
 (() => {
   if (customElements.get('cart-inventory')) return;
   const H = window.Hundredfold || {};
@@ -29,7 +30,7 @@
         }
         if (e.target.matches('[data-qty-input]')) {
           const qty = Math.max(0, parseInt(e.target.value, 10) || 0);
-          this.queue(Number(e.target.dataset.line), qty, e.target.id, 0);
+          this.queue(Number(e.target.dataset.line), qty, e.target.id, 0, e.target);
         }
       });
 
@@ -39,7 +40,7 @@
           const input = step.closest('[data-qty]').querySelector('[data-qty-input]');
           const qty = Math.max(0, (parseInt(input.value, 10) || 0) + Number(step.dataset.qtyStep));
           input.value = qty;
-          this.queue(Number(input.dataset.line), qty, step.id, 350);
+          this.queue(Number(input.dataset.line), qty, step.id, 350, step);
           return;
         }
         const remove = e.target.closest('[data-remove-line]');
@@ -47,7 +48,7 @@
           e.preventDefault();
           selectedKey = null;
           refocusId = 'Slot-1';
-          this.commit(Number(remove.dataset.removeLine), 0);
+          this.commit(Number(remove.dataset.removeLine), 0, remove);
         }
       });
 
@@ -64,19 +65,20 @@
       });
     }
 
-    queue(line, qty, focusId, wait) {
+    queue(line, qty, focusId, wait, origin) {
       clearTimeout(this.timers.get(line));
       this.timers.set(line, setTimeout(() => {
         refocusId = focusId;
         if (qty === 0) { selectedKey = null; refocusId = 'Slot-1'; }
-        this.commit(line, qty);
+        this.commit(line, qty, origin);
       }, wait));
     }
 
-    async commit(line, qty) {
-      const detail = this.querySelector(`[data-line-detail="${line}"]`);
-      const error = detail?.querySelector('[data-line-error]');
-      if (error) error.hidden = true;
+    async commit(line, qty, origin) {
+      // Errors show where the change was made: the list row or the detail panel.
+      const scope = origin?.closest('[data-line-row], [data-line-detail]') || this.querySelector(`[data-line-detail="${line}"]`);
+      const error = scope?.querySelector('[data-line-error]');
+      this.querySelectorAll('[data-line-error]').forEach((el) => { el.hidden = true; });
       this.classList.add('is-busy');
       this.setAttribute('aria-busy', 'true');
       try {
@@ -94,8 +96,7 @@
         // Put the input back to what the cart really holds.
         const fresh = await H.cart.refresh().catch(() => null);
         const real = fresh?.items?.[line - 1]?.quantity;
-        const input = detail?.querySelector('[data-qty-input]');
-        if (input && real != null) input.value = real;
+        if (real != null) this.querySelectorAll(`[data-qty-input][data-line="${line}"]`).forEach((input) => { input.value = real; });
       }
     }
   }

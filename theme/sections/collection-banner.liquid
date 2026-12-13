@@ -20,6 +20,12 @@
   unless tiers contains tier
     assign tier = ''
   endunless
+
+  # /collections/all is Shopify's automatic "Products" collection: give it the theme's own name.
+  assign collection_title = collection.title | escape
+  if collection.handle == 'all'
+    assign collection_title = 'collections.all.title' | t
+  endif
 -%}
 
 <div class="page-width collection-banner-wrap">
@@ -28,7 +34,7 @@
       <ol role="list">
         <li><a href="{{ routes.root_url }}">{{ 'general.home' | t }}</a></li>
         <li><a href="{{ routes.collections_url }}">{{ 'collections.general.all_floors' | t }}</a></li>
-        <li><span aria-current="page">{{ collection.title | escape }}</span></li>
+        <li><span aria-current="page">{{ collection_title }}</span></li>
       </ol>
     </nav>
   {%- endif -%}
@@ -44,11 +50,13 @@
         {%- endif -%}
       </span>
     {%- endif -%}
-    <h1 class="tier-sign__title">{{ collection.title | escape }}</h1>
+    <h1 class="tier-sign__title">{{ collection_title }}</h1>
     {%- liquid
       assign lore = ''
       if section.settings.show_description and collection.description != blank
         assign lore = collection.description | strip_html | truncatewords: 32
+      elsif collection.handle == 'all'
+        assign lore = 'collections.all.subtitle' | t
       elsif tier != blank
         assign lore_key = 'tiers.' | append: tier | append: '.lore'
         assign lore = lore_key | t

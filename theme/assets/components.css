@@ -74,8 +74,28 @@ a.pagination__item:hover { color: var(--c-text); }
     0 0 0 var(--px) var(--rarity),
     0 0 0 calc(var(--px) * 2) var(--c-outline);
 }
-.relic-card__plate img { width: 100%; height: 100%; object-fit: cover; }
-.relic-card__plate .relic-card__img--alt { position: absolute; inset: 0; opacity: 0; transition: opacity var(--dur-fast) steps(2, end); }
+.relic-card__plate img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; }
+/* Empty-slot glyph: sits under every lazy image, so a slot whose image hasn't loaded
+   (or never will) reads as an empty inventory slot, not a blank box. */
+.relic-card__plate::before,
+label.bag-grid__slot::before,
+.cd-line__slot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 28%;
+  aspect-ratio: 1;
+  background-color: color-mix(in srgb, var(--rarity, var(--c-gold)) 30%, var(--c-fog));
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h1v1h1v1h1v1h1v1h1v1h-1v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h1v-1h1v-1h1v-1h1zM4 2v1h-1v1h-1v1h1v1h1v1h1v-1h1v-1h1v-1h-1v-1h-1v-1z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h1v1h1v1h1v1h1v1h1v1h-1v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h1v-1h1v-1h1v-1h1zM4 2v1h-1v1h-1v1h1v1h1v1h1v-1h1v-1h1v-1h-1v-1h-1v-1z'/%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none;
+}
+/* Product SVG placeholders already draw their own art. */
+.relic-card__plate:has(.relic-card__placeholder)::before,
+label.bag-grid__slot:has(.bag-grid__placeholder)::before,
+.cd-line__slot:has(svg)::before { content: none; }
+.relic-card__plate .relic-card__img--alt { position: absolute; z-index: 1; inset: 0; opacity: 0; transition: opacity var(--dur-fast) steps(2, end); }
 .relic-card__placeholder { width: 100%; height: 100%; padding: 18%; fill: color-mix(in srgb, var(--rarity) 45%, var(--c-fog)); }
 .relic-card__body { display: grid; gap: var(--sp-2); padding-top: var(--sp-5); }
 .relic-card__foot { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); align-items: center; justify-content: space-between; }

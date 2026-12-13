@@ -62,8 +62,13 @@
       </div>
       <div class="quest__actions">
         <a class="btn btn--primary btn--small quest__cta" href="{{ bounty_url }}">
-          {%- if have >= threshold -%}{{ 'sections.quest_board.claim' | t }}{%- else -%}{{ 'sections.quest_board.accept' | t }}{%- endif -%}
-          <span class="visually-hidden">: {{ class_name }}</span>
+          {%- if have >= threshold -%}
+            <span aria-hidden="true">{{ 'sections.quest_board.claim' | t }}</span>
+            <span class="visually-hidden">{{ 'sections.quest_board.claim_a11y' | t: class: class_name }}</span>
+          {%- else -%}
+            <span aria-hidden="true">{{ 'sections.quest_board.accept' | t }}</span>
+            <span class="visually-hidden">{{ 'sections.quest_board.accept_a11y' | t: class: class_name }}</span>
+          {%- endif -%}
         </a>
         {%- if set != blank -%}
           <a class="link quest__browse" href="{{ set.url }}">{{ 'sections.quest_board.browse' | t: class: class_name }}</a>
