@@ -1,0 +1,92 @@
+import { Session } from '@shopify/shopify-api';
+import type { AppContext } from '../lib/context';
+import { forShop } from '../db/scoped';
+import { DrizzleSessionStorage, offlineSessionId } from '../db/sessionStorage';
+import { shopsRepository, type ShopRow } from '../db/shops';
+import { getDb } from '../db/client';
+
+/** Work that runs after the install is persisted (webhook registration, first sync). */
+export type PostInstallStep = {
+  name: string;
+  run(ctx: AppContext, shop: ShopRow): Promise<void>;
+};
+
+const postInstallSteps: PostInstallStep[] = [];
+
+/** Lets later modules (webhooks, sync) plug into install without auth knowing them. */
+export function registerPostInstallStep(step: PostInstallStep): void {
+  if (!postInstallSteps.some((s) => s.name === step.name)) postInstallSteps.push(step);
+}
+
+export interface InstallResult {
+  shop: ShopRow;
+  reinstalled: boolean;
+}
+
+/**
+ * Step 6 of the code grant. In one transaction: upsert the shop with the encrypted
+ * offline token, store the offline session, create default settings (first install
+ * only) and log it. Post-install steps then run outside the transaction: a slow or
+ * failing catalog sync must not undo a valid install. Failures are logged and can be
+ * retried from the app ("Resync catalog").
+ */
+export async function completeInstall(
+  ctx: AppContext,
+  input: { shopDomain: string; accessToken: string; scope: string },
+): Promise<InstallResult> {
+  const now = ctx.now();
+  const result = await getDb().transaction(async (tx) => {
+    const shops = shopsRepository(tx);
+    const existing = await shops.findByDomain(input.shopDomain);
+    const shop = await shops.upsertInstalled({
+      shopDomain: input.shopDomain,
+      accessTokenEnc: ctx.cipher.encrypt(input.accessToken),
+      scopes: input.scope,
+      at: now,
+    });
+    await new DrizzleSessionStorage(tx, ctx.cipher).storeSession(
+      new Session({
+        id: offlineSessionId(input.shopDomain),
+        shop: input.shopDomain,
+        state: '',
+        isOnline: false,
+        scope: input.scope,
+        accessToken: input.accessToken,
+      }),
+    );
+    const scope = forShop(shop.id, tx);
+    await scope.settings.ensureDefaults();
+    const reinstalled = existing !== null;
+    await scope.activity.record({
+      actorType: 'system',
+      actorId: 'oauth',
+      entityType: 'shop',
+      entityId: shop.id,
+      action: reinstalled ? 'app.reinstalled' : 'app.installed',
+      diff: {
+        before: existing ? { uninstalledAt: existing.uninstalledAt?.toISOString() ?? null } : null,
+        after: { scopes: input.scope },
+      },
+    });
+    return { shop, reinstalled };
+  });
+
+  for (const step of postInstallSteps) {
+    try {
+      await step.run(ctx, result.shop);
+    } catch (error) {
+      ctx.logger.error(
+        { err: error, step: step.name, shop: input.shopDomain },
+        'post-install step failed',
+      );
+      await ctx.scopeFor(result.shop.id).activity.record({
+        actorType: 'system',
+        actorId: 'oauth',
+        entityType: 'shop',
+        entityId: result.shop.id,
+        action: `${step.name}.failed`,
+      });
+    }
+  }
+  return result;
+}

@@ -259,3 +259,11 @@ export interface RecomputeResult {
   alertsResolved: number;
   transitions: number;
 }
+
+export interface SessionInfo {
+  shopDomain: string;
+  staffUserId: string | null;
+  scopes: string[];
+  installedAt: string;
+  lastSyncedAt: string | null;
+}

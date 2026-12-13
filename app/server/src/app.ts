@@ -1,0 +1,52 @@
+import cookieParser from 'cookie-parser';
+import express, { type Express } from 'express';
+import type { AppContext } from './lib/context';
+import { errorHandler } from './middleware/errorHandler';
+import { frameAncestors } from './middleware/frameAncestors';
+import { requestLogger } from './middleware/requestLogger';
+import { sessionTokenAuth } from './middleware/sessionToken';
+import { authRouter } from './routes/auth';
+import { sessionRouter } from './routes/session';
+
+/**
+ * Express app factory (no `listen`), so integration tests drive it with supertest.
+ *
+ * Order matters:
+ *   1. request id + logging, frame-ancestors CSP
+ *   2. /api/health and /api/auth/*: no session token (OAuth precedes any token)
+ *   3. /api/webhooks/*: raw body for HMAC (stage 6), mounted before the JSON parser
+ *   4. everything else under /api: JSON body + session-token auth
+ *   5. JSON 404 for unknown /api routes, then the central error handler
+ */
+export function createApp(ctx: AppContext): Express {
+  const app = express();
+  app.disable('x-powered-by');
+  // Behind the CLI tunnel / a load balancer: trust X-Forwarded-* for protocol and IP.
+  app.set('trust proxy', true);
+
+  app.use(requestLogger(ctx.logger));
+  app.use((req, res, next) => {
+    res.locals.requestId = typeof req.id === 'string' ? req.id : undefined;
+    next();
+  });
+  app.use(frameAncestors);
+
+  app.get('/api/health', async (_req, res) => {
+    await ctx.shops.ping();
+    res.json({ data: { ok: true } });
+  });
+
+  app.use('/api/auth', cookieParser(ctx.config.cookieSecret), authRouter(ctx));
+
+  const api = express.Router();
+  api.use(express.json({ limit: '1mb' }));
+  api.use(sessionTokenAuth(ctx));
+  api.use('/session', sessionRouter(ctx));
+  app.use('/api', api);
+
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: { code: 'NOT_FOUND', message: 'No such API route.' } });
+  });
+  app.use(errorHandler);
+  return app;
+}

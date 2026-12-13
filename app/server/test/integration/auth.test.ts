@@ -1,0 +1,197 @@
+import request from 'supertest';
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { closeDb, getDb, schema } from '../../src/db/client';
+import { offlineSessionId } from '../../src/db/sessionStorage';
+import { buildTestApp, fakeOAuth, signedCallbackQuery, TEST_API_KEY } from './helpers/app';
+import { resetData } from './helpers/db';
+
+const SHOP = 'hundredfold-yzyjaqrc.myshopify.com';
+const HOST = Buffer.from('admin.shopify.com/store/hundredfold-yzyjaqrc').toString('base64');
+
+beforeEach(resetData);
+afterAll(closeDb);
+
+/** Runs step 1–3 and returns the state + cookie the callback needs. */
+async function beginAuth(app: ReturnType<typeof buildTestApp>['app']) {
+  const res = await request(app).get(`/api/auth?shop=${SHOP}`);
+  expect(res.status).toBe(302);
+  const location = new URL(res.headers.location ?? '');
+  const cookies = res.headers['set-cookie'] as unknown as string[];
+  return {
+    location,
+    state: location.searchParams.get('state') ?? '',
+    cookie: cookies[0]?.split(';')[0] ?? '',
+  };
+}
+
+function callback(state: string, overrides: Record<string, string> = {}) {
+  return signedCallbackQuery({
+    code: 'abc123',
+    host: HOST,
+    shop: SHOP,
+    state,
+    timestamp: String(Math.floor(Date.now() / 1000)),
+    ...overrides,
+  });
+}
+
+describe('GET /api/auth', () => {
+  it('redirects to the shop’s authorize page with scopes, callback and state', async () => {
+    const { app } = buildTestApp();
+    const { location, cookie } = await beginAuth(app);
+    expect(location.origin + location.pathname).toBe(`https://${SHOP}/admin/oauth/authorize`);
+    expect(location.searchParams.get('client_id')).toBe(TEST_API_KEY);
+    expect(location.searchParams.get('scope')).toBe('read_products,read_inventory,read_orders');
+    expect(location.searchParams.get('redirect_uri')).toBe(
+      'https://drop-planner.test/api/auth/callback',
+    );
+    expect(location.searchParams.get('state')).toMatch(/^[a-f0-9]{32}$/);
+    expect(location.searchParams.has('grant_options[]')).toBe(false); // offline token
+    expect(cookie).toMatch(/^dp_oauth_state=/);
+  });
+
+  it('rejects a shop that is not a myshopify domain', async () => {
+    const { app } = buildTestApp();
+    const res = await request(app).get('/api/auth?shop=evil.example.com');
+    expect(res.status).toBe(400);
+    expect(res.type).toBe('text/html');
+  });
+
+  it('breaks out of the admin iframe before redirecting', async () => {
+    const { app } = buildTestApp();
+    const res = await request(app).get(`/api/auth?shop=${SHOP}`).set('Sec-Fetch-Dest', 'iframe');
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('app-bridge.js');
+    expect(res.text).toContain(`open("https://drop-planner.test/api/auth?shop=${SHOP}", '_top')`);
+  });
+});
+
+describe('GET /api/auth/callback', () => {
+  it('verifies, exchanges the code, stores the encrypted token and lands in the admin', async () => {
+    const oauth = fakeOAuth();
+    const { app, ctx } = buildTestApp({ oauth });
+    const { state, cookie } = await beginAuth(app);
+
+    const res = await request(app)
+      .get(`/api/auth/callback?${callback(state)}`)
+      .set('Cookie', cookie);
+
+    expect(res.status).toBe(302);
+    expect(res.headers.location).toBe(
+      `https://admin.shopify.com/store/hundredfold-yzyjaqrc/apps/${TEST_API_KEY}`,
+    );
+    expect(oauth.calls).toEqual([{ shop: SHOP, code: 'abc123' }]);
+
+    const shop = await ctx.shops.findInstalledByDomain(SHOP);
+    expect(shop?.accessTokenEnc).toMatch(/^v1:/);
+    expect(shop?.accessTokenEnc).not.toContain('shpat_test_abc123');
+    expect(ctx.cipher.decrypt(shop?.accessTokenEnc ?? '')).toBe('shpat_test_abc123');
+
+    const session = await ctx.sessionStorage.loadSession(offlineSessionId(SHOP));
+    expect(session?.accessToken).toBe('shpat_test_abc123');
+    expect(session?.isOnline).toBe(false);
+
+    const scope = ctx.scopeFor(shop?.id ?? 0);
+    expect(await scope.settings.find()).not.toBeNull();
+    const log = await scope.activity.list({ limit: 10 });
+    expect(log.items.map((e) => e.action)).toEqual(['app.installed']);
+  });
+
+  it('rejects a bad HMAC without calling Shopify', async () => {
+    const oauth = fakeOAuth();
+    const { app } = buildTestApp({ oauth });
+    const { state, cookie } = await beginAuth(app);
+    const tampered = callback(state).replace('code=abc123', 'code=evil');
+    const res = await request(app).get(`/api/auth/callback?${tampered}`).set('Cookie', cookie);
+    expect(res.status).toBe(401);
+    expect(oauth.calls).toEqual([]);
+  });
+
+  it('rejects a stale timestamp (replay)', async () => {
+    const oauth = fakeOAuth();
+    const { app } = buildTestApp({ oauth });
+    const { state, cookie } = await beginAuth(app);
+    const stale = callback(state, { timestamp: String(Math.floor(Date.now() / 1000) - 3600) });
+    expect(
+      (await request(app).get(`/api/auth/callback?${stale}`).set('Cookie', cookie)).status,
+    ).toBe(401);
+    expect(oauth.calls).toEqual([]);
+  });
+
+  it('rejects a state that does not match the cookie (CSRF)', async () => {
+    const oauth = fakeOAuth();
+    const { app } = buildTestApp({ oauth });
+    const { cookie } = await beginAuth(app);
+    const res = await request(app)
+      .get(`/api/auth/callback?${callback('f'.repeat(32))}`)
+      .set('Cookie', cookie);
+    expect(res.status).toBe(401);
+    expect(oauth.calls).toEqual([]);
+  });
+
+  it('rejects a callback with no state cookie at all', async () => {
+    const oauth = fakeOAuth();
+    const { app } = buildTestApp({ oauth });
+    const { state } = await beginAuth(app);
+    expect((await request(app).get(`/api/auth/callback?${callback(state)}`)).status).toBe(401);
+  });
+
+  it('rejects a state cookie issued for another shop', async () => {
+    const { app } = buildTestApp({ oauth: fakeOAuth() });
+    const { state, cookie } = await beginAuth(app);
+    const other = callback(state, { shop: 'other-shop.myshopify.com' });
+    expect(
+      (await request(app).get(`/api/auth/callback?${other}`).set('Cookie', cookie)).status,
+    ).toBe(401);
+  });
+
+  it('refuses an install that did not grant every required scope', async () => {
+    const oauth = fakeOAuth();
+    oauth.scope = 'read_products';
+    const { app, ctx } = buildTestApp({ oauth });
+    const { state, cookie } = await beginAuth(app);
+    const res = await request(app)
+      .get(`/api/auth/callback?${callback(state)}`)
+      .set('Cookie', cookie);
+    expect(res.status).toBe(403);
+    expect(res.text).toContain('read_inventory, read_orders');
+    expect(await ctx.shops.findByDomain(SHOP)).toBeNull();
+  });
+
+  it('ignores a host param that is not a Shopify admin URL (no open redirect)', async () => {
+    const { app } = buildTestApp({ oauth: fakeOAuth() });
+    const { state, cookie } = await beginAuth(app);
+    const evilHost = Buffer.from('evil.example.com/phish').toString('base64');
+    const res = await request(app)
+      .get(`/api/auth/callback?${callback(state, { host: evilHost })}`)
+      .set('Cookie', cookie);
+    expect(res.headers.location).toBe(`https://${SHOP}/admin/apps/${TEST_API_KEY}`);
+  });
+
+  it('a reinstall reuses the shop row, swaps the token and keeps settings', async () => {
+    const { app, ctx } = buildTestApp({ oauth: fakeOAuth() });
+    const first = await beginAuth(app);
+    await request(app)
+      .get(`/api/auth/callback?${callback(first.state)}`)
+      .set('Cookie', first.cookie);
+    const shop = await ctx.shops.findByDomain(SHOP);
+    await ctx.shops.markUninstalled(shop?.id ?? 0, new Date());
+    expect(await ctx.sessionStorage.loadSession(offlineSessionId(SHOP))).toBeUndefined();
+
+    const second = await beginAuth(app);
+    await request(app)
+      .get(`/api/auth/callback?${callback(second.state, { code: 'second' })}`)
+      .set('Cookie', second.cookie);
+
+    const again = await ctx.shops.findInstalledByDomain(SHOP);
+    expect(again?.id).toBe(shop?.id);
+    expect((await ctx.sessionStorage.loadSession(offlineSessionId(SHOP)))?.accessToken).toBe(
+      'shpat_test_second',
+    );
+    const actions = (await ctx.scopeFor(again?.id ?? 0).activity.list({ limit: 10 })).items.map(
+      (e) => e.action,
+    );
+    expect(actions).toEqual(['app.reinstalled', 'app.installed']);
+    expect(await getDb().select().from(schema.shopSettings)).toHaveLength(1);
+  });
+});

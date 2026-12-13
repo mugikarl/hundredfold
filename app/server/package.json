@@ -13,6 +13,7 @@
   "dependencies": {
     "@drop-planner/shared": "*",
     "@shopify/shopify-api": "^15.1.4",
+    "@shopify/shopify-app-session-storage": "^7.0.6",
     "cookie-parser": "^1.4.7",
     "drizzle-orm": "^0.45.4",
     "express": "^5.3.0",
