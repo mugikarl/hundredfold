@@ -30,6 +30,16 @@ const envSchema = z.object({
     .enum(['true', 'false'])
     .default('true')
     .transform((v) => v === 'true'),
+  /**
+   * Local UI preview without Shopify (middleware/devPreview.ts). Development only:
+   * refused outright when NODE_ENV=production.
+   */
+  DEV_PREVIEW_SHOP: z
+    .string()
+    .regex(/^[a-z0-9][a-z0-9-]*\.myshopify\.com$/, 'must be a *.myshopify.com domain')
+    .optional(),
+  /** Built web app (Vite output) served by Express in production. */
+  WEB_DIST_DIR: z.string().optional(),
 });
 
 export interface Config {
@@ -44,7 +54,11 @@ export interface Config {
   cookieSecret: string;
   logLevel: z.infer<typeof envSchema>['LOG_LEVEL'];
   schedulerEnabled: boolean;
+  devPreviewShop: string | null;
+  webDistDir: string;
 }
+
+const defaultWebDist = fileURLToPath(new URL('../../web/dist', import.meta.url));
 
 export function parseConfig(env: NodeJS.ProcessEnv): Config {
   const result = envSchema.safeParse({
@@ -57,6 +71,11 @@ export function parseConfig(env: NodeJS.ProcessEnv): Config {
     throw new Error(`Invalid environment:\n${problems.join('\n')}`);
   }
   const e = result.data;
+  if (e.DEV_PREVIEW_SHOP && e.NODE_ENV === 'production') {
+    throw new Error(
+      'Invalid environment:\n  - DEV_PREVIEW_SHOP: dev preview bypasses Shopify auth and is never allowed in production',
+    );
+  }
   return {
     nodeEnv: e.NODE_ENV,
     apiKey: e.SHOPIFY_API_KEY,
@@ -71,6 +90,8 @@ export function parseConfig(env: NodeJS.ProcessEnv): Config {
     cookieSecret: e.COOKIE_SECRET,
     logLevel: e.LOG_LEVEL,
     schedulerEnabled: e.SCHEDULER_ENABLED,
+    devPreviewShop: e.DEV_PREVIEW_SHOP ?? null,
+    webDistDir: e.WEB_DIST_DIR ?? defaultWebDist,
   };
 }
 

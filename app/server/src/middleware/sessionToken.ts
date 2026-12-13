@@ -13,6 +13,11 @@ import { SessionTokenError, verifySessionToken } from '../lib/sessionToken';
  */
 export function sessionTokenAuth(ctx: AppContext): RequestHandler {
   return async (req, res, next) => {
+    // Already authenticated by the local dev preview (never mounted in production).
+    if (res.locals.auth) {
+      next();
+      return;
+    }
     const match = /^Bearer (.+)$/.exec(req.get('authorization') ?? '');
     if (!match?.[1]) {
       res.setHeader('X-Shopify-Retry-Invalid-Session-Request', '1');

@@ -12,7 +12,14 @@ let scheduler: Scheduler | null = null;
 
 const server = app.listen(config.port, () => {
   ctx.logger.info({ port: config.port, appUrl: config.appUrl }, 'Drop Planner API listening');
-  void reconcileWebhooks();
+  if (config.devPreviewShop) {
+    ctx.logger.warn(
+      { shop: config.devPreviewShop },
+      'DEV PREVIEW is on: localhost requests may act as this shop without a session token',
+    );
+  } else {
+    void reconcileWebhooks();
+  }
   if (config.schedulerEnabled) {
     scheduler = startScheduler(ctx);
     // Fresh numbers right after a restart instead of up to 15 minutes later.

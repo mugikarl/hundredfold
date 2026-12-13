@@ -1,0 +1,159 @@
+import {
+  QueryClient,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryKey,
+} from '@tanstack/react-query';
+import type { DropInputDraft, DropStatus, HeroClass, Settings } from '@drop-planner/shared';
+import { ApiError } from './api';
+import { endpoints, type ActivityParams, type DropListParams } from './endpoints';
+
+/**
+ * Server state lives in TanStack Query: one cache, one key scheme, and every mutation
+ * says which views it makes stale. Keys are hierarchical, so invalidating ['drops']
+ * refreshes every filtered list at once.
+ */
+export const keys = {
+  session: ['session'] as const,
+  dashboard: ['dashboard'] as const,
+  drops: (params?: DropListParams) =>
+    params ? (['drops', params] as const) : (['drops'] as const),
+  drop: (id: number) => ['drop', id] as const,
+  itemHistory: (dropId: number, itemId: number) => ['drop', dropId, 'history', itemId] as const,
+  classVariants: (heroClass: HeroClass) => ['catalog', 'class', heroClass] as const,
+  activity: (params?: ActivityParams) =>
+    params ? (['activity', params] as const) : (['activity'] as const),
+  settings: ['settings'] as const,
+};
+
+export function createQueryClient(): QueryClient {
+  return new QueryClient({
+    defaultOptions: {
+      queries: {
+        staleTime: 30_000,
+        // Retry what might succeed next time; a 4xx will not.
+        retry: (count, error) => error instanceof ApiError && error.transient && count < 2,
+      },
+      mutations: { retry: false },
+    },
+  });
+}
+
+/** Everything derived from drops, scores and alerts. */
+const DERIVED: QueryKey[] = [keys.dashboard, keys.drops(), ['drop'], keys.activity()];
+
+function useInvalidate() {
+  const client = useQueryClient();
+  return (queryKeys: QueryKey[]) =>
+    Promise.all(queryKeys.map((queryKey) => client.invalidateQueries({ queryKey })));
+}
+
+/* ── Reads ── */
+
+export const useSession = () =>
+  useQuery({ queryKey: keys.session, queryFn: endpoints.session, staleTime: Infinity });
+
+export const useDashboard = () =>
+  useQuery({ queryKey: keys.dashboard, queryFn: endpoints.dashboard, refetchInterval: 60_000 });
+
+export const useDrops = (params: DropListParams) =>
+  useQuery({
+    queryKey: keys.drops(params),
+    queryFn: () => endpoints.drops(params),
+    placeholderData: (prev) => prev,
+  });
+
+export const useDrop = (id: number) =>
+  useQuery({
+    queryKey: keys.drop(id),
+    queryFn: () => endpoints.drop(id),
+    enabled: Number.isInteger(id) && id > 0,
+  });
+
+export const useItemHistory = (dropId: number, itemId: number | null) =>
+  useQuery({
+    queryKey: keys.itemHistory(dropId, itemId ?? 0),
+    queryFn: () => endpoints.itemHistory(dropId, itemId ?? 0),
+    enabled: itemId !== null,
+  });
+
+export const useClassVariants = (heroClass: HeroClass | null) =>
+  useQuery({
+    queryKey: keys.classVariants(heroClass ?? 'vanguard'),
+    queryFn: () => endpoints.classVariants(heroClass ?? 'vanguard'),
+    enabled: heroClass !== null,
+  });
+
+export const useActivity = (params: Omit<ActivityParams, 'cursor'>) =>
+  useInfiniteQuery({
+    queryKey: keys.activity(params),
+    queryFn: ({ pageParam }) =>
+      endpoints.activity({ ...params, ...(pageParam ? { cursor: pageParam } : {}) }),
+    initialPageParam: '',
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
+  });
+
+export const useSettings = () => useQuery({ queryKey: keys.settings, queryFn: endpoints.settings });
+
+/* ── Writes ── */
+
+export function useCreateDrop() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: (input: DropInputDraft) => endpoints.createDrop(input),
+    onSuccess: () => invalidate(DERIVED),
+  });
+}
+
+export function useUpdateDrop(id: number) {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: (input: DropInputDraft) => endpoints.updateDrop(id, input),
+    onSuccess: () => invalidate(DERIVED),
+  });
+}
+
+export function useTransitionDrop(id: number) {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: (to: DropStatus) => endpoints.transitionDrop(id, to),
+    onSuccess: () => invalidate(DERIVED),
+  });
+}
+
+export function useAcknowledgeAlert() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: endpoints.acknowledgeAlert,
+    onSettled: () => invalidate(DERIVED),
+  });
+}
+
+export function useResolveAlert() {
+  const invalidate = useInvalidate();
+  return useMutation({ mutationFn: endpoints.resolveAlert, onSettled: () => invalidate(DERIVED) });
+}
+
+export function useRecompute() {
+  const invalidate = useInvalidate();
+  return useMutation({ mutationFn: endpoints.recompute, onSuccess: () => invalidate(DERIVED) });
+}
+
+export function useResyncCatalog() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: endpoints.resyncCatalog,
+    onSuccess: () => invalidate([...DERIVED, ['catalog'], keys.session]),
+  });
+}
+
+export function useSaveSettings() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: (settings: Settings) => endpoints.saveSettings(settings),
+    // Saving rescored everything on the server.
+    onSuccess: () => invalidate([keys.settings, ...DERIVED]),
+  });
+}

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="shopify-api-key" content="%SHOPIFY_API_KEY%" />
+    <!--
+      Opened outside the admin with ?shop= (an install link, or the app URL pasted into a
+      tab): start OAuth instead of rendering an app that has no session. Inside the admin
+      iframe App Bridge provides the session, so this never fires there.
+    -->
+    <script>
+      (function () {
+        var params = new URLSearchParams(location.search);
+        if (window.top === window.self && params.get('shop')) {
+          var next = new URLSearchParams({ shop: params.get('shop') });
+          if (params.get('host')) next.set('host', params.get('host'));
+          location.replace('/api/auth?' + next.toString());
+        }
+      })();
+    </script>
+    <!-- App Bridge must load synchronously before any app script (it provides `shopify`). -->
+    <script src="https://cdn.shopify.com/shopifycloud/app-bridge.js"></script>
+    <!-- Polaris web components, pinned to the major version @shopify/polaris-types@2 describes. -->
+    <script src="https://cdn.shopify.com/shopifycloud/polaris-2.js"></script>
+    <title>Drop Planner</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

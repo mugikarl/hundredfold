@@ -14,6 +14,7 @@
   ],
   "scripts": {
     "dev": "shopify app dev",
+    "dev:preview": "tsx server/scripts/dev-preview.ts",
     "build": "npm run build -w web && npm run build -w server",
     "start": "npm run start -w server",
     "typecheck": "npm run typecheck --workspaces --if-present",

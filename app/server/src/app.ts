@@ -4,6 +4,7 @@ import type { AppContext } from './lib/context';
 import { errorHandler } from './middleware/errorHandler';
 import { frameAncestors } from './middleware/frameAncestors';
 import { requestLogger } from './middleware/requestLogger';
+import { devPreviewAuth } from './middleware/devPreview';
 import { sessionTokenAuth } from './middleware/sessionToken';
 import { authRouter } from './routes/auth';
 import { catalogRouter } from './routes/catalog';
@@ -13,6 +14,7 @@ import { dashboardRouter, jobsRouter } from './routes/dashboard';
 import { dropsRouter } from './routes/drops';
 import { settingsRouter } from './routes/settings';
 import { sessionRouter } from './routes/session';
+import { webRouter } from './routes/web';
 import { webhooksRouter } from './routes/webhooks';
 
 /**
@@ -23,7 +25,8 @@ import { webhooksRouter } from './routes/webhooks';
  *   2. /api/health and /api/auth/*: no session token (OAuth precedes any token)
  *   3. /api/webhooks/*: raw body for HMAC, mounted before the JSON parser
  *   4. everything else under /api: JSON body + session-token auth
- *   5. JSON 404 for unknown /api routes, then the central error handler
+ *   5. JSON 404 for unknown /api routes, the built web app (production), then the
+ *      central error handler
  */
 export function createApp(ctx: AppContext): Express {
   const app = express();
@@ -48,6 +51,8 @@ export function createApp(ctx: AppContext): Express {
 
   const api = express.Router();
   api.use(express.json({ limit: '1mb' }));
+  // Local UI preview only; config refuses it in production (middleware/devPreview.ts).
+  if (ctx.config.devPreviewShop) api.use(devPreviewAuth(ctx));
   api.use(sessionTokenAuth(ctx));
   api.use('/session', sessionRouter(ctx));
   api.use('/catalog', catalogRouter(ctx));
@@ -62,6 +67,8 @@ export function createApp(ctx: AppContext): Express {
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: { code: 'NOT_FOUND', message: 'No such API route.' } });
   });
+  const web = webRouter(ctx);
+  if (web) app.use(web);
   app.use(errorHandler);
   return app;
 }

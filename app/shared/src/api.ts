@@ -268,4 +268,6 @@ export interface SessionInfo {
   scopes: string[];
   installedAt: string;
   lastSyncedAt: string | null;
+  /** True only in the local, development-only preview (no Shopify session). */
+  devPreview: boolean;
 }
