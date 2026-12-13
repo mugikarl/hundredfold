@@ -8,8 +8,8 @@ import { ActivityLog } from './pages/ActivityLog';
 import { ClassSets } from './pages/ClassSets';
 import { Dashboard } from './pages/Dashboard';
 import { EditDrop, NewDrop } from './pages/DropForm';
+import { Settings } from './pages/Settings';
 import { DropsList } from './pages/DropsList';
-import { ScreenPending } from './pages/ScreenPending';
 import { PageLoading } from './components/PageStates';
 
 // Drop detail carries Recharts (most of the bundle); load it only when a drop is opened.
@@ -38,7 +38,7 @@ export function App() {
         <Route path="/drops/:id/edit" element={<EditDrop />} />
         <Route path="/sets" element={<ClassSets />} />
         <Route path="/activity" element={<ActivityLog />} />
-        <Route path="/settings" element={<ScreenPending title="Settings" />} />
+        <Route path="/settings" element={<Settings />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
       {isDevPreview ? <PreviewToasts /> : null}
