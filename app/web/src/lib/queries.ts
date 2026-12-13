@@ -6,7 +6,14 @@ import {
   useQueryClient,
   type QueryKey,
 } from '@tanstack/react-query';
-import type { DropInputDraft, DropStatus, HeroClass, Settings } from '@drop-planner/shared';
+import type {
+  AlertView,
+  Dashboard,
+  DropInputDraft,
+  DropStatus,
+  HeroClass,
+  Settings,
+} from '@drop-planner/shared';
 import { ApiError } from './api';
 import { endpoints, type ActivityParams, type DropListParams } from './endpoints';
 
@@ -123,18 +130,47 @@ export function useTransitionDrop(id: number) {
   });
 }
 
-export function useAcknowledgeAlert() {
+/**
+ * Alert actions update the dashboard immediately and roll back if the server refuses,
+ * so acknowledging a list of alerts feels instant. The refetch afterwards reconciles
+ * counts the optimistic patch does not touch.
+ */
+function useAlertAction(
+  mutationFn: (id: number) => Promise<AlertView>,
+  patch: (alert: AlertView, at: string) => AlertView | null,
+) {
+  const client = useQueryClient();
   const invalidate = useInvalidate();
   return useMutation({
-    mutationFn: endpoints.acknowledgeAlert,
+    mutationFn,
+    onMutate: async (id: number) => {
+      await client.cancelQueries({ queryKey: keys.dashboard });
+      const previous = client.getQueryData<Dashboard>(keys.dashboard);
+      if (previous) {
+        const at = new Date().toISOString();
+        client.setQueryData<Dashboard>(keys.dashboard, {
+          ...previous,
+          alerts: previous.alerts.flatMap((a) => (a.id === id ? (patch(a, at) ?? []) : [a])),
+        });
+      }
+      return { previous };
+    },
+    onError: (_error, _id, context) => {
+      if (context?.previous) client.setQueryData(keys.dashboard, context.previous);
+    },
     onSettled: () => invalidate(DERIVED),
   });
 }
 
-export function useResolveAlert() {
-  const invalidate = useInvalidate();
-  return useMutation({ mutationFn: endpoints.resolveAlert, onSettled: () => invalidate(DERIVED) });
-}
+export const useAcknowledgeAlert = () =>
+  useAlertAction(endpoints.acknowledgeAlert, (alert, at) => ({
+    ...alert,
+    status: 'acknowledged',
+    acknowledgedAt: at,
+  }));
+
+/** A resolved alert leaves the active list. */
+export const useResolveAlert = () => useAlertAction(endpoints.resolveAlert, () => null);
 
 export function useRecompute() {
   const invalidate = useInvalidate();

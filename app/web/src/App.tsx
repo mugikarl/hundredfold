@@ -3,6 +3,7 @@ import { AppNav } from './components/AppNav';
 import { PreviewBar, PreviewToasts } from './components/PreviewChrome';
 import { isDevPreview } from './lib/env';
 import { useShopifyNavigation } from './lib/useShopifyNavigation';
+import { Dashboard } from './pages/Dashboard';
 import { ScreenPending } from './pages/ScreenPending';
 
 export function App() {
@@ -12,11 +13,12 @@ export function App() {
       <AppNav />
       {isDevPreview ? <PreviewBar /> : null}
       <Routes>
-        <Route path="/" element={<ScreenPending title="Dashboard" />} />
+        <Route path="/" element={<Dashboard />} />
         <Route path="/drops" element={<ScreenPending title="Drops" />} />
         <Route path="/drops/new" element={<ScreenPending title="New drop" />} />
         <Route path="/drops/:id" element={<ScreenPending title="Drop" />} />
         <Route path="/drops/:id/edit" element={<ScreenPending title="Edit drop" />} />
+        <Route path="/sets" element={<ScreenPending title="Class sets" />} />
         <Route path="/activity" element={<ScreenPending title="Activity" />} />
         <Route path="/settings" element={<ScreenPending title="Settings" />} />
         <Route path="*" element={<NotFound />} />

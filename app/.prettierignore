@@ -3,3 +3,5 @@ dist
 coverage
 drizzle/migrations
 package-lock.json
+# Impeccable design artifacts (generated sketches and decision state)
+.impeccable

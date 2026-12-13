@@ -25,3 +25,313 @@ body {
   gap: 8px;
   z-index: 20;
 }
+
+/*
+ * Drop calendar (dashboard). Polaris has no timeline, so this is the one custom view.
+ * Colors follow the admin's own: dark fill for live (the state that needs eyes),
+ * blue for scheduled, a dashed outline for drafts that are not committed yet.
+ */
+.dp-cal {
+  --dp-name: 176px;
+  --dp-ink: var(--p-color-bg-fill-brand, #303030);
+  --dp-info: var(--p-color-bg-fill-info, #4a90e2);
+  --dp-critical: var(--p-color-bg-fill-critical, #e22c38);
+  --dp-line: var(--p-color-border-secondary, #ebebeb);
+  --dp-subdued: var(--p-color-text-secondary, #616161);
+  position: relative;
+  container-type: inline-size;
+  font-variant-numeric: tabular-nums;
+}
+
+.dp-cal__rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.dp-cal__row {
+  display: grid;
+  grid-template-columns: var(--dp-name) 1fr;
+  align-items: center;
+  column-gap: 12px;
+  min-block-size: 40px;
+}
+
+.dp-cal__track {
+  position: relative;
+  block-size: 100%;
+  min-block-size: 40px;
+}
+
+.dp-cal__axis,
+.dp-cal__axis .dp-cal__track {
+  min-block-size: 24px;
+}
+
+.dp-cal__tick {
+  position: absolute;
+  translate: var(--dp-tick-shift, 0);
+  top: 2px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--dp-subdued);
+  white-space: nowrap;
+}
+
+.dp-cal__grid {
+  position: absolute;
+  inset-block: 0;
+  border-inline-start: 1px dashed var(--dp-line);
+}
+
+.dp-cal__name {
+  font-weight: 550;
+  color: inherit;
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dp-cal__name:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.dp-cal__bar {
+  position: absolute;
+  top: 6px;
+  block-size: 28px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 10px;
+  border-radius: 8px;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 550;
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+  background: var(--dp-ink);
+  transform-origin: left center;
+  animation: dp-cal-grow 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  transition: filter 120ms ease-out;
+}
+
+.dp-cal__bar:hover {
+  filter: brightness(1.15);
+}
+
+.dp-cal__bar:focus-visible {
+  outline: 2px solid var(--p-color-border-focus, #005bd3);
+  outline-offset: 2px;
+}
+
+.dp-cal__bar[data-status='scheduled'] {
+  background: var(--dp-info);
+}
+
+.dp-cal__bar[data-status='draft'] {
+  background: var(--p-color-bg-surface-secondary, #f1f1f1);
+  color: var(--dp-subdued);
+  border: 1px dashed #b5b5b5;
+}
+
+.dp-cal__bar[data-clip-start] {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.dp-cal__bar[data-clip-end] {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.dp-cal__status {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dp-cal__alerts {
+  margin-inline-start: auto;
+  padding-inline: 7px;
+  border-radius: 10px;
+  background: var(--dp-critical);
+  color: #fff;
+  font-weight: 650;
+  flex: none;
+}
+
+.dp-cal__today-layer {
+  position: absolute;
+  inset: 24px 0 0;
+  align-items: stretch;
+  pointer-events: none;
+}
+
+/* Rows paint above the Today line, so the line passes behind the bars. */
+.dp-cal__rows {
+  position: relative;
+  z-index: 1;
+}
+
+.dp-cal__today {
+  position: absolute;
+  inset-block: 0;
+  border-inline-start: 2px solid var(--dp-critical);
+}
+
+.dp-cal__today-label {
+  position: absolute;
+  top: 2px;
+  transform: translateX(-50%);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 650;
+  color: #c70a24;
+}
+
+/* Narrow iframe (or the admin mobile app): names sit above their bars. */
+@container (max-width: 520px) {
+  .dp-cal__row {
+    grid-template-columns: 1fr;
+  }
+
+  .dp-cal__row > span:first-child {
+    display: none;
+  }
+
+  .dp-cal__name {
+    padding-block-start: 8px;
+  }
+
+  .dp-cal__today-layer {
+    display: none;
+  }
+
+  /* Short bars keep room for the alert count; the name above says which drop it is. */
+  .dp-cal__bar:has(.dp-cal__alerts) .dp-cal__status {
+    display: none;
+  }
+
+  .dp-cal__tick:nth-of-type(even) {
+    visibility: hidden;
+  }
+}
+
+@keyframes dp-cal-grow {
+  from {
+    transform: scaleX(0.04);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dp-cal__bar {
+    animation: none;
+  }
+}
+
+/*
+ * Compact class-set grid (dashboard). The count is always printed in the cell, so the
+ * tint is never the only signal.
+ */
+.dp-sets {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dp-sets th {
+  font-size: 11px;
+  font-weight: 550;
+  color: var(--p-color-text-secondary, #616161);
+  text-align: center;
+}
+
+.dp-sets th[scope='row'] {
+  text-align: start;
+  white-space: nowrap;
+  padding-inline-end: 4px;
+}
+
+.dp-sets td {
+  block-size: 28px;
+  border-radius: 6px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.dp-sets td[data-state='ok'] {
+  background: var(--p-color-bg-fill-success-secondary, #d4f5dc);
+  color: #014b40;
+}
+
+.dp-sets td[data-state='low'] {
+  background: var(--p-color-bg-fill-warning-secondary, #ffe1b3);
+  color: #5e4200;
+}
+
+.dp-sets td[data-state='out'] {
+  background: var(--p-color-bg-fill-critical-secondary, #fed3d1);
+  color: #8e0b21;
+}
+
+.dp-sets td[data-state='missing'] {
+  background: repeating-linear-gradient(-45deg, #f1f1f1 0 4px, #e3e3e3 4px 8px);
+  color: #616161;
+}
+
+/* Plain list rows with Polaris-style separators (alert list). */
+.dp-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.dp-list__item {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  padding-block: 12px;
+  border-block-start: 1px solid var(--p-color-border-secondary, #ebebeb);
+}
+
+.dp-list__item:first-child {
+  border-block-start: 0;
+  padding-block-start: 4px;
+}
+
+/* Message, then its actions in one row underneath. */
+.dp-alert__body {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.dp-visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Dashboard: attention list (wider) beside class sets; stacked when narrow. */
+.dp-split {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: var(--p-space-400, 16px);
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .dp-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

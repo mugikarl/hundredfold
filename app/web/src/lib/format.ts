@@ -62,3 +62,10 @@ export function formatVelocity(perHour: number): string {
   if (perHour <= 0) return 'No recent sales';
   return perHour < 1 ? `${(perHour * 24).toFixed(1)}/day` : `${perHour.toFixed(1)}/h`;
 }
+
+/** "Vanguard Guild Hoodie / M"; single-variant products show just the product title. */
+export function variantName(variant: { title: string; product: { title: string } }): string {
+  return variant.title === 'Default Title'
+    ? variant.product.title
+    : `${variant.product.title} / ${variant.title}`;
+}

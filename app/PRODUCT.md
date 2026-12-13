@@ -15,6 +15,7 @@ Secondary (evaluation context): reviewers of the QTech take-home, who judge crea
 ## Product Purpose
 
 Drop Planner is an embedded Shopify Admin app for planning and watching limited merch drops and preorders. It answers three questions:
+
 - Which drop items are in demand, and why (a weighted, explainable demand score)?
 - Will stock last to the end of the drop, and how much should be reordered (projected sellout, restock recommendation)?
 - Can shoppers still complete a 4-piece class set for the store's set bonus (set health per hero class)?
@@ -24,6 +25,7 @@ Success: the merchant notices a sellout, a stalled drop or a broken set before s
 ## Positioning
 
 The planner is built on the store's own mechanics, not generic inventory math:
+
 - The theme's class-set bonus (4 units of one hero class) and its Armory loadout (one piece per slot: head, body, cloak, weapon, trinket, companion) define "set health".
 - The store's tag scheme (`class:`, `slot:`, `rarity:`, `floor:`) defines what a product is.
 - Restock recommendations round up to whole set-sized lots, because the discount counts units.
