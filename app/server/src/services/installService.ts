@@ -4,19 +4,18 @@ import { forShop } from '../db/scoped';
 import { DrizzleSessionStorage, offlineSessionId } from '../db/sessionStorage';
 import { shopsRepository, type ShopRow } from '../db/shops';
 import { getDb } from '../db/client';
+import { syncCatalog } from './syncService';
+import { ensureWebhooks } from './webhookRegistration';
 
-/** Work that runs after the install is persisted (webhook registration, first sync). */
-export type PostInstallStep = {
-  name: string;
-  run(ctx: AppContext, shop: ShopRow): Promise<void>;
-};
-
-const postInstallSteps: PostInstallStep[] = [];
-
-/** Lets later modules (webhooks, sync) plug into install without auth knowing them. */
-export function registerPostInstallStep(step: PostInstallStep): void {
-  if (!postInstallSteps.some((s) => s.name === step.name)) postInstallSteps.push(step);
-}
+/**
+ * After the install is persisted: subscribe to webhooks, then pull the catalog.
+ * Explicit list (no plugin registry) so the whole install path reads top to bottom.
+ */
+const postInstallSteps: { name: string; run(ctx: AppContext, shop: ShopRow): Promise<unknown> }[] =
+  [
+    { name: 'webhooks.register', run: (ctx, shop) => ensureWebhooks(ctx, shop.shopDomain) },
+    { name: 'catalog.sync', run: (ctx, shop) => syncCatalog(ctx, shop, { mode: 'full' }) },
+  ];
 
 export interface InstallResult {
   shop: ShopRow;

@@ -5,6 +5,7 @@ import { createContext, type AppContext } from '../../../src/lib/context';
 import { createLogger } from '../../../src/lib/logger';
 import { signSessionToken } from '../../../src/lib/sessionToken';
 import type { OAuthClient } from '../../../src/services/oauthClient';
+import { fakeAdmin } from './fakeAdmin';
 
 export const TEST_API_KEY = 'test-client-id';
 export const TEST_API_SECRET = 'test-client-secret';
@@ -43,7 +44,12 @@ export function fakeOAuth(): FakeOAuth {
 
 export function buildTestApp(overrides: Partial<AppContext> = {}) {
   const config = testConfig();
-  const ctx = createContext(config, { logger: createLogger('silent', false), ...overrides });
+  const ctx = createContext(config, {
+    logger: createLogger('silent', false),
+    // Never reach the real Admin API from tests.
+    adminApi: fakeAdmin().factory,
+    ...overrides,
+  });
   return { ctx, app: createApp(ctx) };
 }
 

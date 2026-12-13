@@ -1,6 +1,9 @@
 import { getDb, type DbOrTx } from './client';
 import { activityRepository } from './repositories/activity';
 import { alertsRepository } from './repositories/alerts';
+import { catalogRepository } from './repositories/catalog';
+import { dropsRepository } from './repositories/drops';
+import { salesRepository } from './repositories/sales';
 import { settingsRepository } from './repositories/settings';
 
 /**
@@ -19,6 +22,9 @@ export interface ShopScope {
   readonly settings: ReturnType<typeof settingsRepository>;
   readonly activity: ReturnType<typeof activityRepository>;
   readonly alerts: ReturnType<typeof alertsRepository>;
+  readonly catalog: ReturnType<typeof catalogRepository>;
+  readonly sales: ReturnType<typeof salesRepository>;
+  readonly drops: ReturnType<typeof dropsRepository>;
   /** Runs `fn` in one transaction with repositories bound to it. */
   transaction<T>(fn: (scope: ShopScope) => Promise<T>): Promise<T>;
 }
@@ -29,6 +35,9 @@ export function forShop(shopId: number, db: DbOrTx = getDb()): ShopScope {
     settings: settingsRepository(db, shopId),
     activity: activityRepository(db, shopId),
     alerts: alertsRepository(db, shopId),
+    catalog: catalogRepository(db, shopId),
+    sales: salesRepository(db, shopId),
+    drops: dropsRepository(db, shopId),
     transaction(fn) {
       return db.transaction((tx) => fn(forShop(shopId, tx)));
     },

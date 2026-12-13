@@ -6,7 +6,9 @@ import { frameAncestors } from './middleware/frameAncestors';
 import { requestLogger } from './middleware/requestLogger';
 import { sessionTokenAuth } from './middleware/sessionToken';
 import { authRouter } from './routes/auth';
+import { catalogRouter } from './routes/catalog';
 import { sessionRouter } from './routes/session';
+import { webhooksRouter } from './routes/webhooks';
 
 /**
  * Express app factory (no `listen`), so integration tests drive it with supertest.
@@ -14,7 +16,7 @@ import { sessionRouter } from './routes/session';
  * Order matters:
  *   1. request id + logging, frame-ancestors CSP
  *   2. /api/health and /api/auth/*: no session token (OAuth precedes any token)
- *   3. /api/webhooks/*: raw body for HMAC (stage 6), mounted before the JSON parser
+ *   3. /api/webhooks/*: raw body for HMAC, mounted before the JSON parser
  *   4. everything else under /api: JSON body + session-token auth
  *   5. JSON 404 for unknown /api routes, then the central error handler
  */
@@ -37,11 +39,13 @@ export function createApp(ctx: AppContext): Express {
   });
 
   app.use('/api/auth', cookieParser(ctx.config.cookieSecret), authRouter(ctx));
+  app.use('/api/webhooks', webhooksRouter(ctx));
 
   const api = express.Router();
   api.use(express.json({ limit: '1mb' }));
   api.use(sessionTokenAuth(ctx));
   api.use('/session', sessionRouter(ctx));
+  api.use('/catalog', catalogRouter(ctx));
   app.use('/api', api);
 
   app.use('/api', (_req, res) => {

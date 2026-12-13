@@ -2,6 +2,7 @@ import { loadConfig } from './config';
 import { createApp } from './app';
 import { closeDb } from './db/client';
 import { createContext } from './lib/context';
+import { ensureWebhooks } from './services/webhookRegistration';
 
 const config = loadConfig();
 const ctx = createContext(config);
@@ -9,7 +10,23 @@ const app = createApp(ctx);
 
 const server = app.listen(config.port, () => {
   ctx.logger.info({ port: config.port, appUrl: config.appUrl }, 'Drop Planner API listening');
+  void reconcileWebhooks();
 });
+
+/**
+ * The app URL can change between runs (a new `shopify app dev` tunnel), so re-point
+ * every installed shop's webhook subscriptions at startup. Failures are logged, not
+ * fatal: the shop may have uninstalled while we were down.
+ */
+async function reconcileWebhooks(): Promise<void> {
+  for (const shop of await ctx.shops.listInstalled()) {
+    try {
+      await ensureWebhooks(ctx, shop.shopDomain);
+    } catch (error) {
+      ctx.logger.warn({ err: error, shop: shop.shopDomain }, 'webhook reconcile failed');
+    }
+  }
+}
 
 let shuttingDown = false;
 async function shutdown(signal: string): Promise<void> {

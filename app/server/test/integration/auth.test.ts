@@ -3,6 +3,7 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { closeDb, getDb, schema } from '../../src/db/client';
 import { offlineSessionId } from '../../src/db/sessionStorage';
 import { buildTestApp, fakeOAuth, signedCallbackQuery, TEST_API_KEY } from './helpers/app';
+import { fakeAdmin, loadCsvCatalog } from './helpers/fakeAdmin';
 import { resetData } from './helpers/db';
 
 const SHOP = 'hundredfold-yzyjaqrc.myshopify.com';
@@ -69,7 +70,8 @@ describe('GET /api/auth', () => {
 describe('GET /api/auth/callback', () => {
   it('verifies, exchanges the code, stores the encrypted token and lands in the admin', async () => {
     const oauth = fakeOAuth();
-    const { app, ctx } = buildTestApp({ oauth });
+    const admin = fakeAdmin(loadCsvCatalog());
+    const { app, ctx } = buildTestApp({ oauth, adminApi: admin.factory });
     const { state, cookie } = await beginAuth(app);
 
     const res = await request(app)
@@ -94,7 +96,33 @@ describe('GET /api/auth/callback', () => {
     const scope = ctx.scopeFor(shop?.id ?? 0);
     expect(await scope.settings.find()).not.toBeNull();
     const log = await scope.activity.list({ limit: 10 });
-    expect(log.items.map((e) => e.action)).toEqual(['app.installed']);
+    expect(log.items.map((e) => e.action)).toEqual(['catalog.synced', 'app.installed']);
+
+    // Post-install: the four operational webhooks point at this app, and the catalog is in.
+    expect([...admin.subscriptions.entries()].map(([topic, s]) => [topic, s.uri])).toEqual([
+      ['ORDERS_CREATE', 'https://drop-planner.test/api/webhooks/orders-create'],
+      ['INVENTORY_LEVELS_UPDATE', 'https://drop-planner.test/api/webhooks/inventory-levels-update'],
+      ['PRODUCTS_UPDATE', 'https://drop-planner.test/api/webhooks/products-update'],
+      ['APP_UNINSTALLED', 'https://drop-planner.test/api/webhooks/app-uninstalled'],
+    ]);
+    expect(await scope.catalog.countProducts()).toBe(29);
+    expect((await ctx.shops.findByDomain(SHOP))?.lastSyncedAt).toBeInstanceOf(Date);
+  });
+
+  it('a failing post-install step is logged but does not undo the install', async () => {
+    const admin = fakeAdmin();
+    admin.failWith = new Error('Shopify is down');
+    const { app, ctx } = buildTestApp({ oauth: fakeOAuth(), adminApi: admin.factory });
+    const { state, cookie } = await beginAuth(app);
+    const res = await request(app)
+      .get(`/api/auth/callback?${callback(state)}`)
+      .set('Cookie', cookie);
+    expect(res.status).toBe(302);
+    const shop = await ctx.shops.findInstalledByDomain(SHOP);
+    const actions = (await ctx.scopeFor(shop?.id ?? 0).activity.list({ limit: 10 })).items.map(
+      (e) => e.action,
+    );
+    expect(actions).toEqual(['catalog.sync.failed', 'webhooks.register.failed', 'app.installed']);
   });
 
   it('rejects a bad HMAC without calling Shopify', async () => {
@@ -191,7 +219,12 @@ describe('GET /api/auth/callback', () => {
     const actions = (await ctx.scopeFor(again?.id ?? 0).activity.list({ limit: 10 })).items.map(
       (e) => e.action,
     );
-    expect(actions).toEqual(['app.reinstalled', 'app.installed']);
+    expect(actions).toEqual([
+      'catalog.synced',
+      'app.reinstalled',
+      'catalog.synced',
+      'app.installed',
+    ]);
     expect(await getDb().select().from(schema.shopSettings)).toHaveLength(1);
   });
 });
