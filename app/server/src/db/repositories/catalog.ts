@@ -1,6 +1,7 @@
-import { eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, notInArray } from 'drizzle-orm';
 import type { HeroClass } from '@drop-planner/shared';
 import { parseTags } from '../../domain/tags';
+import { isPlaceholderGid } from '../../lib/catalogCsv';
 import { schema, type DbOrTx } from '../client';
 import { shopWhere } from '../scope';
 
@@ -64,6 +65,53 @@ export function catalogRepository(db: DbOrTx, shopId: number) {
     );
   }
 
+  /**
+   * A product synced from Shopify for the first time may already exist locally as a CSV
+   * placeholder (db:seed before install). Re-key the placeholder to the real ids instead
+   * of inserting a twin, so drops that reference its variants keep working.
+   */
+  async function adoptPlaceholder(item: CatalogProduct): Promise<void> {
+    if (isPlaceholderGid(item.shopifyProductId)) return;
+    const [known] = await db
+      .select({ id: products.id })
+      .from(products)
+      .where(shopWhere(products, shopId, eq(products.shopifyProductId, item.shopifyProductId)));
+    if (known) return;
+    const [placeholder] = await db
+      .select({ id: products.id, gid: products.shopifyProductId })
+      .from(products)
+      .where(shopWhere(products, shopId, eq(products.handle, item.handle)));
+    if (!placeholder || !isPlaceholderGid(placeholder.gid)) return;
+
+    await db
+      .update(products)
+      .set({ shopifyProductId: item.shopifyProductId })
+      .where(shopWhere(products, shopId, eq(products.id, placeholder.id)));
+    const locals = await db
+      .select({
+        id: variants.id,
+        gid: variants.shopifyVariantId,
+        sku: variants.sku,
+        title: variants.title,
+      })
+      .from(variants)
+      .where(shopWhere(variants, shopId, eq(variants.productId, placeholder.id)));
+    for (const variant of item.variants) {
+      const index = locals.findIndex(
+        (l) =>
+          isPlaceholderGid(l.gid) &&
+          (variant.sku ? l.sku === variant.sku : l.title === variant.title),
+      );
+      const match = locals[index];
+      if (!match) continue;
+      locals.splice(index, 1);
+      await db
+        .update(variants)
+        .set({ shopifyVariantId: variant.shopifyVariantId })
+        .where(shopWhere(variants, shopId, eq(variants.id, match.id)));
+    }
+  }
+
   return {
     /** Upserts products and their variants; returns stock changes (also snapshotted). */
     async upsertProducts(
@@ -74,6 +122,7 @@ export function catalogRepository(db: DbOrTx, shopId: number) {
       let variantCount = 0;
 
       for (const item of items) {
+        await adoptPlaceholder(item);
         const parsed = parseTags(item.tags);
         const productValues = {
           title: item.title,
@@ -244,6 +293,21 @@ export function catalogRepository(db: DbOrTx, shopId: number) {
             eq(products.status, 'ACTIVE'),
           ),
         );
+    },
+
+    /**
+     * After a complete full sync: drop products Shopify no longer has (deleted, or CSV
+     * placeholders with no live counterpart). Never runs on an empty result, so an API
+     * hiccup cannot wipe the catalog.
+     */
+    async pruneProducts(keepGids: readonly string[]): Promise<number> {
+      if (keepGids.length === 0) return 0;
+      const [result] = await db
+        .delete(products)
+        .where(
+          and(shopWhere(products, shopId), notInArray(products.shopifyProductId, [...keepGids])),
+        );
+      return result.affectedRows;
     },
 
     async countProducts(): Promise<number> {

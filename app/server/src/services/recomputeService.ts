@@ -49,17 +49,20 @@ export interface ScoredItem {
   score: ScoreRow;
 }
 
+/** What the job needs from the app context: the database and a clock, not Shopify. */
+export type RecomputeDeps = Pick<AppContext, 'shops' | 'scopeFor' | 'logger' | 'now'>;
+
 /**
- * Scores every item of `drops` as of `asOf`. With `historical`, stock comes from the
- * inventory snapshots at that moment (the seed's score backfill); otherwise from the
- * live variant rows.
+ * Scores every item of `drops` as of `asOf`. Stock is the live variant level unless
+ * `stockAt` says otherwise: the seed's score backfill passes stock reconstructed for
+ * each past moment, so history is produced by exactly the code that scores live.
  */
 export async function scoreDrops(
   scope: ShopScope,
   drops: readonly DropRow[],
   settings: Settings,
   asOf: Date,
-  options: { historical: boolean } = { historical: false },
+  options: { stockAt?: (variantId: number, liveAvailable: number) => number } = {},
 ): Promise<ScoredItem[]> {
   const dropIds = drops.map((d) => d.id);
   const [items, stats] = await Promise.all([
@@ -67,12 +70,7 @@ export async function scoreDrops(
     scope.metrics.itemSalesStats(dropIds, asOf, VELOCITY_WINDOW_HOURS),
   ]);
   const statsByItem = new Map(stats.map((s) => [s.dropItemId, s]));
-  const pastStock = options.historical
-    ? await scope.metrics.availableAsOf(
-        items.map((i) => i.variant.id),
-        asOf,
-      )
-    : new Map<number, number>();
+  const stockAt = options.stockAt ?? ((_variantId: number, live: number) => live);
 
   return drops.flatMap((drop) => {
     const dropItems = items.filter((i) => i.item.dropId === drop.id);
@@ -82,7 +80,7 @@ export async function scoreDrops(
       const s = statsByItem.get(item.id);
       const input: DemandItemInput = {
         unitsSold: (s?.regularUnits ?? 0) + (s?.preorders ?? 0),
-        available: pastStock.get(variant.id) ?? variant.availableQty,
+        available: stockAt(variant.id, variant.availableQty),
         unitsInWindow: s?.unitsInWindow ?? 0,
         preorderEnabled: item.preorderEnabled,
         preorders: s?.preorders ?? 0,
@@ -178,7 +176,7 @@ export async function applyDueTransitions(scope: ShopScope, now: Date): Promise<
 }
 
 export async function runRecompute(
-  ctx: AppContext,
+  ctx: RecomputeDeps,
   shopId: number,
   trigger: RunTrigger,
 ): Promise<RecomputeResult> {

@@ -103,6 +103,8 @@ export interface SyncResult {
   products: number;
   variants: number;
   inventoryChanges: number;
+  /** Products deleted locally because a full sync no longer found them in Shopify. */
+  removed: number;
 }
 
 const PAGE_SIZE = 50;
@@ -118,7 +120,7 @@ export async function syncCatalog(
   options: { mode: 'full' } | { mode: 'products'; productIds: readonly string[] },
 ): Promise<SyncResult> {
   if (options.mode === 'products' && options.productIds.length === 0) {
-    return { products: 0, variants: 0, inventoryChanges: 0 };
+    return { products: 0, variants: 0, inventoryChanges: 0, removed: 0 };
   }
   const admin = await ctx.adminApi(shop.shopDomain);
   const search =
@@ -129,8 +131,10 @@ export async function syncCatalog(
 
   const scope = ctx.scopeFor(shop.id);
   const now = ctx.now();
-  const totals: SyncResult = { products: 0, variants: 0, inventoryChanges: 0 };
+  const totals: SyncResult = { products: 0, variants: 0, inventoryChanges: 0, removed: 0 };
   let after: string | null = null;
+  const seen: string[] = [];
+  let complete = false;
 
   for (let page = 0; page < MAX_PAGES; page++) {
     const data: SyncProductsResponse = await admin.request<SyncProductsResponse>(
@@ -148,11 +152,19 @@ export async function syncCatalog(
     totals.products += result.products;
     totals.variants += result.variants;
     totals.inventoryChanges += result.inventoryChanges.length;
-    if (!data.products.pageInfo.hasNextPage) break;
+    seen.push(...data.products.nodes.map((n) => n.id));
+    if (!data.products.pageInfo.hasNextPage) {
+      complete = true;
+      break;
+    }
     after = data.products.pageInfo.endCursor;
   }
 
-  if (options.mode === 'full') await ctx.shops.markSynced(shop.id, now);
+  if (options.mode === 'full') {
+    // Only a sync that saw every page may conclude a product is gone.
+    if (complete) totals.removed = await scope.catalog.pruneProducts(seen);
+    await ctx.shops.markSynced(shop.id, now);
+  }
   await scope.activity.record({
     actorType: 'system',
     actorId: 'sync',

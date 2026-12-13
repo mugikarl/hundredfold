@@ -29,6 +29,7 @@ describe('syncCatalog', () => {
       products: 29,
       variants: totalVariants,
       inventoryChanges: totalVariants,
+      removed: 0,
     });
     expect(admin.calls.filter((c) => c.operation === 'SyncProducts')).toHaveLength(1); // 29 < page size
 
@@ -44,6 +45,60 @@ describe('syncCatalog', () => {
     });
     expect(rows.filter((p) => p.heroClass === null)).toHaveLength(5);
     expect((await ctx.shops.findByDomain(SHOP))?.lastSyncedAt).toBeInstanceOf(Date);
+  });
+
+  it('a full sync removes products Shopify no longer has', async () => {
+    const { ctx, shop, shopId, admin } = await setup();
+    await syncCatalog(ctx, shop, { mode: 'full' });
+    admin.products.splice(
+      admin.products.findIndex((p) => p.handle === 'golden-stair-pin'),
+      1,
+    );
+    expect((await syncCatalog(ctx, shop, { mode: 'full' })).removed).toBe(1);
+    const handles = (
+      await getDb().select().from(schema.products).where(eq(schema.products.shopId, shopId))
+    ).map((p) => p.handle);
+    expect(handles).toHaveLength(28);
+    expect(handles).not.toContain('golden-stair-pin');
+  });
+
+  it('adopts CSV placeholder rows (seeded before install) instead of duplicating them', async () => {
+    const { ctx, shop, shopId } = await setup();
+    // db:seed before install: the CSV catalog with placeholder ids.
+    await ctx
+      .scopeFor(shopId)
+      .catalog.upsertProducts(catalog, { inventory: 'replace', at: new Date() });
+    const [before] = await getDb()
+      .select({ id: schema.variants.id })
+      .from(schema.variants)
+      .where(eq(schema.variants.sku, 'HF-009-02'));
+
+    // The live store: same products, real (long) ids.
+    const live = catalog.map((p, i) => ({
+      ...p,
+      shopifyProductId: `gid://shopify/Product/${8_000_000_000_000 + i}`,
+      variants: p.variants.map((v, j) => ({
+        ...v,
+        shopifyVariantId: `gid://shopify/ProductVariant/${8_100_000_000_000 + i * 10 + j}`,
+      })),
+    }));
+    const harness = buildTestApp({ adminApi: fakeAdmin(live).factory });
+    const result = await syncCatalog(harness.ctx, shop, { mode: 'full' });
+    expect(result.removed).toBe(0);
+
+    const rows = await getDb()
+      .select()
+      .from(schema.products)
+      .where(eq(schema.products.shopId, shopId));
+    expect(rows).toHaveLength(29);
+    expect(rows.every((p) => p.shopifyProductId.startsWith('gid://shopify/Product/8'))).toBe(true);
+    const [after] = await getDb()
+      .select({ id: schema.variants.id, gid: schema.variants.shopifyVariantId })
+      .from(schema.variants)
+      .where(eq(schema.variants.sku, 'HF-009-02'));
+    // Same row (drop items pointing at it survive), now with the live id.
+    expect(after?.id).toBe(before?.id);
+    expect(after?.gid.startsWith('gid://shopify/ProductVariant/81')).toBe(true);
   });
 
   it('a second sync with unchanged stock records no inventory changes', async () => {

@@ -117,6 +117,8 @@ export function dropsRepository(db: DbOrTx, shopId: number) {
       notes: string;
       isSeed?: boolean;
       status?: DropStatus;
+      /** Only db:seed backdates a drop; the API always uses the insert time. */
+      createdAt?: Date;
     }): Promise<number> {
       const [row] = await db
         .insert(drops)

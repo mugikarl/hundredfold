@@ -4,9 +4,19 @@ import { parseCsvRecords } from './csv';
 /**
  * Reads the store's product export (repo-root products.csv) into catalog snapshots.
  * Used by db:seed when the real sync has not run yet, and by tests as a realistic
- * fixture. IDs are synthetic but deterministic (the CSV has no Shopify IDs); a real
- * sync later matches products by handle and replaces them (see scripts/seed.ts).
+ * fixture. IDs are synthetic but deterministic (the CSV has no Shopify IDs), drawn
+ * from a range real Shopify IDs (13+ digits) never use. A real sync later adopts these
+ * rows by handle and SKU (catalog repository `upsertProducts`), so anything attached to
+ * them, such as seeded drops, survives the switch to the live catalog.
  */
+const PLACEHOLDER_MIN = 9_100_000;
+const PLACEHOLDER_MAX = 9_399_999;
+
+export function isPlaceholderGid(gid: string): boolean {
+  const id = Number(gid.split('/').pop());
+  return Number.isInteger(id) && id >= PLACEHOLDER_MIN && id <= PLACEHOLDER_MAX;
+}
+
 export function catalogFromCsv(text: string): CatalogProduct[] {
   const products: CatalogProduct[] = [];
   const byHandle = new Map<string, CatalogProduct>();

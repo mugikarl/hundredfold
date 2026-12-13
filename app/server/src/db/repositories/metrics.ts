@@ -77,32 +77,6 @@ export function metricsRepository(db: DbOrTx, shopId: number) {
       }));
     },
 
-    /**
-     * Available units per variant at `asOf`: the latest inventory snapshot at or before
-     * it. Variants with no snapshot that old are left out (the caller falls back to the
-     * current level). Only used for historical scoring; live runs read variants directly.
-     */
-    async availableAsOf(variantIds: readonly number[], asOf: Date): Promise<Map<number, number>> {
-      if (variantIds.length === 0) return new Map();
-      const ids = sql.join(
-        variantIds.map((id) => sql`${id}`),
-        sql`, `,
-      );
-      const result = await db.execute(sql`
-        SELECT variant_id, available_qty FROM (
-          SELECT variant_id, available_qty,
-                 ROW_NUMBER() OVER (PARTITION BY variant_id ORDER BY captured_at DESC, id DESC) AS rn
-          FROM inventory_snapshots
-          WHERE shop_id = ${shopId} AND variant_id IN (${ids}) AND captured_at <= ${asOf}
-        ) s WHERE rn = 1`);
-      return new Map(
-        rows<{ variant_id: number; available_qty: number }>(result).map((r) => [
-          Number(r.variant_id),
-          Number(r.available_qty),
-        ]),
-      );
-    },
-
     /** Class products with their total available units: the input of set health. */
     async setProducts(): Promise<
       {

@@ -1,6 +1,6 @@
 import cron from 'node-cron';
 import type { AppContext } from '../lib/context';
-import { isRecomputeBusy, runRecompute } from '../services/recomputeService';
+import { isRecomputeBusy, runRecompute, type RecomputeDeps } from '../services/recomputeService';
 
 /** Every 15 minutes, on the quarter hour. */
 export const RECOMPUTE_CRON = '*/15 * * * *';
@@ -15,7 +15,7 @@ export const RECOMPUTE_CRON = '*/15 * * * *';
  * database already makes concurrent runs safe.
  */
 export async function recomputeAllShops(
-  ctx: AppContext,
+  ctx: RecomputeDeps,
 ): Promise<{ ran: number; skipped: number; failed: number }> {
   const totals = { ran: 0, skipped: 0, failed: 0 };
   for (const shop of await ctx.shops.listInstalled()) {
