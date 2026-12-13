@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Drop Planner sketch</title><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1440px;height:900px;overflow:hidden;font:13px/20px -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;color:#303030;background:#1a1a1a}
+.top{height:56px;display:flex;align-items:center;gap:16px;padding:0 16px;color:#e3e3e3}
+.logo{width:28px;height:28px;border-radius:8px;background:#5c6ac4}
+.search{flex:0 0 480px;margin-left:200px;height:32px;border-radius:10px;background:#303030;color:#8a8a8a;display:flex;align-items:center;padding:0 12px}
+.shell{display:flex;height:844px;background:#f1f1f1;border-radius:12px 12px 0 0;overflow:hidden}
+.nav{width:240px;background:#ebebeb;padding:12px 8px;color:#303030}
+.nav div{padding:6px 10px;border-radius:8px;font-weight:550;color:#4a4a4a}
+.nav .sep{margin-top:14px;font-size:12px;color:#8a8a8a;font-weight:600}
+.nav .app{background:#fff;color:#303030}
+.nav .sub{padding-left:30px;font-weight:450}
+.nav .sub.on{background:#fafafa;font-weight:650}
+.main{flex:1;overflow:hidden}
+.titlebar{height:48px;display:flex;align-items:center;padding:0 20px;gap:8px;font-weight:650;background:#f1f1f1;border-bottom:1px solid #e3e3e3}
+.titlebar .ic{width:20px;height:20px;border-radius:5px;background:#5c6ac4}
+.page{max-width:1000px;margin:0 auto;padding:20px 0}
+.page.wide{max-width:1120px}
+.ph{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.ph h1{font-size:20px;line-height:28px;font-weight:700;flex:1}
+.muted{color:#616161}.small{font-size:12px;line-height:16px}
+.btn{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:8px;background:#fff;box-shadow:inset 0 -1px 0 #b5b5b5,0 0 0 1px #e3e3e3;font-weight:550;font-size:12px;white-space:nowrap}
+.btn.pri{background:#303030;color:#fff;box-shadow:inset 0 -1px 0 #000}
+.btn.tert{background:none;box-shadow:none;color:#005bd3}
+.card{background:#fff;border-radius:12px;box-shadow:0 1px 0 rgba(26,26,26,.07),0 0 0 1px rgba(26,26,26,.06);padding:16px}
+.card h2{font-size:14px;font-weight:650;line-height:20px}
+.row{display:flex;gap:16px}.col{display:flex;flex-direction:column;gap:16px}
+.grid{display:grid;gap:16px}
+.b{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:8px;font-size:12px;font-weight:550;white-space:nowrap;background:#e3e3e3;color:#303030}
+.b.crit{background:#fedad9;color:#8e0b21}.b.warn{background:#ffd6a4;color:#5e4200}.b.succ{background:#affebf;color:#014b40}
+.b.info{background:#e0f0ff;color:#00527c}.b.caut{background:#fff1a8;color:#4f4700}
+.kpi{flex:1;padding:12px 16px}.kpi .v{font-size:24px;line-height:32px;font-weight:700}
+.kpi .l{font-size:12px;color:#616161}
+.list>div{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #ebebeb}
+.list>div:first-child{border-top:0}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}.dot.crit{background:#e22c38}.dot.warn{background:#ffb800}.dot.info{background:#4a90e2}
+.grow{flex:1;min-width:0}.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:6px;border-radius:3px;background:#ebebeb;overflow:hidden}.bar i{display:block;height:100%;background:#303030}
+table{width:100%;border-collapse:collapse}th{text-align:left;font-size:12px;font-weight:550;color:#616161;padding:6px 8px;border-bottom:1px solid #ebebeb}
+td{padding:8px;border-bottom:1px solid #f1f1f1;vertical-align:middle}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+</style></head><body>
+<div class="top"><div class="logo"></div><b>Hundredfold</b><div class="search">Search</div></div>
+<div class="shell"><div class="nav"><div>Home</div><div>Orders</div><div>Products</div><div>Customers</div><div>Content</div><div>Analytics</div><div>Marketing</div><div>Discounts</div>
+<div class="sep">Apps</div><div class="app">Drop Planner</div><div class="sub on">Drops</div><div class="sub">Activity</div><div class="sub">Settings</div></div>
+<div class="main"><div class="titlebar"><div class="ic"></div>Drop Planner</div><div class="page wide"><div class="ph"><span class="muted">Drops ›</span><h1>The Ashen Forge Update</h1><span class="b succ">Live</span><span class="btn">Edit</span><span class="btn">End drop</span></div><div class="card"><table><tr><th>Item</th><th>Demand</th><th class="num">Left / cap</th><th>Sells out</th><th class="num">Restock</th><th></th></tr><tr style="background:#f7f7f7"><td style="font-weight:600">Vanguard Guild Hoodie / M</td><td><span class="b warn">Watch · 63</span></td><td class="num">6 / 40</td><td>Dec 15 03:19</td><td class="num">+16</td><td></td></tr><tr><td colspan="6" style="background:#fafafa;padding:16px"><div class="row" style="align-items:baseline;gap:8px;margin-bottom:8px"><b style="font-size:16px">63 / 100</b><span class="muted small">Sum of five weighted factors · recalculated 6 min ago</span></div>
+<div style="display:flex;height:24px;border-radius:6px;overflow:hidden;background:#ebebeb"><div style="width:25.5%;background:#303030"></div><div style="width:19.8%;background:#4a90e2"></div><div style="width:0%;background:#9b6dd6"></div><div style="width:15%;background:#2a9d8f"></div><div style="width:2.9%;background:#e9a23b"></div></div>
+<div class="row" style="gap:18px;margin-top:10px;flex-wrap:wrap"><div class="row small" style="gap:6px;align-items:center"><span style="width:10px;height:10px;border-radius:3px;background:#303030"></span>Sell-through <b>25.5</b></div><div class="row small" style="gap:6px;align-items:center"><span style="width:10px;height:10px;border-radius:3px;background:#4a90e2"></span>Velocity <b>19.8</b></div><div class="row small" style="gap:6px;align-items:center"><span style="width:10px;height:10px;border-radius:3px;background:#9b6dd6"></span>Preorder pressure <b>0</b></div><div class="row small" style="gap:6px;align-items:center"><span style="width:10px;height:10px;border-radius:3px;background:#2a9d8f"></span>Event proximity <b>15</b></div><div class="row small" style="gap:6px;align-items:center"><span style="width:10px;height:10px;border-radius:3px;background:#e9a23b"></span>Set pull <b>2.9</b></div></div></td></tr><tr><td style="font-weight:600">Ironjaw Plush</td><td><span class="b warn">Watch · 56</span></td><td class="num">5 / 30</td><td>Dec 15 10:35</td><td class="num">+8</td><td></td></tr><tr><td style="font-weight:600">Anvil Oath Keychain</td><td><span class="b warn">Watch · 56</span></td><td class="num">20 / 50</td><td>Dec 17 08:22</td><td class="num">0</td><td></td></tr><tr><td style="font-weight:600">Vanguard Guild Hoodie / L</td><td><span class="b warn">Watch · 53</span></td><td class="num">12 / 40</td><td>Dec 16 23:03</td><td class="num">+4</td><td></td></tr></table></div></div></div></div></body></html>
