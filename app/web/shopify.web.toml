@@ -1,0 +1,8 @@
+# Vite + React 19 SPA rendered inside Shopify admin. The CLI tunnels FRONTEND_PORT;
+# Vite proxies /api to the Express backend on BACKEND_PORT (see vite.config.ts).
+name = "web"
+roles = ["frontend"]
+
+[commands]
+dev = "npm run dev"
+build = "npm run build"

@@ -1,0 +1,34 @@
+# Drop Planner app configuration.
+# `shopify app config link` fills client_id from the Dev Dashboard app; `shopify app dev`
+# rewrites application_url and redirect_urls to the tunnel on each run.
+client_id = ""
+name = "Drop Planner"
+application_url = "https://example.com"
+embedded = true
+
+[build]
+automatically_update_urls_on_dev = true
+include_config_on_deploy = true
+
+[access_scopes]
+# Minimum scopes, justified in APP_DECISIONS.md.
+scopes = "read_products,read_inventory,read_orders"
+# Keep the OAuth authorization code grant (/api/auth -> /api/auth/callback) instead of
+# Shopify-managed install + token exchange. The flow is hand-written in server/src/routes/auth.ts.
+use_legacy_install_flow = true
+
+[auth]
+redirect_urls = ["https://example.com/api/auth/callback"]
+
+[webhooks]
+api_version = "2026-10"
+
+  # Mandatory GDPR compliance topics can only be declared here, not via the API.
+  # Operational topics (orders/create, inventory_levels/update, products/update,
+  # app/uninstalled) are registered per shop in the OAuth callback.
+  [[webhooks.subscriptions]]
+  compliance_topics = ["customers/data_request", "customers/redact", "shop/redact"]
+  uri = "/api/webhooks/compliance"
+
+[pos]
+embedded = false

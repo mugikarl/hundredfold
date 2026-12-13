@@ -1,0 +1,11 @@
+# Express API: OAuth, session-token-protected /api routes, webhooks, scheduler.
+name = "server"
+roles = ["backend"]
+# Where `shopify app dev` delivers the test app/uninstalled webhook.
+webhooks_path = "/api/webhooks/app-uninstalled"
+# Lets the CLI add the tunnel's callback URL to the app's allowed redirect URLs.
+auth_callback_path = "/api/auth/callback"
+
+[commands]
+dev = "npm run dev"
+build = "npm run build"
