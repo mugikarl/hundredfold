@@ -1,0 +1,261 @@
+import type { z } from 'zod';
+import type { EntityType } from './activity';
+import type {
+  ActorType,
+  AlertSeverity,
+  AlertStatus,
+  AlertType,
+  DropStatus,
+  FactorKey,
+  Floor,
+  HeroClass,
+  Rarity,
+  SetHealthStatus,
+  Slot,
+  SlotState,
+  Tier,
+} from './catalog';
+import type { Settings } from './settings';
+
+/* ───────────────────────── Envelopes & errors ───────────────────────── */
+
+export const ERROR_CODES = {
+  VALIDATION_FAILED: 422,
+  VARIANT_OVERLAP: 422,
+  INVALID_TRANSITION: 409,
+  DROP_LOCKED: 409,
+  RECOMPUTE_IN_PROGRESS: 409,
+  UNAUTHORIZED: 401,
+  FORBIDDEN: 403,
+  NOT_FOUND: 404,
+  SHOPIFY_UPSTREAM: 502,
+  INTERNAL: 500,
+} as const;
+export type ErrorCode = keyof typeof ERROR_CODES;
+
+/** Field errors keyed by dotted path, e.g. `items.2.stockCap`, matching the form's field names. */
+export type FieldErrors = Record<string, string[]>;
+
+export interface ApiErrorBody {
+  error: {
+    code: ErrorCode;
+    message: string;
+    fields?: FieldErrors;
+    requestId?: string;
+  };
+}
+
+export interface ApiSuccess<T> {
+  data: T;
+}
+
+export type ApiResponse<T> = ApiSuccess<T> | ApiErrorBody;
+
+/** Flattens a ZodError into dotted-path field errors, identically on client and server. */
+export function toFieldErrors(error: z.ZodError): FieldErrors {
+  const fields: FieldErrors = {};
+  for (const issue of error.issues) {
+    const key = issue.path.length > 0 ? issue.path.map(String).join('.') : '_root';
+    (fields[key] ??= []).push(issue.message);
+  }
+  return fields;
+}
+
+export interface Page<T> {
+  items: T[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
+export interface CursorPage<T> {
+  items: T[];
+  nextCursor: string | null;
+}
+
+/* ───────────────────────── Catalog ───────────────────────── */
+
+export interface ProductRef {
+  id: number;
+  shopifyProductId: string;
+  title: string;
+  handle: string;
+  heroClass: HeroClass | null;
+  slot: Slot | null;
+  rarity: Rarity | null;
+  floor: Floor | null;
+  imageUrl: string | null;
+}
+
+export interface VariantRef {
+  id: number;
+  shopifyVariantId: string;
+  title: string;
+  sku: string | null;
+  available: number;
+  product: ProductRef;
+}
+
+/* ───────────────────────── Scoring ───────────────────────── */
+
+/** One row of "Why this score?". contribution = weight × normalized (score points). */
+export interface DemandFactor {
+  key: FactorKey;
+  raw: number;
+  normalized: number;
+  weight: number;
+  contribution: number;
+}
+
+export interface ScoreSnapshot {
+  score: number;
+  tier: Tier;
+  factors: DemandFactor[];
+  velocityPerHour: number;
+  projectedSelloutAt: string | null;
+  recommendedRestock: number;
+  computedAt: string;
+}
+
+export type Trend = 'up' | 'down' | 'flat';
+
+/* ───────────────────────── Drops ───────────────────────── */
+
+export interface DropSummary {
+  id: number;
+  name: string;
+  eventName: string;
+  floor: Floor | null;
+  status: DropStatus;
+  launchAt: string;
+  endAt: string;
+  itemCount: number;
+  unitsSold: number;
+  openAlerts: number;
+  topTier: Tier | null;
+}
+
+export interface DropItemView {
+  id: number;
+  variant: VariantRef;
+  stockCap: number;
+  preorderEnabled: boolean;
+  preorderCap: number;
+  unitsSold: number;
+  preorders: number;
+  latestScore: ScoreSnapshot | null;
+  trend: Trend | null;
+}
+
+export interface DropDetail extends DropSummary {
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+  items: DropItemView[];
+  allowedTransitions: DropStatus[];
+  activity: ActivityEntry[];
+}
+
+export interface ItemHistory {
+  scores: { computedAt: string; score: number; tier: Tier }[];
+  /** Hourly unit buckets over the drop window (or the last 14 days before launch). */
+  velocity: { bucketStart: string; units: number }[];
+}
+
+/* ───────────────────────── Alerts & set health ───────────────────────── */
+
+export interface AlertView {
+  id: number;
+  type: AlertType;
+  severity: AlertSeverity;
+  status: AlertStatus;
+  message: string;
+  dropId: number | null;
+  dropName: string | null;
+  variantId: number | null;
+  heroClass: HeroClass | null;
+  createdAt: string;
+  acknowledgedAt: string | null;
+  resolvedAt: string | null;
+  resolvedBy: ActorType | null;
+}
+
+export interface SetSlotView {
+  slot: Slot;
+  state: SlotState;
+  available: number;
+  products: { id: number; title: string; handle: string; available: number }[];
+}
+
+export interface SetHealthView {
+  heroClass: HeroClass;
+  status: SetHealthStatus;
+  slots: SetSlotView[];
+  /** Slots that keep the class below `setSize` stocked pieces. */
+  blockingSlots: Slot[];
+  stockedSlots: number;
+  anyStockSlots: number;
+  setSize: number;
+  computedAt: string | null;
+}
+
+/* ───────────────────────── Dashboard ───────────────────────── */
+
+export interface DashboardKpis {
+  liveDrops: number;
+  unitsSold7d: number;
+  selloutRisk: number;
+  brokenSets: number;
+  openAlerts: number;
+}
+
+export interface LeaderboardRow {
+  dropItemId: number;
+  dropId: number;
+  dropName: string;
+  variant: VariantRef;
+  score: number;
+  tier: Tier;
+  trend: Trend | null;
+}
+
+export interface Dashboard {
+  kpis: DashboardKpis;
+  alerts: AlertView[];
+  leaderboard: LeaderboardRow[];
+  setHealth: SetHealthView[];
+  upcomingDrops: DropSummary[];
+  lastRecalculatedAt: string | null;
+}
+
+/* ───────────────────────── Activity, settings, jobs ───────────────────────── */
+
+export interface ActivityDiff {
+  before: Record<string, unknown> | null;
+  after: Record<string, unknown> | null;
+}
+
+export interface ActivityEntry {
+  id: number;
+  actorType: ActorType;
+  actorId: string | null;
+  entityType: EntityType;
+  entityId: string | null;
+  action: string;
+  diff: ActivityDiff | null;
+  createdAt: string;
+}
+
+export interface SettingsView extends Settings {
+  updatedAt: string;
+}
+
+export interface RecomputeResult {
+  runId: number;
+  startedAt: string;
+  finishedAt: string;
+  scoredItems: number;
+  alertsOpened: number;
+  alertsResolved: number;
+  transitions: number;
+}
