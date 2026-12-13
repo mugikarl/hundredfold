@@ -3,6 +3,7 @@ import { isDevPreview } from '../lib/env';
 export const NAV_ITEMS = [
   { href: '/', label: 'Dashboard', home: true },
   { href: '/drops', label: 'Drops' },
+  { href: '/sets', label: 'Class sets' },
   { href: '/activity', label: 'Activity' },
   { href: '/settings', label: 'Settings' },
 ] as const;

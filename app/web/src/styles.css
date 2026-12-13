@@ -335,3 +335,41 @@ body {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Class sets page: a 2 × 2 grid at the admin's page width, one column when narrow. */
+.dp-set-cards-wrap {
+  container-type: inline-size;
+}
+
+.dp-set-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--p-space-400, 16px);
+  align-items: start;
+}
+
+@container (min-width: 520px) {
+  .dp-set-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.dp-slot__count {
+  font-variant-numeric: tabular-nums;
+  color: var(--p-color-text-secondary, #616161);
+  padding-inline-end: 8px;
+}
+
+.dp-slot {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px;
+  padding-block: 10px;
+  border-block-start: 1px solid var(--p-color-border-secondary, #ebebeb);
+}
+
+.dp-slot:first-child {
+  border-block-start: 0;
+  padding-block-start: 0;
+}
