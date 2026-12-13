@@ -2,6 +2,7 @@ import { asc, eq, sql } from 'drizzle-orm';
 import type { DemandFactor, Tier } from '@drop-planner/shared';
 import { schema, type DbOrTx } from '../client';
 import { shopWhere } from '../scope';
+import { fromDbDate, fromDbDateOrNull } from '../dates';
 
 const { demandScores } = schema;
 
@@ -27,11 +28,9 @@ function toScoreRow(r: Record<string, unknown>): ScoreRow {
     tier: r.tier as Tier,
     factors,
     velocityPerHour: Number(r.velocity_per_hour),
-    projectedSelloutAt: r.projected_sellout_at
-      ? new Date(r.projected_sellout_at as string | Date)
-      : null,
+    projectedSelloutAt: fromDbDateOrNull(r.projected_sellout_at),
     recommendedRestock: Number(r.recommended_restock),
-    computedAt: new Date(r.computed_at as string | Date),
+    computedAt: fromDbDate(r.computed_at),
   };
 }
 

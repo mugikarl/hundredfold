@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import type { HeroClass, SetHealthStatus, SetHealthView, Slot } from '@drop-planner/shared';
 import type { SetHealthResult } from '../../domain/setHealth';
 import { schema, type DbOrTx } from '../client';
+import { fromDbDate } from '../dates';
 
 const { setHealthSnapshots } = schema;
 
@@ -41,7 +42,7 @@ export function setHealthRepository(db: DbOrTx, shopId: number) {
         stockedSlots: Number(r.stocked_slots),
         anyStockSlots: Number(r.any_stock_slots),
         setSize: Number(r.set_size),
-        computedAt: new Date(r.computed_at as string | Date).toISOString(),
+        computedAt: fromDbDate(r.computed_at).toISOString(),
       }));
     },
   };

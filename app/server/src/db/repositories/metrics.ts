@@ -2,6 +2,7 @@ import { and, count, eq, gte, isNotNull, ne, sql, sum } from 'drizzle-orm';
 import type { HeroClass, Slot } from '@drop-planner/shared';
 import { schema, type DbOrTx } from '../client';
 import { shopWhere } from '../scope';
+import { fromDbDateOrNull } from '../dates';
 
 const { salesEvents, products, variants, alerts } = schema;
 
@@ -71,7 +72,7 @@ export function metricsRepository(db: DbOrTx, shopId: number) {
         regularUnits: Number(r.regular_units),
         preorders: Number(r.preorders),
         unitsInWindow: Number(r.units_in_window),
-        firstSaleAt: r.first_sale_at ? new Date(r.first_sale_at as string | Date) : null,
+        firstSaleAt: fromDbDateOrNull(r.first_sale_at),
         orders: Number(r.orders),
         setOrders: Number(r.set_orders),
       }));

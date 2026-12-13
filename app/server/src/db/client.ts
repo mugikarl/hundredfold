@@ -22,6 +22,11 @@ export function createDb(url: string): Connection {
     connectionLimit: 10,
     waitForConnections: true,
   });
+  // The session clock in UTC too, so SQL date functions (UNIX_TIMESTAMP, NOW) agree with
+  // the stored values on any MySQL server, not just one that happens to run in UTC.
+  pool.pool.on('connection', (conn) => {
+    conn.query("SET time_zone = '+00:00'");
+  });
   return { db: drizzle(pool, { schema, mode: 'default' }), pool };
 }
 
