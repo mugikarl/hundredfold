@@ -1,5 +1,6 @@
-import type { Shopify } from '@shopify/shopify-api';
-import { offlineSessionId, type DrizzleSessionStorage } from '../db/sessionStorage';
+import { Session, type Shopify } from '@shopify/shopify-api';
+import { offlineSessionId } from '../db/sessionStorage';
+import type { AccessTokenProvider } from '../services/tokenService';
 import { AppError } from './errors';
 
 /**
@@ -20,12 +21,17 @@ interface GraphqlErrorLike {
 
 export function createAdminApiFactory(
   shopify: Shopify,
-  sessionStorage: DrizzleSessionStorage,
+  accessToken: AccessTokenProvider,
 ): AdminApiFactory {
   return async (shopDomain) => {
-    const session = await sessionStorage.loadSession(offlineSessionId(shopDomain));
-    if (!session)
-      throw new AppError('FORBIDDEN', `No offline session for ${shopDomain}; reinstall the app.`);
+    // A fresh token per client: the provider refreshes it when it is about to expire.
+    const session = new Session({
+      id: offlineSessionId(shopDomain),
+      shop: shopDomain,
+      state: '',
+      isOnline: false,
+      accessToken: await accessToken(shopDomain),
+    });
     const client = new shopify.clients.Graphql({ session });
 
     return {

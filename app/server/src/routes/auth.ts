@@ -16,7 +16,8 @@ import { completeInstall } from '../services/installService';
  *   4. GET /api/auth/callback       verify Shopify's HMAC over the query, the shop
  *                                   domain, and that `state` matches the cookie
  *   5.                              POST the code to /admin/oauth/access_token for an
- *                                   offline token (services/oauthClient.ts)
+ *                                   expiring offline token + refresh token
+ *                                   (services/oauthClient.ts; renewed by tokenService.ts)
  *   6.                              persist the install (services/installService.ts)
  *   7.                              302 → the app inside Shopify admin
  */
@@ -139,9 +140,9 @@ export function authRouter(ctx: AppContext): Router {
       );
     }
 
-    // 5. Code → offline access token.
-    const { accessToken, scope } = await ctx.oauth.exchangeCode(shop, query.code);
-    const granted = new Set(scope.split(',').map((s) => s.trim()));
+    // 5. Code → expiring offline access token and its refresh token.
+    const tokens = await ctx.oauth.exchangeCode(shop, query.code);
+    const granted = new Set(tokens.scope.split(',').map((s) => s.trim()));
     const missing = ctx.config.scopes.filter((s) => !granted.has(s));
     if (missing.length > 0) {
       throw new AppError('FORBIDDEN', `Missing required access: ${missing.join(', ')}.`);
@@ -150,8 +151,7 @@ export function authRouter(ctx: AppContext): Router {
     // 6. Persist.
     const { shop: installed, reinstalled } = await completeInstall(ctx, {
       shopDomain: shop,
-      accessToken,
-      scope,
+      tokens,
     });
     req.log.info({ shop, shopId: installed.id, reinstalled }, 'oauth: installed');
 

@@ -67,6 +67,14 @@ export const shops = mysqlTable('shops', {
   shopDomain: varchar('shop_domain', { length: 255 }).notNull().unique(),
   /** Offline access token, AES-256-GCM encrypted (server/src/lib/crypto.ts). Null once uninstalled. */
   accessTokenEnc: text('access_token_enc'),
+  /**
+   * Expiring offline tokens (Shopify rejects non-expiring ones): the access token lasts
+   * about an hour and is renewed with the rotating refresh token. A null expiry marks a
+   * legacy non-expiring token that still has to be migrated (services/tokenService.ts).
+   */
+  accessTokenExpiresAt: timestamp('access_token_expires_at'),
+  refreshTokenEnc: text('refresh_token_enc'),
+  refreshTokenExpiresAt: timestamp('refresh_token_expires_at'),
   scopes: varchar('scopes', { length: 1024 }).notNull().default(''),
   installedAt: timestamp('installed_at').notNull(),
   uninstalledAt: timestamp('uninstalled_at'),

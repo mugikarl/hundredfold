@@ -6,6 +6,8 @@ import { shopsRepository, type ShopRow } from '../db/shops';
 import { getDb } from '../db/client';
 import { syncCatalog } from './syncService';
 import { ensureWebhooks } from './webhookRegistration';
+import type { TokenSet } from './oauthClient';
+import { encryptTokens } from './tokenService';
 
 /**
  * After the install is persisted: subscribe to webhooks, then pull the catalog.
@@ -24,14 +26,14 @@ export interface InstallResult {
 
 /**
  * Step 6 of the code grant. In one transaction: upsert the shop with the encrypted
- * offline token, store the offline session, create default settings (first install
+ * offline token pair, store the offline session, create default settings (first install
  * only) and log it. Post-install steps then run outside the transaction: a slow or
  * failing catalog sync must not undo a valid install. Failures are logged and can be
  * retried from the app ("Resync catalog").
  */
 export async function completeInstall(
   ctx: AppContext,
-  input: { shopDomain: string; accessToken: string; scope: string },
+  input: { shopDomain: string; tokens: TokenSet },
 ): Promise<InstallResult> {
   const now = ctx.now();
   const result = await getDb().transaction(async (tx) => {
@@ -39,8 +41,8 @@ export async function completeInstall(
     const existing = await shops.findByDomain(input.shopDomain);
     const shop = await shops.upsertInstalled({
       shopDomain: input.shopDomain,
-      accessTokenEnc: ctx.cipher.encrypt(input.accessToken),
-      scopes: input.scope,
+      tokens: encryptTokens(ctx.cipher, input.tokens),
+      scopes: input.tokens.scope,
       at: now,
     });
     await new DrizzleSessionStorage(tx, ctx.cipher).storeSession(
@@ -49,8 +51,9 @@ export async function completeInstall(
         shop: input.shopDomain,
         state: '',
         isOnline: false,
-        scope: input.scope,
-        accessToken: input.accessToken,
+        scope: input.tokens.scope,
+        accessToken: input.tokens.accessToken,
+        expires: input.tokens.expiresAt,
       }),
     );
     const scope = forShop(shop.id, tx);
@@ -64,7 +67,7 @@ export async function completeInstall(
       action: reinstalled ? 'app.reinstalled' : 'app.installed',
       diff: {
         before: existing ? { uninstalledAt: existing.uninstalledAt?.toISOString() ?? null } : null,
-        after: { scopes: input.scope },
+        after: { scopes: input.tokens.scope },
       },
     });
     return { shop, reinstalled };

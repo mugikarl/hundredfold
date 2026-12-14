@@ -4,6 +4,7 @@ import { forShop, type ShopScope } from '../db/scoped';
 import { DrizzleSessionStorage } from '../db/sessionStorage';
 import { shopsRepository } from '../db/shops';
 import { createOAuthClient, type OAuthClient } from '../services/oauthClient';
+import { createAccessTokenProvider } from '../services/tokenService';
 import { createAdminApiFactory, type AdminApiFactory } from './adminApi';
 import { createTokenCipher, type TokenCipher } from './crypto';
 import { createLogger, type Logger } from './logger';
@@ -38,17 +39,21 @@ export function createContext(config: Config, overrides: Partial<AppContext> = {
   const db = getDb();
   const shopify = createShopify(config, logger);
   const sessionStorage = new DrizzleSessionStorage(db, cipher);
+  const shops = overrides.shops ?? shopsRepository(db);
+  const oauth = overrides.oauth ?? createOAuthClient(config.apiKey, config.apiSecret);
+  const now = overrides.now ?? (() => new Date());
+  const accessToken = createAccessTokenProvider({ shops, cipher, oauth, logger, now });
   return {
     config,
     logger,
     shopify,
     cipher,
     sessionStorage,
-    adminApi: createAdminApiFactory(shopify, sessionStorage),
-    shops: shopsRepository(db),
+    adminApi: createAdminApiFactory(shopify, accessToken),
+    shops,
     scopeFor: (shopId) => forShop(shopId, db),
-    oauth: createOAuthClient(config.apiKey, config.apiSecret),
-    now: () => new Date(),
+    oauth,
+    now,
     ...overrides,
   };
 }

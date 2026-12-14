@@ -4,6 +4,28 @@ import { schema, type DbOrTx } from './client';
 const { shops } = schema;
 export type ShopRow = typeof shops.$inferSelect;
 
+/** An expiring offline token pair, already encrypted with the token cipher. */
+export interface EncryptedTokens {
+  accessTokenEnc: string;
+  accessTokenExpiresAt: Date;
+  refreshTokenEnc: string;
+  refreshTokenExpiresAt: Date;
+}
+
+const tokenValues = (t: EncryptedTokens) => ({
+  accessTokenEnc: t.accessTokenEnc,
+  accessTokenExpiresAt: t.accessTokenExpiresAt,
+  refreshTokenEnc: t.refreshTokenEnc,
+  refreshTokenExpiresAt: t.refreshTokenExpiresAt,
+});
+
+const NO_TOKENS = {
+  accessTokenEnc: null,
+  accessTokenExpiresAt: null,
+  refreshTokenEnc: null,
+  refreshTokenExpiresAt: null,
+};
+
 /**
  * The tenant root. Unlike everything else these lookups are by shop domain, because
  * that is all an OAuth callback, session token `dest` or webhook header gives us.
@@ -32,24 +54,25 @@ export function shopsRepository(db: DbOrTx) {
       return db.select().from(shops).where(isNull(shops.uninstalledAt));
     },
 
-    /** Install or reinstall: store the encrypted token and clear any uninstall mark. */
+    /** Install or reinstall: store the encrypted tokens and clear any uninstall mark. */
     async upsertInstalled(input: {
       shopDomain: string;
-      accessTokenEnc: string;
+      tokens: EncryptedTokens;
       scopes: string;
       at: Date;
     }): Promise<ShopRow> {
+      const tokenColumns = tokenValues(input.tokens);
       await db
         .insert(shops)
         .values({
           shopDomain: input.shopDomain,
-          accessTokenEnc: input.accessTokenEnc,
+          ...tokenColumns,
           scopes: input.scopes,
           installedAt: input.at,
         })
         .onDuplicateKeyUpdate({
           set: {
-            accessTokenEnc: input.accessTokenEnc,
+            ...tokenColumns,
             scopes: input.scopes,
             installedAt: input.at,
             uninstalledAt: null,
@@ -60,10 +83,26 @@ export function shopsRepository(db: DbOrTx) {
       return row;
     },
 
+    /** A refreshed or migrated pair replaces the stored one (refresh tokens rotate). */
+    async saveTokens(shopId: number, tokens: EncryptedTokens, scopes: string): Promise<void> {
+      await db
+        .update(shops)
+        .set({ ...tokenValues(tokens), scopes })
+        .where(eq(shops.id, shopId));
+    },
+
+    /**
+     * Shopify refused the stored grant. Dropping it makes the session-token middleware
+     * send the merchant back through OAuth on their next request.
+     */
+    async clearTokens(shopId: number): Promise<void> {
+      await db.update(shops).set(NO_TOKENS).where(eq(shops.id, shopId));
+    },
+
     async markUninstalled(shopId: number, at: Date): Promise<void> {
       await db
         .update(shops)
-        .set({ uninstalledAt: at, accessTokenEnc: null })
+        .set({ uninstalledAt: at, ...NO_TOKENS })
         .where(eq(shops.id, shopId));
     },
 

@@ -256,21 +256,38 @@ describe('shops', () => {
   });
 
   it('reinstall clears the uninstall mark and replaces the token', async () => {
+    const tokens = (accessTokenEnc: string) => ({
+      accessTokenEnc,
+      accessTokenExpiresAt: new Date(Date.now() + 3_600_000),
+      refreshTokenEnc: `${accessTokenEnc}-refresh`,
+      refreshTokenExpiresAt: new Date(Date.now() + 7_776_000_000),
+    });
     const shops = shopsRepository(getDb());
     const installed = await shops.upsertInstalled({
       shopDomain: 'reinstall.myshopify.com',
-      accessTokenEnc: 'v1:a',
+      tokens: tokens('v1:a'),
       scopes: 's',
       at: new Date(),
     });
     await shops.markUninstalled(installed.id, new Date());
     expect(await shops.findInstalledByDomain('reinstall.myshopify.com')).toBeNull();
+    // Uninstalling drops the whole token pair, not just the access token.
+    expect(await shops.findByDomain('reinstall.myshopify.com')).toMatchObject({
+      accessTokenEnc: null,
+      refreshTokenEnc: null,
+      accessTokenExpiresAt: null,
+    });
     const again = await shops.upsertInstalled({
       shopDomain: 'reinstall.myshopify.com',
-      accessTokenEnc: 'v1:b',
+      tokens: tokens('v1:b'),
       scopes: 's',
       at: new Date(),
     });
-    expect(again).toMatchObject({ id: installed.id, accessTokenEnc: 'v1:b', uninstalledAt: null });
+    expect(again).toMatchObject({
+      id: installed.id,
+      accessTokenEnc: 'v1:b',
+      refreshTokenEnc: 'v1:b-refresh',
+      uninstalledAt: null,
+    });
   });
 });

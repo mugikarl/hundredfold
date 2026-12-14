@@ -88,6 +88,10 @@ describe('GET /api/auth/callback', () => {
     expect(shop?.accessTokenEnc).toMatch(/^v1:/);
     expect(shop?.accessTokenEnc).not.toContain('shpat_test_abc123');
     expect(ctx.cipher.decrypt(shop?.accessTokenEnc ?? '')).toBe('shpat_test_abc123');
+    // An expiring token: its expiry and the encrypted refresh token are stored with it.
+    expect(shop?.accessTokenExpiresAt).toBeInstanceOf(Date);
+    expect(shop?.refreshTokenEnc).toMatch(/^v1:/);
+    expect(ctx.cipher.decrypt(shop?.refreshTokenEnc ?? '')).toMatch(/^shprt_/);
 
     const session = await ctx.sessionStorage.loadSession(offlineSessionId(SHOP));
     expect(session?.accessToken).toBe('shpat_test_abc123');

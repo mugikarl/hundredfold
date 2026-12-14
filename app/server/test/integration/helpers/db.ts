@@ -12,13 +12,26 @@ export async function resetData(): Promise<void> {
 
 let counter = 0;
 
-/** Inserts an installed shop and returns its id. */
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Inserts an installed shop and returns its id. It holds a (placeholder) expiring token
+ * pair, as a real install does; tests never reach Shopify with it.
+ */
 export async function createShop(domain?: string, scopes = TEST_SCOPES): Promise<number> {
   const db = getDb();
   const shopDomain = domain ?? `test-shop-${++counter}-${Date.now()}.myshopify.com`;
   const [row] = await db
     .insert(schema.shops)
-    .values({ shopDomain, accessTokenEnc: null, scopes, installedAt: new Date() })
+    .values({
+      shopDomain,
+      accessTokenEnc: 'v1:test-access-token',
+      accessTokenExpiresAt: new Date(Date.now() + DAY_MS),
+      refreshTokenEnc: 'v1:test-refresh-token',
+      refreshTokenExpiresAt: new Date(Date.now() + 90 * DAY_MS),
+      scopes,
+      installedAt: new Date(),
+    })
     .$returningId();
   if (!row) throw new Error('shop insert failed');
   return row.id;

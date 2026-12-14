@@ -4,7 +4,11 @@ import { createApp } from '../../../src/app';
 import { createContext, type AppContext } from '../../../src/lib/context';
 import { createLogger } from '../../../src/lib/logger';
 import { signSessionToken } from '../../../src/lib/sessionToken';
-import type { OAuthClient } from '../../../src/services/oauthClient';
+import {
+  TokenRevokedError,
+  type OAuthClient,
+  type TokenSet,
+} from '../../../src/services/oauthClient';
 import { fakeAdmin } from './fakeAdmin';
 
 export const TEST_API_KEY = 'test-client-id';
@@ -29,16 +33,46 @@ export const testConfig = () =>
 
 export interface FakeOAuth extends OAuthClient {
   calls: { shop: string; code: string }[];
+  refreshCalls: { shop: string; refreshToken: string }[];
+  migrateCalls: { shop: string; legacyToken: string }[];
   scope: string;
+  /** Set to make refresh/migration fail the way Shopify does for a revoked grant. */
+  revoked: boolean;
 }
 
-export function fakeOAuth(): FakeOAuth {
+const HOUR_MS = 60 * 60 * 1000;
+
+export function fakeOAuth(now: () => Date = () => new Date()): FakeOAuth {
+  let issued = 0;
+  const tokenSet = (prefix: string): TokenSet => {
+    issued += 1;
+    return {
+      accessToken: `shpat_${prefix}_${issued}`,
+      scope: fake.scope,
+      expiresAt: new Date(now().getTime() + HOUR_MS),
+      refreshToken: `shprt_${prefix}_${issued}`,
+      refreshTokenExpiresAt: new Date(now().getTime() + 90 * 24 * HOUR_MS),
+    };
+  };
   const fake: FakeOAuth = {
     calls: [],
+    refreshCalls: [],
+    migrateCalls: [],
     scope: TEST_SCOPES,
+    revoked: false,
     exchangeCode(shop, code) {
       fake.calls.push({ shop, code });
-      return Promise.resolve({ accessToken: `shpat_test_${code}`, scope: fake.scope });
+      return Promise.resolve({ ...tokenSet('test'), accessToken: `shpat_test_${code}` });
+    },
+    refresh(shop, refreshToken) {
+      fake.refreshCalls.push({ shop, refreshToken });
+      if (fake.revoked) return Promise.reject(new TokenRevokedError('revoked'));
+      return Promise.resolve(tokenSet('refreshed'));
+    },
+    migrateLegacyToken(shop, legacyToken) {
+      fake.migrateCalls.push({ shop, legacyToken });
+      if (fake.revoked) return Promise.reject(new TokenRevokedError('revoked'));
+      return Promise.resolve(tokenSet('migrated'));
     },
   };
   return fake;
