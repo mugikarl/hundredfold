@@ -51,6 +51,20 @@ describe('session-token guard on /api', () => {
     );
   });
 
+  it('asks for reauthorization when the app now needs a scope the shop never granted', async () => {
+    const { app } = buildTestApp();
+    // Installed before read_orders was added to the app's scopes.
+    await createShop('older.myshopify.com', 'read_products,read_inventory');
+    const res = await request(app)
+      .get('/api/session')
+      .set('Authorization', `Bearer ${sessionTokenFor('older.myshopify.com')}`);
+    expect(res.status).toBe(401);
+    expect(res.headers['x-shopify-api-request-failure-reauthorize-url']).toBe(
+      'https://drop-planner.test/api/auth?shop=older.myshopify.com',
+    );
+    expect((res.body as ApiErrorBody).error.message).toContain('read_orders');
+  });
+
   it('unknown API routes are JSON 404s (after auth)', async () => {
     const { app } = buildTestApp();
     await createShop('guarded.myshopify.com');

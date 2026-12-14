@@ -41,13 +41,18 @@ export function sessionTokenAuth(ctx: AppContext): RequestHandler {
     }
 
     const shop = await ctx.shops.findInstalledByDomain(verified.shopDomain);
-    if (!shop) {
+    // Not installed, or installed before the app asked for more access (a new scope in
+    // shopify.app.toml): either way the code grant runs again and asks for what's missing.
+    const granted = new Set((shop?.scopes ?? '').split(',').map((s) => s.trim()));
+    const missingScopes = shop ? ctx.config.scopes.filter((s) => !granted.has(s)) : [];
+    if (!shop || missingScopes.length > 0) {
       const url = `${ctx.config.appUrl}/api/auth?shop=${encodeURIComponent(verified.shopDomain)}`;
       res.setHeader('X-Shopify-API-Request-Failure-Reauthorize', '1');
       res.setHeader('X-Shopify-API-Request-Failure-Reauthorize-Url', url);
-      res
-        .status(401)
-        .json({ error: { code: 'UNAUTHORIZED', message: 'App is not installed on this shop.' } });
+      const message = shop
+        ? `The app needs updated access (${missingScopes.join(', ')}).`
+        : 'App is not installed on this shop.';
+      res.status(401).json({ error: { code: 'UNAUTHORIZED', message } });
       return;
     }
 

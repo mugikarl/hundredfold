@@ -10,13 +10,15 @@ import { fakeAdmin } from './fakeAdmin';
 export const TEST_API_KEY = 'test-client-id';
 export const TEST_API_SECRET = 'test-client-secret';
 export const TEST_APP_URL = 'https://drop-planner.test';
+/** What the test app requires, and what test shops are granted unless a test says otherwise. */
+export const TEST_SCOPES = 'read_products,read_inventory,read_orders';
 
 export const testConfig = () =>
   parseConfig({
     NODE_ENV: 'test',
     SHOPIFY_API_KEY: TEST_API_KEY,
     SHOPIFY_API_SECRET: TEST_API_SECRET,
-    SCOPES: 'read_products,read_inventory,read_orders',
+    SCOPES: TEST_SCOPES,
     HOST: TEST_APP_URL,
     DATABASE_URL: process.env.DATABASE_URL,
     TOKEN_ENCRYPTION_KEY: process.env.TOKEN_ENCRYPTION_KEY,
@@ -33,7 +35,7 @@ export interface FakeOAuth extends OAuthClient {
 export function fakeOAuth(): FakeOAuth {
   const fake: FakeOAuth = {
     calls: [],
-    scope: 'read_products,read_inventory,read_orders',
+    scope: TEST_SCOPES,
     exchangeCode(shop, code) {
       fake.calls.push({ shop, code });
       return Promise.resolve({ accessToken: `shpat_test_${code}`, scope: fake.scope });

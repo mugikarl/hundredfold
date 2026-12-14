@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { getDb, schema } from '../../../src/db/client';
+import { TEST_SCOPES } from './app';
 
 /** Deletes all rows between tests (cascades from shops clear nearly everything). */
 export async function resetData(): Promise<void> {
@@ -12,12 +13,12 @@ export async function resetData(): Promise<void> {
 let counter = 0;
 
 /** Inserts an installed shop and returns its id. */
-export async function createShop(domain?: string): Promise<number> {
+export async function createShop(domain?: string, scopes = TEST_SCOPES): Promise<number> {
   const db = getDb();
   const shopDomain = domain ?? `test-shop-${++counter}-${Date.now()}.myshopify.com`;
   const [row] = await db
     .insert(schema.shops)
-    .values({ shopDomain, accessTokenEnc: null, scopes: 'read_products', installedAt: new Date() })
+    .values({ shopDomain, accessTokenEnc: null, scopes, installedAt: new Date() })
     .$returningId();
   if (!row) throw new Error('shop insert failed');
   return row.id;
