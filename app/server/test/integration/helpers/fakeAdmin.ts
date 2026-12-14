@@ -18,6 +18,8 @@ export interface FakeAdmin {
   /** Total available per inventory item gid; defaults to the product snapshot. */
   inventory: Map<string, number>;
   failWith?: Error;
+  /** Topics Shopify refuses to subscribe, as it does orders/create without protected data access. */
+  refusedTopics: Set<string>;
   /** Theme files and automatic discounts. Unset = the app lacks read_themes access. */
   setBonus?: SetBonusQueryResult;
 }
@@ -53,6 +55,7 @@ export function fakeAdmin(products: CatalogProduct[] = []): FakeAdmin {
   const fake: FakeAdmin = {
     calls: [],
     subscriptions: new Map(),
+    refusedTopics: new Set(),
     products: products.map(toGqlProduct),
     inventory: new Map(),
     factory: () => Promise.resolve(api),
@@ -77,6 +80,14 @@ export function fakeAdmin(products: CatalogProduct[] = []): FakeAdmin {
           },
         };
       case 'CreateWebhook': {
+        if (fake.refusedTopics.has(String(v.topic))) {
+          return {
+            webhookSubscriptionCreate: {
+              webhookSubscription: null,
+              userErrors: [{ message: 'This app is not approved to subscribe to this topic.' }],
+            },
+          };
+        }
         const id = `gid://shopify/WebhookSubscription/${++subSeq}`;
         const input = v.webhookSubscription as { uri: string };
         fake.subscriptions.set(String(v.topic), { id, uri: input.uri });

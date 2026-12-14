@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { closeDb, getDb, schema } from '../../src/db/client';
-import { ensureWebhooks } from '../../src/services/webhookRegistration';
+import { ensureWebhooks, WebhookRegistrationError } from '../../src/services/webhookRegistration';
 import { syncCatalog } from '../../src/services/syncService';
 import { buildTestApp, testConfig } from './helpers/app';
 import { createShop, resetData } from './helpers/db';
@@ -151,5 +151,22 @@ describe('ensureWebhooks', () => {
     expect(admin.subscriptions.get('ORDERS_CREATE')?.uri).toBe(
       'https://new-tunnel.test/api/webhooks/orders-create',
     );
+  });
+
+  it('registers every other topic when Shopify refuses one, then reports the refusal', async () => {
+    const { ctx, admin } = await setup();
+    admin.refusedTopics.add('ORDERS_CREATE');
+
+    const error = await ensureWebhooks(ctx, SHOP).catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(WebhookRegistrationError);
+    expect((error as WebhookRegistrationError).failures.map((f) => f.topic)).toEqual([
+      'ORDERS_CREATE',
+    ]);
+    expect([...admin.subscriptions.keys()]).toEqual([
+      'INVENTORY_LEVELS_UPDATE',
+      'PRODUCTS_UPDATE',
+      'APP_UNINSTALLED',
+    ]);
   });
 });

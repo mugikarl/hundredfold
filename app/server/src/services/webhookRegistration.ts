@@ -80,6 +80,17 @@ export interface WebhookReconcileResult {
   unchanged: string[];
 }
 
+/** Some topics could not be subscribed; the rest were reconciled. */
+export class WebhookRegistrationError extends AppError {
+  constructor(
+    readonly failures: { topic: string; message: string }[],
+    readonly result: WebhookReconcileResult,
+  ) {
+    super('SHOPIFY_UPSTREAM', failures.map((f) => f.message).join(' '));
+    this.name = 'WebhookRegistrationError';
+  }
+}
+
 /**
  * Idempotent: creates missing subscriptions and repoints ones whose URI changed.
  * Runs on install and again at every server start, because in development the
@@ -96,32 +107,43 @@ export async function ensureWebhooks(
   });
   const result: WebhookReconcileResult = { created: [], updated: [], unchanged: [] };
 
+  // Each topic on its own: Shopify can refuse one (orders/create needs protected
+  // customer data access) without that blocking inventory, product and uninstall events.
+  const failures: { topic: string; message: string }[] = [];
   for (const { topic, path } of WEBHOOK_SUBSCRIPTIONS) {
     const uri = `${ctx.config.appUrl}/api/webhooks/${path}`;
     const existing = webhookSubscriptions.nodes.find((n) => n.topic === topic);
-    if (existing?.uri === uri) {
-      result.unchanged.push(topic);
-    } else if (existing) {
-      const data = await admin.request<{ webhookSubscriptionUpdate: MutationPayload }>(
-        UPDATE_MUTATION,
-        {
-          id: existing.id,
-          webhookSubscription: { uri, format: 'JSON' },
-        },
-      );
-      assertNoUserErrors(data.webhookSubscriptionUpdate, topic);
-      result.updated.push(topic);
-    } else {
-      const data = await admin.request<{ webhookSubscriptionCreate: MutationPayload }>(
-        CREATE_MUTATION,
-        {
-          topic,
-          webhookSubscription: { uri, format: 'JSON' },
-        },
-      );
-      assertNoUserErrors(data.webhookSubscriptionCreate, topic);
-      result.created.push(topic);
+    try {
+      if (existing?.uri === uri) {
+        result.unchanged.push(topic);
+      } else if (existing) {
+        const data = await admin.request<{ webhookSubscriptionUpdate: MutationPayload }>(
+          UPDATE_MUTATION,
+          {
+            id: existing.id,
+            webhookSubscription: { uri, format: 'JSON' },
+          },
+        );
+        assertNoUserErrors(data.webhookSubscriptionUpdate, topic);
+        result.updated.push(topic);
+      } else {
+        const data = await admin.request<{ webhookSubscriptionCreate: MutationPayload }>(
+          CREATE_MUTATION,
+          {
+            topic,
+            webhookSubscription: { uri, format: 'JSON' },
+          },
+        );
+        assertNoUserErrors(data.webhookSubscriptionCreate, topic);
+        result.created.push(topic);
+      }
+    } catch (error) {
+      failures.push({ topic, message: (error as Error).message });
     }
+  }
+  if (failures.length > 0) {
+    ctx.logger.warn({ shop: shopDomain, ...result, failures }, 'webhooks partly reconciled');
+    throw new WebhookRegistrationError(failures, result);
   }
   ctx.logger.info({ shop: shopDomain, ...result }, 'webhooks reconciled');
   return result;
