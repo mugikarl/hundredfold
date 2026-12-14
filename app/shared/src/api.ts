@@ -262,6 +262,36 @@ export interface RecomputeResult {
   transitions: number;
 }
 
+/* ───────────────────────── Set bonus check ───────────────────────── */
+
+/** One automatic discount recognised as a class set bonus. percent is 0–100. */
+export interface SetBonusDiscount {
+  title: string;
+  minQuantity: number;
+  percent: number;
+  /** The class it names (title or collections), or null for a generic "Set bonus". */
+  heroClass: HeroClass | null;
+}
+
+export interface SetBonusIssue {
+  severity: 'critical' | 'warning';
+  message: string;
+}
+
+/**
+ * Theme settings, admin discounts and Drop Planner's set size, compared. "unavailable"
+ * means the check couldn't run (no access, no live theme setting), not that it failed.
+ */
+export interface SetBonusCheck {
+  state: 'in_sync' | 'drift' | 'unavailable';
+  checkedAt: string;
+  reason: string | null;
+  theme: { name: string; pieces: number; percent: number; fromDefaults: boolean } | null;
+  discounts: SetBonusDiscount[];
+  appSetSize: number;
+  issues: SetBonusIssue[];
+}
+
 export interface SessionInfo {
   shopDomain: string;
   staffUserId: string | null;

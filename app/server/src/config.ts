@@ -18,7 +18,10 @@ const envSchema = z.object({
   SHOPIFY_API_SECRET: z
     .string()
     .min(1, 'SHOPIFY_API_SECRET is required (Dev Dashboard → Client secret)'),
-  SCOPES: z.string().min(1).default('read_products,read_inventory,read_orders'),
+  SCOPES: z
+    .string()
+    .min(1)
+    .default('read_products,read_inventory,read_orders,read_themes,read_discounts'),
   /** Public https URL of the app. The CLI sets HOST (and APP_URL) to the tunnel. */
   HOST: z.url({ protocol: /^https?$/ }),
   PORT: z.coerce.number().int().positive().default(3000),

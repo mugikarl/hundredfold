@@ -8,6 +8,7 @@ import {
 } from '@drop-planner/shared';
 import { PageActions } from '../components/PageActions';
 import { QueryBoundary } from '../components/PageStates';
+import { SetBonusPanel } from '../components/SetBonusPanel';
 import { ApiError } from '../lib/api';
 import { valueOf } from '../lib/fieldValue';
 import { formatRelative } from '../lib/format';
@@ -188,10 +189,7 @@ function SettingsPage({ saved }: { saved: SettingsView }) {
           </div>
         </Group>
 
-        <Group
-          heading="Restock and set bonus"
-          description="How restock suggestions are sized, and what counts as a full class set."
-        >
+        <Group heading="Restock" description="How restock suggestions are sized.">
           <div className="dp-form-grid">
             <Threshold
               label="Safety buffer"
@@ -202,16 +200,28 @@ function SettingsPage({ saved }: { saved: SettingsView }) {
               errors={errors}
               onChange={setThreshold}
             />
+          </div>
+        </Group>
+
+        <Group
+          heading="Set bonus"
+          description="The Armory and cart promise a discount for a full class set; four automatic discounts in Shopify admin apply it at checkout. Set health uses the same size."
+        >
+          <div className="dp-form-grid">
             <Threshold
               label="Set bonus size"
               suffix="units of one class"
-              details="Must match Theme settings → Set bonus and the four automatic discounts in Shopify admin."
+              details="Keep it the same as Theme settings → Set bonus and the four discounts."
               field="setSize"
               form={form}
               errors={errors}
               onChange={setThreshold}
             />
           </div>
+          <SetBonusPanel
+            formSetSize={form.setSize}
+            onUseThemeSize={(pieces) => setThreshold('setSize', String(pieces))}
+          />
         </Group>
 
         <CatalogGroup />

@@ -33,6 +33,8 @@ export const keys = {
   activity: (params?: ActivityParams) =>
     params ? (['activity', params] as const) : (['activity'] as const),
   settings: ['settings'] as const,
+  /** Under settings, so saving settings (set size) re-runs the comparison. */
+  setBonus: ['settings', 'set-bonus'] as const,
 };
 
 export function createQueryClient(): QueryClient {
@@ -103,6 +105,15 @@ export const useActivity = (params: Omit<ActivityParams, 'cursor'>) =>
   });
 
 export const useSettings = () => useQuery({ queryKey: keys.settings, queryFn: endpoints.settings });
+
+/** A live Admin API comparison; not refetched on focus, only on demand or after saving. */
+export const useSetBonusCheck = () =>
+  useQuery({
+    queryKey: keys.setBonus,
+    queryFn: endpoints.setBonusCheck,
+    staleTime: 5 * 60_000,
+    refetchOnWindowFocus: false,
+  });
 
 /* ── Writes ── */
 

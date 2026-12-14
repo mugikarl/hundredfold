@@ -10,6 +10,11 @@ export type ShopRow = typeof shops.$inferSelect;
  */
 export function shopsRepository(db: DbOrTx) {
   return {
+    async findById(shopId: number): Promise<ShopRow | null> {
+      const [row] = await db.select().from(shops).where(eq(shops.id, shopId));
+      return row ?? null;
+    },
+
     async findByDomain(shopDomain: string): Promise<ShopRow | null> {
       const [row] = await db.select().from(shops).where(eq(shops.shopDomain, shopDomain));
       return row ?? null;

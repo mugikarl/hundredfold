@@ -12,7 +12,7 @@ include_config_on_deploy = true
 
 [access_scopes]
 # Minimum scopes, justified in APP_DECISIONS.md.
-scopes = "read_products,read_inventory,read_orders"
+scopes = "read_products,read_inventory,read_orders,read_themes,read_discounts"
 # Keep the OAuth authorization code grant (/api/auth -> /api/auth/callback) instead of
 # Shopify-managed install + token exchange. The flow is hand-written in server/src/routes/auth.ts.
 use_legacy_install_flow = true

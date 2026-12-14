@@ -11,6 +11,7 @@ import type {
   DropDetail,
   DropInputDraft,
   RecomputeResult,
+  SetBonusCheck,
   SettingsView,
 } from '@drop-planner/shared';
 import { DEFAULT_SETTINGS } from '@drop-planner/shared';
@@ -36,6 +37,7 @@ const gid = (handle: string, title = 'Default Title') => {
 };
 
 let harness: ReturnType<typeof buildTestApp>;
+let fake: ReturnType<typeof fakeAdmin>;
 let shopId: number;
 let token: string;
 
@@ -146,7 +148,8 @@ async function alertsOf(type: string) {
 
 beforeEach(async () => {
   await resetData();
-  harness = buildTestApp({ adminApi: fakeAdmin(catalog).factory });
+  fake = fakeAdmin(catalog);
+  harness = buildTestApp({ adminApi: fake.factory });
   shopId = await createShop(SHOP);
   await harness.ctx.scopeFor(shopId).settings.ensureDefaults();
   await syncCatalog(harness.ctx, { id: shopId, shopDomain: SHOP }, { mode: 'full' });
@@ -277,6 +280,86 @@ describe('set health alerts', () => {
       severity: 'warning',
       heroClass: 'chaplain',
     });
+  });
+});
+
+describe('set bonus drift', () => {
+  const themeFiles = (pieces: number, percent: number) => ({
+    nodes: [
+      {
+        name: 'Hundredfold',
+        files: {
+          nodes: [
+            {
+              filename: 'config/settings_data.json',
+              body: {
+                content: `/* auto-generated */\n${JSON.stringify({
+                  current: { set_bonus_threshold: pieces, set_bonus_percent: percent },
+                })}`,
+              },
+            },
+            { filename: 'config/settings_schema.json', body: { content: '[]' } },
+          ],
+        },
+      },
+    ],
+  });
+  const setDiscount = (heroClass: string, quantity = 4, percentage = 0.15) => ({
+    discount: {
+      __typename: 'DiscountAutomaticBasic',
+      title: `${heroClass} set bonus`,
+      minimumRequirement: {
+        __typename: 'DiscountMinimumQuantity',
+        greaterThanOrEqualToQuantity: String(quantity),
+      },
+      customerGets: {
+        value: { __typename: 'DiscountPercentage', percentage },
+        items: { __typename: 'AllDiscountItems' },
+      },
+    },
+  });
+  const classes = ['Vanguard', 'Arcanist', 'Warden', 'Chaplain'];
+
+  it('opens one alert while a discount is missing, keeps it through an outage, resolves once fixed', async () => {
+    fake.setBonus = {
+      themes: themeFiles(4, 15),
+      discountNodes: { nodes: classes.slice(0, 3).map((c) => setDiscount(c)) },
+    };
+    await recompute();
+    const [opened] = await alertsOf('SET_BONUS_DRIFT');
+    expect(opened?.status).toBe('open');
+    expect(opened?.severity).toBe('critical');
+    expect(opened?.message).toContain('for Chaplain');
+
+    // Shopify unreachable / no access: the alert is left as it was, not resolved.
+    const working = fake.setBonus;
+    fake.setBonus = undefined;
+    await recompute();
+    expect((await alertsOf('SET_BONUS_DRIFT')).map((a) => a.status)).toEqual(['open']);
+
+    fake.setBonus = { ...working, discountNodes: { nodes: classes.map((c) => setDiscount(c)) } };
+    await recompute();
+    const [resolved] = await alertsOf('SET_BONUS_DRIFT');
+    expect(resolved?.status).toBe('resolved');
+    expect(resolved?.resolvedBy).toBe('system');
+  });
+
+  it('GET /api/settings/set-bonus compares theme, discounts and set size', async () => {
+    fake.setBonus = {
+      themes: themeFiles(4, 15),
+      discountNodes: { nodes: classes.map((c) => setDiscount(c, 4, 0.1)) },
+    };
+    const check = data<SetBonusCheck>(await api('get', '/settings/set-bonus'));
+    expect(check.state).toBe('drift');
+    expect(check.theme).toEqual(expect.objectContaining({ pieces: 4, percent: 15 }));
+    expect(check.discounts).toHaveLength(4);
+    expect(check.issues).toHaveLength(4);
+    expect(check.issues[0]?.message).toContain('takes 10% off');
+
+    fake.setBonus = undefined;
+    const unavailable = data<SetBonusCheck>(await api('get', '/settings/set-bonus'));
+    expect(unavailable.state).toBe('unavailable');
+    expect(unavailable.reason).toContain('needs access');
   });
 });
 

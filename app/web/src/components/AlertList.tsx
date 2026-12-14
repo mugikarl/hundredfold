@@ -101,6 +101,10 @@ export function AlertList({ alerts }: { alerts: AlertView[] }) {
                     >
                       Open drop
                     </s-link>
+                  ) : alert.type === 'SET_BONUS_DRIFT' ? (
+                    <s-link href="/settings">Compare in Settings</s-link>
+                  ) : alert.heroClass ? (
+                    <s-link href="/sets">View class sets</s-link>
                   ) : null}
                 </s-stack>
               </div>

@@ -15,6 +15,8 @@ import { computeSetHealth } from '../domain/setHealth';
 import type { AppContext } from '../lib/context';
 import { AppError } from '../lib/errors';
 import { applyAlertChanges } from './alertService';
+import { checkSetBonus } from './setBonusService';
+import { SET_BONUS_DEDUPE_KEY, setBonusAlert } from '../domain/setBonus';
 import { variantLabel } from './views';
 
 /**
@@ -50,7 +52,9 @@ export interface ScoredItem {
 }
 
 /** What the job needs from the app context: the database and a clock, not Shopify. */
-export type RecomputeDeps = Pick<AppContext, 'shops' | 'scopeFor' | 'logger' | 'now'>;
+export type RecomputeDeps = Pick<AppContext, 'shops' | 'scopeFor' | 'logger' | 'now'> &
+  // Optional: the seed runs offline, so it skips the set-bonus check.
+  Partial<Pick<AppContext, 'adminApi'>>;
 
 /**
  * Scores every item of `drops` as of `asOf`. Stock is the live variant level unless
@@ -222,10 +226,26 @@ export async function runRecompute(
     }));
     const desired = evaluateAlerts({ drops: alertDrops, setHealth, settings, now: startedAt });
 
+    // Theme vs discounts vs set size. When it can't run, its alert is left untouched.
+    const shop = ctx.adminApi ? await ctx.shops.findById(shopId) : null;
+    const bonus =
+      shop && ctx.adminApi
+        ? await checkSetBonus(
+            { adminApi: ctx.adminApi, logger: ctx.logger, now: ctx.now },
+            shop.shopDomain,
+            settings.setSize,
+          )
+        : null;
+    const bonusAlert = bonus ? setBonusAlert(bonus) : null;
+    if (bonusAlert) desired.push(bonusAlert);
+    const unknownKeys = new Set(
+      !bonus || bonus.state === 'unavailable' ? [SET_BONUS_DEDUPE_KEY] : [],
+    );
+
     const alerts = await scope.transaction(async (tx) => {
       await tx.scores.insertMany(scored.map((s) => s.score));
       await tx.setHealth.insertMany(setHealth, startedAt);
-      return applyAlertChanges(tx, desired, startedAt);
+      return applyAlertChanges(tx, desired, startedAt, unknownKeys);
     });
 
     const finishedAt = ctx.now();

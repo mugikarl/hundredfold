@@ -17,8 +17,16 @@ export async function applyAlertChanges(
   tx: ShopScope,
   desired: readonly DesiredAlert[],
   now: Date,
+  /**
+   * Conditions this run couldn't evaluate (the set-bonus check when Shopify is
+   * unreachable): their alerts are left exactly as they are, neither resolved nor opened.
+   */
+  unknownKeys: ReadonlySet<string> = new Set(),
 ): Promise<{ opened: number; resolved: number; updated: number }> {
-  const plan = reconcileAlerts(desired, await tx.alerts.listActiveForReconcile());
+  const existing = (await tx.alerts.listActiveForReconcile()).filter(
+    (a) => !unknownKeys.has(a.dedupeKey),
+  );
+  const plan = reconcileAlerts(desired, existing);
 
   for (const alert of plan.open) {
     const id = await tx.alerts.open(alert);

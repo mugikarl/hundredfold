@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import type { CatalogProduct } from '../../../src/db/repositories/catalog';
 import type { AdminApi, AdminApiFactory } from '../../../src/lib/adminApi';
 import { catalogFromCsv } from '../../../src/lib/catalogCsv';
+import type { SetBonusQueryResult } from '../../../src/services/setBonusService';
 import type { GqlProduct } from '../../../src/services/syncService';
 
 /**
@@ -17,6 +18,8 @@ export interface FakeAdmin {
   /** Total available per inventory item gid; defaults to the product snapshot. */
   inventory: Map<string, number>;
   failWith?: Error;
+  /** Theme files and automatic discounts. Unset = the app lacks read_themes access. */
+  setBonus?: SetBonusQueryResult;
 }
 
 export function loadCsvCatalog(): CatalogProduct[] {
@@ -128,6 +131,9 @@ export function fakeAdmin(products: CatalogProduct[] = []): FakeAdmin {
           }),
         };
       }
+      case 'SetBonusCheck':
+        if (!fake.setBonus) throw new Error('Access denied for themes field.');
+        return fake.setBonus;
       default:
         throw new Error(`fakeAdmin: unhandled operation ${operation}`);
     }

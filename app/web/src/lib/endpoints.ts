@@ -1,5 +1,6 @@
 import type {
   ActivityEntry,
+  SetBonusCheck,
   AlertStatus,
   AlertView,
   CursorPage,
@@ -79,6 +80,7 @@ export const endpoints = {
     api<CursorPage<ActivityEntry>>(`/activity${toQueryString({ ...params })}`),
 
   settings: () => api<SettingsView>('/settings'),
+  setBonusCheck: () => api<SetBonusCheck>('/settings/set-bonus'),
   saveSettings: (settings: Settings) =>
     api<SettingsView>('/settings', { method: 'PUT', body: settings }),
 
