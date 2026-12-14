@@ -49,7 +49,12 @@ export function EditDrop() {
   const id = Number(useParams().id);
   const query = useDrop(id);
   return (
-    <QueryBoundary query={query} loadingLabel="Loading drop">
+    <QueryBoundary
+      query={query}
+      loadingLabel="Loading drop"
+      page="Drop"
+      back={{ href: '/drops', label: 'Back to drops' }}
+    >
       {(drop) =>
         isTerminal(drop.status) ? (
           <s-page heading={`Edit ${drop.name}`}>

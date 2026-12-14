@@ -1,7 +1,47 @@
 /*
- * Polaris web components style themselves. This file only covers what they do not:
- * the dev-preview chrome (which replaces the admin's) and chart containers later.
+ * Polaris web components style themselves; this file covers what they do not: the
+ * dev-preview chrome, the drop calendar, tables with inline detail, the points
+ * breakdown, charts, the activity log and settings panels.
+ *
+ * Polaris v2 web components keep their design tokens inside their shadow roots, so
+ * `--p-*` variables are not available to light-DOM CSS. The app therefore defines its
+ * own small token set below, with values taken from the Polaris admin palette, and
+ * every rule uses these names; nothing else in this file is a raw colour.
  */
+:root {
+  /* Text */
+  --dp-text: #303030;
+  --dp-subdued: #616161;
+  --dp-link: #005bd3;
+  /* Surfaces and lines */
+  --dp-surface: #fff;
+  --dp-surface-subdued: #f7f7f7;
+  --dp-fill-muted: #f1f1f1;
+  --dp-line: #ebebeb;
+  --dp-border: #e3e3e3;
+  --dp-border-strong: #b5b5b5;
+  --dp-dot: #8a8a8a;
+  --dp-focus: #005bd3;
+  /* Fills that carry white text: each is at least 4.5:1 against white (WCAG AA). */
+  --dp-ink: #303030;
+  --dp-info: #2c6ecb;
+  --dp-critical: #c70a24;
+  /* The one data hue (charts, points bars), validated for contrast on white. */
+  --dp-series: #2c6ecb;
+  /* Status tints and their text */
+  --dp-critical-text: #8e0b21;
+  --dp-critical-border: #e51c00;
+  --dp-critical-surface: #fee9e8;
+  --dp-critical-tint: #fed3d1;
+  --dp-caution-border: #ffb800;
+  --dp-warning-tint: #ffe1b3;
+  --dp-warning-text: #5e4200;
+  --dp-success-tint: #d4f5dc;
+  --dp-success-text: #014b40;
+  --dp-shadow-popover: 0 4px 12px rgb(26 26 26 / 12%), 0 0 0 1px rgb(26 26 26 / 6%);
+  --dp-space: 16px;
+}
+
 body {
   margin: 0;
 }
@@ -10,8 +50,8 @@ body {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: var(--p-color-bg-surface, #fff);
-  border-block-end: 1px solid var(--p-color-border, #e3e3e3);
+  background: var(--dp-surface);
+  border-block-end: 1px solid var(--dp-border);
 }
 
 .dp-preview-toasts {
@@ -33,11 +73,6 @@ body {
  */
 .dp-cal {
   --dp-name: 176px;
-  --dp-ink: var(--p-color-bg-fill-brand, #303030);
-  --dp-info: var(--p-color-bg-fill-info, #4a90e2);
-  --dp-critical: var(--p-color-bg-fill-critical, #e22c38);
-  --dp-line: var(--p-color-border-secondary, #ebebeb);
-  --dp-subdued: var(--p-color-text-secondary, #616161);
   position: relative;
   container-type: inline-size;
   font-variant-numeric: tabular-nums;
@@ -110,7 +145,7 @@ body {
   overflow: hidden;
   font-size: 12px;
   font-weight: 550;
-  color: #fff;
+  color: var(--dp-surface);
   text-decoration: none;
   white-space: nowrap;
   background: var(--dp-ink);
@@ -124,7 +159,7 @@ body {
 }
 
 .dp-cal__bar:focus-visible {
-  outline: 2px solid var(--p-color-border-focus, #005bd3);
+  outline: 2px solid var(--dp-focus);
   outline-offset: 2px;
 }
 
@@ -133,9 +168,9 @@ body {
 }
 
 .dp-cal__bar[data-status='draft'] {
-  background: var(--p-color-bg-surface-secondary, #f1f1f1);
+  background: var(--dp-fill-muted);
   color: var(--dp-subdued);
-  border: 1px dashed #b5b5b5;
+  border: 1px dashed var(--dp-border-strong);
 }
 
 .dp-cal__bar[data-clip-start] {
@@ -158,7 +193,7 @@ body {
   padding-inline: 7px;
   border-radius: 10px;
   background: var(--dp-critical);
-  color: #fff;
+  color: var(--dp-surface);
   font-weight: 650;
   flex: none;
 }
@@ -189,7 +224,7 @@ body {
   font-size: 12px;
   line-height: 16px;
   font-weight: 650;
-  color: #c70a24;
+  color: var(--dp-critical);
 }
 
 /* Narrow iframe (or the admin mobile app): names sit above their bars. */
@@ -247,7 +282,7 @@ body {
 .dp-sets th {
   font-size: 11px;
   font-weight: 550;
-  color: var(--p-color-text-secondary, #616161);
+  color: var(--dp-subdued);
   text-align: center;
 }
 
@@ -266,23 +301,27 @@ body {
 }
 
 .dp-sets td[data-state='ok'] {
-  background: var(--p-color-bg-fill-success-secondary, #d4f5dc);
-  color: #014b40;
+  background: var(--dp-success-tint);
+  color: var(--dp-success-text);
 }
 
 .dp-sets td[data-state='low'] {
-  background: var(--p-color-bg-fill-warning-secondary, #ffe1b3);
-  color: #5e4200;
+  background: var(--dp-warning-tint);
+  color: var(--dp-warning-text);
 }
 
 .dp-sets td[data-state='out'] {
-  background: var(--p-color-bg-fill-critical-secondary, #fed3d1);
-  color: #8e0b21;
+  background: var(--dp-critical-tint);
+  color: var(--dp-critical-text);
 }
 
 .dp-sets td[data-state='missing'] {
-  background: repeating-linear-gradient(-45deg, #f1f1f1 0 4px, #e3e3e3 4px 8px);
-  color: #616161;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--dp-fill-muted) 0 4px,
+    var(--dp-border) 4px 8px
+  );
+  color: var(--dp-subdued);
 }
 
 /* Plain list rows with Polaris-style separators (alert list). */
@@ -298,7 +337,7 @@ body {
   align-items: start;
   gap: 12px;
   padding-block: 12px;
-  border-block-start: 1px solid var(--p-color-border-secondary, #ebebeb);
+  border-block-start: 1px solid var(--dp-line);
 }
 
 .dp-list__item:first-child {
@@ -326,7 +365,7 @@ body {
 .dp-split {
   display: grid;
   grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-  gap: var(--p-space-400, 16px);
+  gap: var(--dp-space);
   align-items: start;
 }
 
@@ -344,7 +383,7 @@ body {
 .dp-set-cards {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--p-space-400, 16px);
+  gap: var(--dp-space);
   align-items: start;
 }
 
@@ -356,7 +395,7 @@ body {
 
 .dp-slot__count {
   font-variant-numeric: tabular-nums;
-  color: var(--p-color-text-secondary, #616161);
+  color: var(--dp-subdued);
   padding-inline-end: 8px;
 }
 
@@ -366,7 +405,7 @@ body {
   align-items: start;
   gap: 8px;
   padding-block: 10px;
-  border-block-start: 1px solid var(--p-color-border-secondary, #ebebeb);
+  border-block-start: 1px solid var(--dp-line);
 }
 
 .dp-slot:first-child {
@@ -441,7 +480,7 @@ body {
   grid-template-columns: 112px minmax(0, 1fr);
   gap: 12px;
   padding-block: 12px;
-  border-block-start: 1px solid var(--p-color-border-secondary, #ebebeb);
+  border-block-start: 1px solid var(--dp-line);
 }
 
 .dp-lane:first-child {
@@ -470,7 +509,7 @@ body {
 }
 
 .dp-item[data-error] {
-  background: var(--p-color-bg-surface-critical, #fee9e8);
+  background: var(--dp-critical-surface);
 }
 
 .dp-item__preorder {
@@ -526,7 +565,7 @@ body {
 
 .dp-overview dt {
   font-size: 12px;
-  color: var(--p-color-text-secondary, #616161);
+  color: var(--dp-subdued);
   margin-block-end: 4px;
 }
 
@@ -542,7 +581,7 @@ body {
 .dp-overview__sub {
   display: block;
   font-weight: 450;
-  color: var(--p-color-text-secondary, #616161);
+  color: var(--dp-subdued);
 }
 
 .dp-overview__notes {
@@ -550,7 +589,7 @@ body {
   gap: 4px;
   margin-block-start: 16px;
   padding-block-start: 16px;
-  border-block-start: 1px solid var(--p-color-border-secondary, #ebebeb);
+  border-block-start: 1px solid var(--dp-line);
 }
 
 /* Items table: Polaris index-table look; a row opens into its breakdown. */
@@ -571,15 +610,15 @@ body {
   padding: 8px 16px;
   text-align: start;
   vertical-align: top;
-  border-block-start: 1px solid var(--p-color-border-secondary, #ebebeb);
+  border-block-start: 1px solid var(--dp-line);
 }
 
 .dp-items thead th {
   padding-block: 6px;
   font-size: 12px;
   font-weight: 550;
-  color: var(--p-color-text-secondary, #616161);
-  background: var(--p-color-bg-surface-secondary, #f7f7f7);
+  color: var(--dp-subdued);
+  background: var(--dp-surface-subdued);
   white-space: nowrap;
 }
 
@@ -593,7 +632,7 @@ body {
 }
 
 .dp-items__row[data-open] > * {
-  background: var(--p-color-bg-surface-secondary, #f7f7f7);
+  background: var(--dp-surface-subdued);
 }
 
 .dp-items__toggle {
@@ -617,7 +656,7 @@ body {
 }
 
 .dp-items__toggle:focus-visible {
-  outline: 2px solid var(--p-color-border-focus, #005bd3);
+  outline: 2px solid var(--dp-focus);
   outline-offset: 1px;
 }
 
@@ -660,7 +699,7 @@ body {
   display: grid;
   gap: 16px;
   padding: 12px 16px 20px;
-  background: var(--p-color-bg-surface-secondary, #f7f7f7);
+  background: var(--dp-surface-subdued);
 }
 
 /* Points breakdown: factor rows beside the score summary. */
@@ -693,14 +732,40 @@ body {
 .dp-points__track {
   block-size: 8px;
   border-radius: 4px;
-  background: #e3e3e3;
+  background: var(--dp-border);
   overflow: hidden;
 }
 
 .dp-points__fill {
   block-size: 100%;
   border-radius: 4px;
-  background: #2c6ecb;
+  background: var(--dp-series);
+  /* Fills grow from the start of their track as a breakdown opens, a short stagger
+     down the list; transform only, so it costs no layout. */
+  transform-origin: left center;
+  animation: dp-points-fill 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.dp-points__row:nth-child(2) .dp-points__fill {
+  animation-delay: 30ms;
+}
+
+.dp-points__row:nth-child(3) .dp-points__fill {
+  animation-delay: 60ms;
+}
+
+.dp-points__row:nth-child(4) .dp-points__fill {
+  animation-delay: 90ms;
+}
+
+.dp-points__row:nth-child(5) .dp-points__fill {
+  animation-delay: 120ms;
+}
+
+@keyframes dp-points-fill {
+  from {
+    transform: scaleX(0);
+  }
 }
 
 .dp-points__value {
@@ -715,8 +780,8 @@ body {
   gap: 6px;
   padding: 12px 16px;
   border-radius: 12px;
-  background: var(--p-color-bg-surface, #fff);
-  box-shadow: 0 0 0 1px var(--p-color-border-secondary, #ebebeb);
+  background: var(--dp-surface);
+  box-shadow: 0 0 0 1px var(--dp-line);
 }
 
 .dp-points__score {
@@ -728,7 +793,7 @@ body {
   & span {
     font-size: 13px;
     font-weight: 450;
-    color: var(--p-color-text-secondary, #616161);
+    color: var(--dp-subdued);
   }
 }
 
@@ -749,8 +814,8 @@ body {
   margin: 0;
   padding: 12px 16px 8px;
   border-radius: 12px;
-  background: var(--p-color-bg-surface, #fff);
-  box-shadow: 0 0 0 1px var(--p-color-border-secondary, #ebebeb);
+  background: var(--dp-surface);
+  box-shadow: 0 0 0 1px var(--dp-line);
 }
 
 .dp-chart__caption {
@@ -775,12 +840,10 @@ body {
 .dp-chart__tip {
   padding: 6px 10px;
   border-radius: 8px;
-  background: #fff;
-  box-shadow:
-    0 4px 12px rgba(26, 26, 26, 0.12),
-    0 0 0 1px rgba(26, 26, 26, 0.06);
+  background: var(--dp-surface);
+  box-shadow: var(--dp-shadow-popover);
   font-size: 12px;
-  color: #303030;
+  color: var(--dp-text);
   font-variant-numeric: tabular-nums;
 }
 
@@ -826,7 +889,7 @@ body {
   inset-block: 14px 0;
   inset-inline-start: 5px;
   inline-size: 2px;
-  background: var(--p-color-border-secondary, #ebebeb);
+  background: var(--dp-line);
 }
 
 .dp-timeline__dot {
@@ -834,7 +897,7 @@ body {
   block-size: 8px;
   margin: 5px 2px 0;
   border-radius: 50%;
-  background: #8a8a8a;
+  background: var(--dp-dot);
 }
 
 .dp-timeline__body {
@@ -845,6 +908,11 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .dp-items__chevron {
     transition: none;
+  }
+
+  /* The bars still show their final fill; only the growth is skipped. */
+  .dp-points__fill {
+    animation: none;
   }
 }
 
@@ -864,7 +932,7 @@ body {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px 16px;
     padding: 12px 16px;
-    border-block-start: 1px solid var(--p-color-border-secondary, #ebebeb);
+    border-block-start: 1px solid var(--dp-line);
   }
 
   .dp-items__row > th,
@@ -881,7 +949,7 @@ body {
 
   .dp-items__row[data-open],
   .dp-items__row[data-open] > * {
-    background: var(--p-color-bg-surface-secondary, #f7f7f7);
+    background: var(--dp-surface-subdued);
   }
 
   .dp-items .dp-items__row > td.dp-num {
@@ -892,7 +960,7 @@ body {
     content: attr(data-label);
     display: block;
     font-size: 12px;
-    color: var(--p-color-text-secondary, #616161);
+    color: var(--dp-subdued);
   }
 
   .dp-items__panel-row,
@@ -914,7 +982,7 @@ body {
   grid-template-columns: 72px minmax(0, 1fr);
   gap: 12px;
   padding-block: 12px;
-  border-block-start: 1px solid var(--p-color-border-secondary, #ebebeb);
+  border-block-start: 1px solid var(--dp-line);
 }
 
 .dp-log__entry:first-child {
@@ -924,7 +992,7 @@ body {
 
 .dp-log__time {
   font-size: 13px;
-  color: var(--p-color-text-secondary, #616161);
+  color: var(--dp-subdued);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -949,13 +1017,13 @@ body {
 
 .dp-log__details > summary {
   inline-size: fit-content;
-  color: var(--p-color-text-link, #005bd3);
+  color: var(--dp-link);
   cursor: pointer;
   border-radius: 4px;
 }
 
 .dp-log__details > summary:focus-visible {
-  outline: 2px solid var(--p-color-border-focus, #005bd3);
+  outline: 2px solid var(--dp-focus);
   outline-offset: 2px;
 }
 
@@ -982,26 +1050,26 @@ body {
   padding: 6px 12px 6px 0;
   text-align: start;
   vertical-align: top;
-  border-block-start: 1px solid var(--p-color-border-secondary, #ebebeb);
+  border-block-start: 1px solid var(--dp-line);
 }
 
 .dp-diff thead th {
   border-block-start: 0;
   font-size: 12px;
   font-weight: 550;
-  color: var(--p-color-text-secondary, #616161);
+  color: var(--dp-subdued);
 }
 
 .dp-diff tbody th {
   font-weight: 450;
-  color: var(--p-color-text-secondary, #616161);
+  color: var(--dp-subdued);
   inline-size: 34%;
 }
 
 .dp-diff__before {
-  color: var(--p-color-text-secondary, #616161);
+  color: var(--dp-subdued);
   text-decoration: line-through;
-  text-decoration-color: #b5b5b5;
+  text-decoration-color: var(--dp-border-strong);
 }
 
 @media (max-width: 520px) {
@@ -1041,7 +1109,7 @@ body {
   align-items: center;
   gap: 16px;
   padding-block: 10px;
-  border-block-start: 1px solid var(--p-color-border-secondary, #ebebeb);
+  border-block-start: 1px solid var(--dp-line);
 }
 
 .dp-weights__row:first-child {
@@ -1054,7 +1122,7 @@ body {
 }
 
 .dp-weights__total {
-  border-block-start-color: #b5b5b5;
+  border-block-start-color: var(--dp-border-strong);
 }
 
 .dp-weights__sum {
@@ -1066,12 +1134,12 @@ body {
   & span {
     font-size: 13px;
     font-weight: 450;
-    color: var(--p-color-text-secondary, #616161);
+    color: var(--dp-subdued);
   }
 }
 
 .dp-weights__total[data-error] .dp-weights__sum {
-  color: var(--p-color-text-critical, #8e0b21);
+  color: var(--dp-critical-text);
 }
 
 @media (max-width: 520px) {
@@ -1086,7 +1154,7 @@ body {
   gap: 12px;
   padding: 12px 16px;
   border-radius: 12px;
-  background: var(--p-color-bg-surface-secondary, #f7f7f7);
+  background: var(--dp-surface-subdued);
 }
 
 .dp-bonus__head {
@@ -1106,7 +1174,7 @@ body {
 
 .dp-bonus__grid dt {
   font-size: 12px;
-  color: var(--p-color-text-secondary, #616161);
+  color: var(--dp-subdued);
   margin-block-end: 4px;
 }
 
@@ -1119,7 +1187,7 @@ body {
 .dp-bonus__sub {
   display: block;
   font-weight: 450;
-  color: var(--p-color-text-secondary, #616161);
+  color: var(--dp-subdued);
 }
 
 .dp-bonus__discounts {
@@ -1140,9 +1208,9 @@ body {
 
 .dp-bonus__issues li {
   padding-inline-start: 10px;
-  border-inline-start: 3px solid var(--p-color-border-critical, #e51c00);
+  border-inline-start: 3px solid var(--dp-critical-border);
 }
 
 .dp-bonus__issues li[data-severity='warning'] {
-  border-inline-start-color: var(--p-color-border-caution, #ffb800);
+  border-inline-start-color: var(--dp-caution-border);
 }

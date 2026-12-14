@@ -24,6 +24,8 @@ import { useItemHistory } from '../lib/queries';
  */
 type TipProps = TooltipContentProps<TooltipValueType, string | number>;
 
+// Recharts writes these as SVG attributes, where var() isn't dependable, so they are
+// literal copies of --dp-series, --dp-subdued and --dp-line in styles.css.
 const SERIES = '#2c6ecb';
 const INK_SUBDUED = '#616161';
 const GRID = '#ebebeb';

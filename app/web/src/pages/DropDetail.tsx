@@ -25,7 +25,12 @@ export function DropDetail() {
   const id = Number(useParams().id);
   const query = useDrop(id);
   return (
-    <QueryBoundary query={query} loadingLabel="Loading drop">
+    <QueryBoundary
+      query={query}
+      loadingLabel="Loading drop"
+      page="Drop"
+      back={{ href: '/drops', label: 'Back to drops' }}
+    >
       {(drop) => <DropDetailPage drop={drop} updatedAt={query.dataUpdatedAt} />}
     </QueryBoundary>
   );

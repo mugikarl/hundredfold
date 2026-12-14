@@ -32,7 +32,7 @@ import {
 export function Settings() {
   const query = useSettings();
   return (
-    <QueryBoundary query={query} loadingLabel="Loading settings">
+    <QueryBoundary query={query} loadingLabel="Loading settings" page="Settings">
       {(saved) => <SettingsPage key={saved.updatedAt} saved={saved} />}
     </QueryBoundary>
   );

@@ -12,8 +12,24 @@ export function PageLoading({ label = 'Loading' }: { label?: string }) {
   );
 }
 
-/** Errors say what happened and offer the one useful action: try again. */
-export function PageError({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
+export interface BackLink {
+  href: string;
+  label: string;
+}
+
+/**
+ * Errors say what happened and offer the useful action: try again when it might work,
+ * or a way back when the thing asked for doesn't exist.
+ */
+export function PageError({
+  error,
+  onRetry,
+  back,
+}: {
+  error: unknown;
+  onRetry?: () => void;
+  back?: BackLink;
+}) {
   const message =
     error instanceof ApiError ? error.message : 'Something went wrong while loading this page.';
   const notFound = error instanceof ApiError && error.code === 'NOT_FOUND';
@@ -28,6 +44,11 @@ export function PageError({ error, onRetry }: { error: unknown; onRetry?: () => 
           Try again
         </s-button>
       ) : null}
+      {back ? (
+        <s-button slot="secondary-actions" href={back.href}>
+          {back.label}
+        </s-button>
+      ) : null}
     </s-banner>
   );
 }
@@ -36,13 +57,29 @@ export function PageError({ error, onRetry }: { error: unknown; onRetry?: () => 
 export function QueryBoundary<T>({
   query,
   loadingLabel,
+  page,
+  back,
   children,
 }: {
   query: { data: T | undefined; error: unknown; isPending: boolean; refetch: () => unknown };
   loadingLabel?: string;
+  /**
+   * For screens whose <s-page> heading comes from the data: loading and error states
+   * get a page with this heading, so the frame and header don't jump or go missing.
+   */
+  page?: string;
+  back?: BackLink;
   children: (data: T) => ReactNode;
 }) {
   if (query.data !== undefined) return <>{children(query.data)}</>;
-  if (query.isPending) return <PageLoading {...(loadingLabel ? { label: loadingLabel } : {})} />;
-  return <PageError error={query.error} onRetry={() => void query.refetch()} />;
+  const state = query.isPending ? (
+    <PageLoading {...(loadingLabel ? { label: loadingLabel } : {})} />
+  ) : (
+    <PageError
+      error={query.error}
+      onRetry={() => void query.refetch()}
+      {...(back ? { back } : {})}
+    />
+  );
+  return page ? <s-page heading={page}>{state}</s-page> : state;
 }
