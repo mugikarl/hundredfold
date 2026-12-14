@@ -6,6 +6,8 @@ Why things are the way they are, for both parts. Setup is in the [README](README
 
 ## Part 1: the theme
 
+**Store concept.** Hundredfold is the official merch shop for a fictional 2D pixel-art medieval RPG about climbing a 100-floor tower. The shop is built from the game's systems: floor tiers, loot tables, an inventory for a cart, and the Armory with its class set bonuses.
+
 - **Written from scratch, not a Dawn fork.** Liquid, plain CSS and vanilla JS custom elements loaded with `defer`, no build step. Every shopping path (product form, cart, Armory loadout) is a real form that works without JavaScript; JS upgrades it to the AJAX Cart API.
 - **The store's systems are the game's systems.** Floor tiers are collections, rarity drives the card frames, the cart is an inventory, the Armory is an equipment screen. Plain labels ("Add to cart") always sit next to the lore.
 - **Set bonus counts units, not distinct pieces.** Four items of one class unlock 15% off, so three of one hoodie plus a beanie count. That is exactly what Shopify's automatic discounts can express (a minimum quantity in a collection), so the theme's meters and the checkout total always agree. Requiring four _different_ pieces needs a Discount Function; we chose matching numbers over a stricter rule.
@@ -114,6 +116,28 @@ mysql2 returns `DATETIME` as strings, which `new Date()` reads as local time. Th
 ### UX decisions picked on decision pages
 
 Four layout choices were presented as options on Impeccable decision pages and I picked one each, rather than the AI assuming: the dashboard leads with the **drop calendar**; the score breakdown shows **points**; set health uses **class cards**; the drop form groups items into **Armory slots**.
+
+---
+
+## Tradeoffs
+
+The detail is in the linked sections; this is the list in one place.
+
+- **In-process cron, not a job queue.** Gave up horizontal scaling and per-shop retries, because one server and a handful of shops don't need queue infrastructure. ([Recompute](#recompute-in-process-cron-not-a-queue))
+- **Polaris web components, not a custom UI kit.** Gave up design freedom (and hit some v2 quirks), because native look in the admin and the supported App Home path matter more. ([Stack choices](#stack-choices))
+- **Catalog and stock snapshots, not live Admin API reads.** Gave up always-fresh data and took on keeping a copy in sync, because scores need history Shopify doesn't keep, and pages stay fast without spending rate limit. ([Data](#data-snapshots-not-live-reads))
+- **Hand-written OAuth code grant, not Shopify-managed install with token exchange.** Gave up the simpler managed flow (and needed `use_legacy_install_flow`), because owning the flow keeps every install check (HMAC, state, shop domain) in this repo and under test. ([Auth](#auth-and-embedding))
+- **Per-unit set bonus with automatic discounts, not a Discount Function for distinct pieces.** Gave up the stricter "four different pieces" rule, because then the theme's meters and the checkout total always agree. ([Part 1](#part-1-the-theme))
+- **Synthetic seed data, not a live store's history.** Gave up real demand signals, because a new dev store has no sales; the seed is fixed, marked and replaceable so it never passes as real. ([Seed](#the-seed-is-synthetic-and-marked))
+
+## What I'd improve with more time
+
+- A real job queue with one recompute job per shop, replacing the in-process cron.
+- A Discount Function, so a set bonus requires four distinct pieces, with the theme and the app's set-bonus check updated to match.
+- Multi-location inventory: snapshots keep only a variant's total, so stock and alerts can't be broken down by location.
+- End-to-end tests against a live dev store, plus CI that runs the integration suite on every push (there is no CI today).
+- Alert notifications by email or Shopify Flow; today alerts appear only inside the app.
+- Restock suggestions that learn from past drops; today they use only the current drop's velocity.
 
 ---
 
