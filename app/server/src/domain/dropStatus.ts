@@ -1,5 +1,10 @@
 import { canTransition, allowedTransitions, type DropStatus } from '@drop-planner/shared';
 
+const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** "an ended", "a live": every status reads right after its article. */
+const withArticle = (status: DropStatus) => `${/^[aeiou]/.test(status) ? 'an' : 'a'} ${status}`;
+
 /** Thrown for a status change the state machine does not allow. Mapped to HTTP 409. */
 export class InvalidTransitionError extends Error {
   constructor(
@@ -10,10 +15,10 @@ export class InvalidTransitionError extends Error {
     super(
       from === to
         ? `Drop is already ${from}.`
-        : `Cannot move a ${from} drop to ${to}. ` +
+        : `Cannot move ${withArticle(from)} drop to ${to}. ` +
             (allowed.length > 0
               ? `Allowed next: ${allowed.join(', ')}.`
-              : `A ${from} drop is final.`),
+              : `${capitalize(withArticle(from))} drop is final.`),
     );
     this.name = 'InvalidTransitionError';
   }

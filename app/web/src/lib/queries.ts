@@ -133,11 +133,15 @@ export function useUpdateDrop(id: number) {
   });
 }
 
+/**
+ * Refetches after a refusal too: a 409 usually means this screen was stale (someone
+ * else ended or cancelled the drop), so it should show the real status and actions.
+ */
 export function useTransitionDrop(id: number) {
   const invalidate = useInvalidate();
   return useMutation({
     mutationFn: (to: DropStatus) => endpoints.transitionDrop(id, to),
-    onSuccess: () => invalidate(DERIVED),
+    onSettled: () => invalidate(DERIVED),
   });
 }
 

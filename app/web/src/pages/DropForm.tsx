@@ -172,6 +172,7 @@ function DropFormPage({ initial, drop }: { initial: DropFormState; drop: DropDet
             <div className="dp-form-grid">
               <s-text-field
                 label="Name"
+                required
                 value={form.name}
                 error={errors.name}
                 placeholder="e.g. Winter Solstice Drop"
@@ -179,9 +180,10 @@ function DropFormPage({ initial, drop }: { initial: DropFormState; drop: DropDet
               />
               <s-text-field
                 label="In-game event"
+                required
                 value={form.eventName}
                 error={errors.eventName}
-                details="The patch or event this drop ties into."
+                details="Required: the patch or event this drop ties into."
                 onInput={(event) => set({ eventName: valueOf(event) })}
               />
               <s-select

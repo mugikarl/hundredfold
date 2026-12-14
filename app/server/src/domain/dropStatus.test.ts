@@ -32,7 +32,10 @@ describe('assertTransition', () => {
     expect(() => assertTransition('draft', 'live')).toThrow(
       'Cannot move a draft drop to live. Allowed next: scheduled, cancelled.',
     );
-    expect(() => assertTransition('ended', 'live')).toThrow('A ended drop is final.');
+    expect(() => assertTransition('ended', 'cancelled')).toThrow(
+      'Cannot move an ended drop to cancelled. An ended drop is final.',
+    );
+    expect(() => assertTransition('cancelled', 'live')).toThrow('A cancelled drop is final.');
     expect(() => assertTransition('live', 'live')).toThrow('Drop is already live.');
   });
 });

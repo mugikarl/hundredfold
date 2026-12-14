@@ -232,7 +232,7 @@ describe('status machine (server-enforced)', () => {
     expect(res.status).toBe(409);
     expect(error(res)).toMatchObject({
       code: 'INVALID_TRANSITION',
-      message: 'Cannot move a ended drop to live. A ended drop is final.',
+      message: 'Cannot move an ended drop to live. An ended drop is final.',
     });
   });
 
