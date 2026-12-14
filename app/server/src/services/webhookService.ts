@@ -4,7 +4,6 @@ import { forShop } from '../db/scoped';
 import { DrizzleSessionStorage } from '../db/sessionStorage';
 import { shopsRepository } from '../db/shops';
 import type { AppContext } from '../lib/context';
-import { AppError } from '../lib/errors';
 import { WEBHOOK_HANDLERS } from '../webhooks';
 import type { WebhookMeta } from '../webhooks/types';
 
@@ -15,7 +14,8 @@ class AlreadyProcessed extends Error {}
 /**
  * Processes one verified webhook exactly once.
  *
- *   1. pick the handler by topic; validate the payload (only the fields we use)
+ *   1. pick the handler by topic; validate the payload (only the fields we use).
+ *      A body that isn't JSON or doesn't match is logged and ignored (200), never recorded
  *   2. find the shop; skip shops we do not know, and non-lifecycle topics for
  *      uninstalled shops
  *   3. cheap duplicate check (most retries stop here, before any Admin API call)
@@ -32,13 +32,23 @@ export async function processWebhook(
   const handler = WEBHOOK_HANDLERS[meta.topic];
   if (!handler) return 'ignored';
 
+  // A signed delivery we can't read is acknowledged, not rejected: a 4xx makes Shopify
+  // retry it and eventually delete the subscription. Logged without the body.
+  const logMeta = { topic: meta.topic, shop: meta.shopDomain, webhookId: meta.webhookId };
   let parsedJson: unknown;
   try {
     parsedJson = JSON.parse(rawBody.toString('utf8'));
   } catch {
-    throw new AppError('VALIDATION_FAILED', 'Webhook body is not JSON.');
+    ctx.logger.warn(logMeta, 'webhook: body is not JSON; ignored');
+    return 'ignored';
   }
-  const payload = handler.schema.parse(parsedJson);
+  const parsed = handler.schema.safeParse(parsedJson);
+  if (!parsed.success) {
+    const issues = parsed.error.issues.map(({ path, code, message }) => ({ path, code, message }));
+    ctx.logger.warn({ ...logMeta, issues }, 'webhook: unexpected payload shape; ignored');
+    return 'ignored';
+  }
+  const payload = parsed.data;
 
   const shop = await ctx.shops.findByDomain(meta.shopDomain);
   if (!shop || (shop.uninstalledAt && !handler.allowUninstalled)) return 'ignored';

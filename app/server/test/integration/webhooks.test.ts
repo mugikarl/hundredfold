@@ -82,6 +82,31 @@ describe('webhook signature and envelope', () => {
     expect(unknownShop.body).toEqual({ data: { outcome: 'ignored' } });
   });
 
+  it('acknowledges a signed payload of an unexpected shape as ignored and records nothing', async () => {
+    const res = await deliver(harness.app, {
+      topic: 'orders/create',
+      shop: SHOP,
+      payload: { ...order(4, [['ironjaw-plush', 'Default Title', 1]]), line_items: 'not-a-list' },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ data: { outcome: 'ignored' } });
+    expect(await salesRows()).toEqual([]);
+    expect(await getDb().select().from(schema.processedWebhooks)).toEqual([]);
+  });
+
+  it('acknowledges a signed body that is not JSON as ignored and records nothing', async () => {
+    const res = await deliver(harness.app, {
+      topic: 'orders/create',
+      shop: SHOP,
+      payload: undefined,
+      body: '{not json',
+    });
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ data: { outcome: 'ignored' } });
+    expect(await salesRows()).toEqual([]);
+    expect(await getDb().select().from(schema.processedWebhooks)).toEqual([]);
+  });
+
   it('400s when Shopify headers are missing', async () => {
     const res = await deliver(harness.app, {
       topic: 'orders/create',

@@ -38,5 +38,5 @@ export default defineConfig({
       '/api': { target: backendTarget, changeOrigin: false },
     },
   },
-  build: { outDir: 'dist', sourcemap: true },
+  build: { outDir: 'dist', sourcemap: 'hidden' },
 });

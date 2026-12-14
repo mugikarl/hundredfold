@@ -7,12 +7,22 @@ export function signWebhook(body: string, secret = TEST_API_SECRET): string {
   return createHmac('sha256', secret).update(body).digest('base64');
 }
 
-/** Delivers a webhook the way Shopify does: raw JSON body, signed, with topic headers. */
+/**
+ * Delivers a webhook the way Shopify does: raw JSON body, signed, with topic headers.
+ * `body` overrides the serialized payload (to send bytes that aren't JSON).
+ */
 export function deliver(
   app: Express,
-  options: { topic: string; shop: string; payload: unknown; webhookId?: string; secret?: string },
+  options: {
+    topic: string;
+    shop: string;
+    payload: unknown;
+    body?: string;
+    webhookId?: string;
+    secret?: string;
+  },
 ) {
-  const body = JSON.stringify(options.payload);
+  const body = options.body ?? JSON.stringify(options.payload);
   return request(app)
     .post(`/api/webhooks/${options.topic.replace('/', '-')}`)
     .set('Content-Type', 'application/json')

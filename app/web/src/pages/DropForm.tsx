@@ -258,6 +258,7 @@ function DateTime({
     <div className="dp-datetime">
       <s-date-field
         label={`${label} date`}
+        required
         value={date}
         error={error}
         onChange={(event) => onDate(valueOf(event))}
