@@ -1,0 +1,38 @@
+{
+  "title": "Pick a layout for your Dashboard",
+  "question": "Decision 1 of 4: how should the dashboard be arranged? It's the screen the owner checks once or twice a day. All three use the same seeded data and the standard Shopify admin look; only the arrangement differs.",
+  "options": [
+    {
+      "id": "calendar",
+      "kind": "assigned",
+      "kicker": "THE ROLL",
+      "label": "Calendar first",
+      "thesis": "A 30-day drop calendar on top, with each drop's alert count right on its bar; alerts and class sets below.",
+      "viewport": "Gantt of the next 30 days with a Today line, then Needs attention (7 cols) beside the class-set grid (5 cols).",
+      "risk": "Time leads; the single most urgent alert sits a little lower than in the other two.",
+      "html": "/Users/karl/Desktop/Code/hundredfold/app/.impeccable/decision/dashboard-calendar.html"
+    },
+    {
+      "id": "drops",
+      "kind": "dealt",
+      "label": "Drop cards",
+      "thesis": "Each live drop gets its own card with time left, sold-vs-elapsed bars and its top items; store-wide problems show as one banner.",
+      "viewport": "Broken-set banner, two live-drop cards side by side, upcoming drops as slim cards.",
+      "risk": "Compares drops well, but problems are spread across cards rather than one list.",
+      "html": "/Users/karl/Desktop/Code/hundredfold/app/.impeccable/decision/dashboard-drops.html"
+    },
+    {
+      "id": "queues",
+      "kind": "dealt",
+      "label": "Two to-do lists",
+      "thesis": "The score's two jobs as two lists: Restock (what runs out, how many) and Push or rethink (what is selling too slowly).",
+      "viewport": "KPI strip, class-set status row, then Restock and Push-or-rethink lists side by side.",
+      "risk": "Action-first and fast to scan; the drop calendar drops below the fold.",
+      "html": "/Users/karl/Desktop/Code/hundredfold/app/.impeccable/decision/dashboard-queues.html"
+    }
+  ],
+  "reroll": true,
+  "steer": true,
+  "buildPath": { "value": "code" },
+  "followup": true
+}

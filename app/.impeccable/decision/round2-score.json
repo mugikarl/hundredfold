@@ -1,0 +1,40 @@
+{
+ "reroll": true,
+ "steer": true,
+ "buildPath": {
+  "value": "code"
+ },
+ "followup": true,
+ "title": "Pick how \u201cWhy this score?\u201d looks",
+ "question": "Decision 2 of 4: how should a demand score's five-factor breakdown appear on the drop page? Example: Vanguard Guild Hoodie / M scores 63.",
+ "options": [
+  {
+   "id": "points",
+   "kind": "assigned",
+   "label": "Points earned",
+   "thesis": "Each factor shows points earned out of points possible, with bars as wide as its weight; a side note says where the missing points are.",
+   "viewport": "Inline expansion under the item row: 5 factor rows (name, plain-words input, bar, \u201c25.5 of 30\u201d), score and missed-points note at right.",
+   "risk": "Taller expansion; needs a short explanation that bar width means weight.",
+   "html": "/Users/karl/Desktop/Code/hundredfold/app/.impeccable/decision/score-points.html",
+   "kicker": "THE ROLL"
+  },
+  {
+   "id": "bar",
+   "kind": "dealt",
+   "label": "One stacked bar",
+   "thesis": "The score as one bar split into five coloured pieces, with a legend underneath.",
+   "viewport": "Inline expansion: score, a single 100-wide stacked bar, a five-item colour legend.",
+   "risk": "Very compact, but needs five colours and hides each factor's raw input.",
+   "html": "/Users/karl/Desktop/Code/hundredfold/app/.impeccable/decision/score-bar.html"
+  },
+  {
+   "id": "table",
+   "kind": "dealt",
+   "label": "Side panel table",
+   "thesis": "A \u201cWhy this score?\u201d link opens a side panel with a small table: input, weight, strength, points.",
+   "viewport": "Item table stays put; a 470px side panel lists the factors as table rows with a total.",
+   "risk": "Most precise; reads more like a spreadsheet and covers part of the item list.",
+   "html": "/Users/karl/Desktop/Code/hundredfold/app/.impeccable/decision/score-table.html"
+  }
+ ]
+}

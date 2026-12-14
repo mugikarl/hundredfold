@@ -1,0 +1,40 @@
+{
+ "reroll": true,
+ "steer": true,
+ "buildPath": {
+  "value": "code"
+ },
+ "followup": true,
+ "title": "Pick a layout for Class set health",
+ "question": "Decision 3 of 4: how should set health (4 hero classes \u00d7 6 Armory slots) be shown? Real seeded stock: Chaplain broken, Warden at risk.",
+ "options": [
+  {
+   "id": "lanes",
+   "kind": "assigned",
+   "label": "Class lanes",
+   "thesis": "One row per class: a \u201cstocked vs needs 4\u201d meter, then six slot chips with item and stock, out-of-stock slots outlined in red.",
+   "viewport": "Four full-width lanes, each with status badge, six-pip meter and six coloured slot chips.",
+   "risk": "Item names get truncated at narrow widths.",
+   "html": "/Users/karl/Desktop/Code/hundredfold/app/.impeccable/decision/sets-lanes.html",
+   "kicker": "THE ROLL"
+  },
+  {
+   "id": "matrix",
+   "kind": "dealt",
+   "label": "Stock heat grid",
+   "thesis": "A class-by-slot table where each cell is coloured by stock and shows the count and item.",
+   "viewport": "4 \u00d7 6 table with big counts in tinted cells; status badge in the first column.",
+   "risk": "Most familiar and compact; the \u2018needs 4\u2019 rule isn't visible.",
+   "html": "/Users/karl/Desktop/Code/hundredfold/app/.impeccable/decision/sets-matrix.html"
+  },
+  {
+   "id": "cards",
+   "kind": "dealt",
+   "label": "Class cards",
+   "thesis": "Four cards side by side, each listing its six slots with stock badges.",
+   "viewport": "Four equal cards: class, status, \u201cn of 6 slots well stocked\u201d, six slot rows.",
+   "risk": "Easy to read per class; harder to compare one slot across classes.",
+   "html": "/Users/karl/Desktop/Code/hundredfold/app/.impeccable/decision/sets-cards.html"
+  }
+ ]
+}

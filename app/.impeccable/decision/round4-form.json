@@ -1,0 +1,40 @@
+{
+ "reroll": true,
+ "steer": true,
+ "buildPath": {
+  "value": "code"
+ },
+ "followup": false,
+ "title": "Pick a layout for the drop form's items",
+ "question": "Decision 4 of 4: how should a drop's items (stock cap, preorder on/off, preorder cap per variant) be edited? Shown: editing The Ashen Forge Update.",
+ "options": [
+  {
+   "id": "slots",
+   "kind": "assigned",
+   "label": "Grouped by slot",
+   "thesis": "Items sorted into the six Armory slots, with a banner saying whether the drop completes a class set.",
+   "viewport": "Details card, a set-completeness banner, then six slot rows with cap and preorder controls inline.",
+   "risk": "Guild-wide items without a slot need their own group; longer page.",
+   "html": "/Users/karl/Desktop/Code/hundredfold/app/.impeccable/decision/form-slots.html",
+   "kicker": "THE ROLL"
+  },
+  {
+   "id": "table",
+   "kind": "dealt",
+   "label": "Plain table",
+   "thesis": "One row per variant with stock cap, preorder switch and preorder cap columns; overlap errors appear on the row.",
+   "viewport": "Details card, then an items table with inline inputs; the conflicting row is outlined with the reason.",
+   "risk": "Fastest to edit and the most familiar; says nothing about sets.",
+   "html": "/Users/karl/Desktop/Code/hundredfold/app/.impeccable/decision/form-table.html"
+  },
+  {
+   "id": "products",
+   "kind": "dealt",
+   "label": "Grouped by product",
+   "thesis": "Each product is a block with its image and one preorder switch; its variants sit underneath with their own caps.",
+   "viewport": "Details card, then product blocks with nested variant rows.",
+   "risk": "Matches Shopify's product thinking; preorder can't differ per variant.",
+   "html": "/Users/karl/Desktop/Code/hundredfold/app/.impeccable/decision/form-products.html"
+  }
+ ]
+}
