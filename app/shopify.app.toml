@@ -1,7 +1,7 @@
 # Drop Planner app configuration.
 # `shopify app config link` fills client_id from the Dev Dashboard app; `shopify app dev`
 # rewrites application_url and redirect_urls to the tunnel on each run.
-client_id = ""
+client_id = "15146c28768efbef669c366c4ba028dc"
 name = "Drop Planner"
 application_url = "https://example.com"
 embedded = true
