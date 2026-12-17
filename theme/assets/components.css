@@ -211,3 +211,5 @@ label.bag-grid__slot:has(.bag-grid__placeholder)::before,
 /* ---------- Progressive enhancement switches ---------- */
 .js .no-js-only { display: none !important; }
 .no-js .js-only { display: none !important; }
+
+.floor-progress__flavor { display: block; font-size: var(--fs-xs); color: var(--c-text-muted); }

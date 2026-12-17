@@ -12,18 +12,11 @@
     "hero": {
       "type": "spire-hero",
       "blocks": {
-        "m1": {
-          "type": "menu_item",
-          "settings": {
-            "label": "Browse the loot",
-            "primary": true,
-            "link": "shopify://collections/all"
-          }
-        },
         "m2": {
           "type": "menu_item",
           "settings": {
             "label": "Choose your class",
+            "primary": true,
             "link": "/#classes"
           }
         },
@@ -34,17 +27,10 @@
             "link": "/#floors"
           }
         },
-        "m4": {
-          "type": "menu_item",
-          "settings": {
-            "label": "Enter the Armory",
-            "link": "shopify://pages/the-armory"
-          }
-        },
         "m5": {
           "type": "menu_item",
           "settings": {
-            "label": "Inventory",
+            "label": "Cart",
             "show_cart_count": true,
             "link": "/cart"
           }
@@ -86,10 +72,8 @@
         }
       },
       "block_order": [
-        "m1",
         "m2",
         "m3",
-        "m4",
         "m5",
         "t1",
         "t2",
@@ -99,7 +83,8 @@
       ],
       "settings": {
         "heading": "Hundred|fold",
-        "subtext": "Official merch of the Climbers' Guild"
+        "subtext": "Official merch of the Climbers' Guild",
+        "intro": "Hoodies, plushes and collectibles from the world of Hundredfold, a pixel RPG."
       }
     },
     "quests": {
@@ -137,8 +122,9 @@
         "chaplain"
       ],
       "settings": {
-        "title": "Guild bounties",
-        "subtitle": "Pinned by the Quartermaster. Gear up as one class and the Guild pays you back."
+        "eyebrow": "Guild bounties",
+        "title": "Set deals",
+        "subtitle": "Buy [count] pieces from one class and get [percent]% off those pieces."
       }
     },
     "classes": {
@@ -252,7 +238,7 @@
             "version": "v1.4.0",
             "date": "Dec 2026",
             "title": "The Ashen Forge update",
-            "changes": "+ Added: Forgeguard Cape\n+ Added: Anvil Oath Keychain\n+ Added: Ironjaw Plush (Floor 75 guardian)\n~ Changed: Floor Progress now shows your climb in the cart\n- Removed: Free shipping below Floor 100. Reach the Summit instead"
+            "changes": "+ Added: Forgeguard Cape\n+ Added: Anvil Oath Keychain\n+ Added: Ironjaw Plush (Floor 75 guardian)\n~ Changed: Floor Progress now shows your climb in the cart\n~ Changed: Free shipping on orders over [amount]. Your cart shows how close you are."
           }
         },
         "n2": {
@@ -269,7 +255,7 @@
           "settings": {
             "version": "v1.2.0",
             "date": "Oct 2026",
-            "title": "The Armory opens",
+            "title": "The Set Builder opens",
             "changes": "+ Added: Equip Your Climber, the loadout builder\n+ Added: Set Bonus. Equip 4 pieces of one class for 15% off"
           }
         }

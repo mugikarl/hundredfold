@@ -4,6 +4,7 @@
 .inspect { padding-block: var(--sp-6) var(--sp-8); }
 product-gallery, product-form, variant-picker { display: block; }
 .inspect__crumbs { margin-bottom: var(--sp-5); }
+.inspect__back { margin-bottom: var(--sp-3); padding-inline: 0; }
 
 .inspect__grid { display: grid; gap: var(--sp-7); align-items: start; }
 @media (min-width: 990px) {

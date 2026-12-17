@@ -13,7 +13,7 @@
     "breadcrumbs": "Breadcrumbs",
     "home": "Home",
     "continue_shopping": "Continue shopping",
-    "back_to_town": "Return to the Guild hall",
+    "back_to_town": "Back to home",
     "read_more": "Read more"
   },
   "accessibility": {
@@ -33,13 +33,13 @@
       "search": "Search",
       "account": "Account",
       "log_in": "Log in",
-      "cart": "Inventory"
+      "cart": "Cart"
     },
     "footer": {
       "email_label": "Email",
-      "email_placeholder": "you@guildmail.com",
+      "email_placeholder": "you@example.com",
       "subscribe": "Subscribe",
-      "subscribed": "You're on the dispatch list. Watch the skies for ravens.",
+      "subscribed": "Thanks, you're subscribed.",
       "payment_methods": "Payment methods",
       "fiction_note": "Hundredfold and the Spire are original works of fiction.",
       "social": {
@@ -54,70 +54,79 @@
         "email": "Email",
         "order": "Order number (optional)",
         "message": "Message",
-        "send": "Send word",
-        "sent": "Your letter is on its way to the Guild. We'll reply to the email you gave."
+        "send": "Send",
+        "sent": "Thanks, your message was sent. We'll reply to the email you gave."
       }
     },
     "spire_hero": {
       "tiers_label": "Floor tiers of the Spire",
-      "featured": "This week's relic",
+      "featured": "Featured this week",
       "view_item": "View {{ title }}",
       "current_floor": "Floor {{ floor }} / 100",
       "menu_label": "Main menu",
       "scroll_cue": "Scroll to climb",
-      "enter_floor": "Enter"
+      "enter_floor": "Enter",
+      "shop_all": "Shop all",
+      "build_set": "Build a set"
     },
     "armory": {
       "tabs_label": "Choose a class",
-      "panel_title": "{{ class }} loadout",
-      "no_set_title": "The {{ class }} rack is bare",
-      "no_set_text": "No pieces are stocked for this class yet. Try another class.",
+      "panel_title": "{{ class }} set",
+      "no_set_title": "No {{ class }} pieces yet",
+      "no_set_text": "Nothing is stocked for this class yet. Try another class.",
       "socket_empty": "Empty",
-      "socket_empty_label": "{{ slot }} socket: empty. Pick a piece from the satchel.",
-      "snap_js": "[slot] socket: [title] equipped. Select to unequip.",
-      "unsnap_js": "[slot] socket: empty. Pick a piece from the satchel.",
+      "socket_empty_label": "{{ slot }} slot: empty. Pick a piece from the list below.",
+      "snap_js": "[slot] slot: [title] added. Select to remove.",
+      "unsnap_js": "[slot] slot: empty. Pick a piece from the list below.",
       "set_bonus": "Set bonus",
       "pieces": "{{ class }} pieces",
       "progress_js": "[n] / [threshold]",
-      "reward": "{{ percent }}% off the set",
+      "reward": "{{ percent }}% off those items",
       "need_html": {
-        "one": "Equip {{ count }} {{ class }} piece: {{ reward }}.",
-        "other": "Equip {{ count }} {{ class }} pieces: {{ reward }}."
+        "one": "Add {{ count }} {{ class }} piece: {{ reward }}.",
+        "other": "Add {{ count }} {{ class }} pieces: {{ reward }}."
       },
-      "need_js_one": "Equip [n] more [class] piece: [reward].",
-      "need_js_other": "Equip [n] more [class] pieces: [reward].",
+      "need_js_one": "Add [n] more [class] piece: [reward].",
+      "need_js_other": "Add [n] more [class] pieces: [reward].",
       "unlocked_js": "Set bonus unlocked: [reward].",
-      "count_js_one": "Loadout · [count] piece",
-      "count_js_other": "Loadout · [count] pieces",
+      "count_js_one": "Your set · [count] piece",
+      "count_js_other": "Your set · [count] pieces",
       "estimate": "Set bonus applied at checkout.",
-      "add": "Add loadout to cart",
-      "added": "Loadout added",
-      "empty_button": "Equip a piece first",
-      "view_inventory": "View your Inventory",
-      "satchel": "Satchel",
-      "satchel_hint": "{{ count }} {{ class }} pieces, one per slot. Pick a size before you equip.",
-      "equip": "Equip",
-      "equipped": "Equipped",
+      "add": "Add set to cart",
+      "added": "Set added",
+      "empty_button": "Pick a piece first",
+      "view_inventory": "View cart",
+      "satchel": "Available pieces",
+      "satchel_hint": "{{ count }} {{ class }} pieces, one per slot. Any {{ threshold }} {{ class }} items unlock the bonus. Pick a size before you add.",
+      "equip": "Add",
+      "equipped": "Selected",
       "details": "Details",
       "details_a11y": "Details for {{ title }}",
       "variant_label": "{{ option }} for {{ title }}",
-      "reward_js": "[percent]% off the set",
-      "was": "was"
+      "reward_js": "[percent]% off those items",
+      "was": "was",
+      "in_cart": "In your cart",
+      "in_cart_flag": "In your cart ✓",
+      "add_another": "Add another",
+      "complete_cart": "Complete: {{ percent }}% off applied in your cart",
+      "complete_cart_js": "Complete: [percent]% off applied in your cart",
+      "cart_socket_js": "[slot] slot: [title] is in your cart.",
+      "pick_more": "Pick a piece to add more"
     },
     "quest_board": {
       "bounty": "Bounty",
-      "objective": "Equip {{ count }} {{ class }} pieces",
+      "objective": "Add {{ count }} {{ class }} pieces",
       "reward_label": "Reward",
-      "reward": "{{ percent }}% off the {{ class }} set",
-      "progress": "{{ have }} / {{ count }} in your Inventory",
-      "complete": "Complete: reward applies at checkout",
-      "accept": "Take the bounty",
-      "accept_a11y": "Take the {{ class }} bounty",
-      "claim": "Claim it at checkout",
-      "claim_a11y": "Claim the {{ class }} set bonus at checkout",
+      "reward": "{{ percent }}% off your {{ class }} items",
+      "progress": "{{ have }} / {{ count }} in your cart",
+      "complete": "Complete: {{ percent }}% off applied in your cart",
+      "accept": "Shop this set",
+      "accept_a11y": "Shop the {{ class }} set",
+      "claim": "View cart",
+      "claim_a11y": "View your cart with the {{ class }} set bonus",
       "browse": "Browse the {{ class }} set",
-      "empty": "The board is bare. Pip is pinning new bounties soon.",
-      "view_all": "Open the Armory"
+      "empty": "No set offers yet. Check back soon.",
+      "view_all": "Open the Set Builder"
     },
     "class_select": {
       "view_set": "View the {{ name }} set"
@@ -132,8 +141,8 @@
     },
     "floor_tiers": {
       "items": {
-        "one": "{{ count }} relic",
-        "other": "{{ count }} relics"
+        "one": "{{ count }} item",
+        "other": "{{ count }} items"
       },
       "enter": "Enter",
       "sealed": "Sealed",
@@ -142,13 +151,13 @@
   },
   "templates": {
     "404": {
-      "title": "Pip is lost",
-      "subtext": "This floor doesn't exist, or someone moved the stairs. Pip has searched every corner and found only cobwebs.",
-      "cta": "Follow Pip home",
-      "search_label": "Or search the Guild stores"
+      "title": "Page not found",
+      "subtext": "This page doesn't exist or has moved. Even Pip couldn't find it.",
+      "cta": "Back to home",
+      "search_label": "Or search the store"
     },
     "search": {
-      "title": "Search the stores",
+      "title": "Search the store",
       "label": "Search",
       "placeholder": "Hoodies, plushies, the Frostcrown…",
       "submit": "Search",
@@ -156,31 +165,31 @@
         "one": "{{ count }} result for “{{ terms }}”",
         "other": "{{ count }} results for “{{ terms }}”"
       },
-      "no_results": "Pip searched high and low but found nothing for “{{ terms }}”.",
+      "no_results": "No results for “{{ terms }}”.",
       "no_results_hint": "Try a class name like “Warden”, or a floor like “Ashen Forge”.",
-      "empty_prompt": "What are you hunting for, Climber?",
+      "empty_prompt": "What are you looking for?",
       "type_page": "Page",
       "type_article": "Patch note"
     },
     "password": {
       "title": "The Spire is sealed",
-      "text": "The Guild is restocking. Enter the password to pass the gate.",
+      "text": "We're restocking. Enter the password to continue.",
       "label": "Password",
       "submit": "Enter",
       "owner": "Store owner? Log in here"
     },
     "gift_card": {
-      "title": "Your Guild voucher",
+      "title": "Your gift card",
       "balance": "Balance",
-      "expired": "This voucher has expired",
-      "disabled": "This voucher is disabled",
+      "expired": "This gift card has expired",
+      "disabled": "This gift card is disabled",
       "expires_on": "Valid until {{ expires_on }}",
-      "code": "Voucher code",
+      "code": "Gift card code",
       "copy": "Copy code",
       "copied": "Code copied",
       "print": "Print",
       "apple_wallet": "Add to Apple Wallet",
-      "shop_link": "Spend it in the stores"
+      "shop_link": "Shop now"
     },
     "list_collections": {
       "title": "All floors and collections"
@@ -196,17 +205,18 @@
       }
     },
     "general": {
-      "empty_title": "No dispatches yet",
-      "empty_text": "The Guild scribes haven’t posted here yet. The loot table is open in the meantime.",
-      "empty_cta": "Browse the loot"
+      "empty_title": "No posts yet",
+      "empty_text": "Nothing has been posted here yet. The shop is open in the meantime.",
+      "empty_cta": "Shop all products"
     }
   },
   "products": {
     "product": {
       "add_to_cart": "Add to cart",
       "sold_out": "Sold out",
+      "back_to_results": "Back to results",
       "unavailable": "Unavailable",
-      "added": "Added to your inventory",
+      "added": "Added to your cart",
       "free_shipping_note": "Free shipping on orders over {{ amount }}.",
       "price": {
         "regular": "Regular price",
@@ -234,7 +244,9 @@
         "slot": "Slot",
         "class": "Class",
         "tier": "Floor tier"
-      }
+      },
+      "slot_type": "{{ slot }} slot: {{ type }}",
+      "slot_only": "{{ slot }} slot"
     },
     "rarity": {
       "common": "Common",
@@ -246,77 +258,71 @@
     "set": {
       "title": "Complete the {{ class }} set",
       "hint": {
-        "one": "Equip {{ count }}+ {{ class }} piece to unlock the set bonus: {{ percent }}% off the set.",
-        "other": "Equip {{ count }}+ {{ class }} pieces to unlock the set bonus: {{ percent }}% off the set."
+        "one": "Add {{ count }}+ {{ class }} piece to unlock the set bonus: {{ percent }}% off your {{ class }} items.",
+        "other": "Add {{ count }}+ {{ class }} pieces to unlock the set bonus: {{ percent }}% off your {{ class }} items."
       },
-      "armory": "Open the Armory"
+      "armory": "Open the Set Builder"
     }
   },
   "cart": {
     "general": {
-      "title": "Inventory",
+      "title": "Cart",
       "count_label": {
-        "one": "Inventory, {{ count }} item",
-        "other": "Inventory, {{ count }} items"
+        "one": "Cart, {{ count }} item",
+        "other": "Cart, {{ count }} items"
       },
-      "error": "Something went wrong at the Guild counter. Please try again.",
-      "count_js_one": "Inventory, [count] item",
-      "count_js_other": "Inventory, [count] items"
+      "error": "Something went wrong. Please try again.",
+      "count_js_one": "Cart, [count] item",
+      "count_js_other": "Cart, [count] items"
     },
     "inventory": {
-      "slots_used": "{{ used }} of {{ total }} slots used",
       "keep_browsing": "Keep browsing",
-      "bag": "Your backpack",
-      "slot_label": {
-        "one": "{{ title }}, quantity {{ count }}. Show details",
-        "other": "{{ title }}, quantity {{ count }}. Show details"
-      },
-      "selected": "Selected item",
-      "list_title": "Item list",
+      "bag": "Your cart",
+      "list_title": "Items",
       "list_count": {
         "one": "{{ count }} item",
         "other": "{{ count }} items"
       },
-      "select_a11y": "Show details for {{ title }}",
-      "quantity_count": "Quantity: {{ count }}",
       "decrease": "Decrease quantity of {{ title }}",
       "increase": "Increase quantity of {{ title }}",
       "quantity": "Quantity of {{ title }}",
-      "update": "Update inventory",
-      "remove": "Remove from inventory",
-      "remove_a11y": "Remove {{ title }} from inventory",
+      "update": "Update cart",
+      "remove": "Remove from cart",
+      "remove_a11y": "Remove {{ title }} from cart",
       "remove_short": "Remove",
       "summary": "Order summary",
-      "empty_title": "Your backpack is empty",
-      "empty_text": "Pip checked every pocket. Nothing yet: grab some loot or kit out a class in the Armory.",
-      "browse": "Browse the loot",
-      "armory": "Open the Armory",
+      "empty_title": "Your cart is empty",
+      "empty_text": "Nothing here yet. Browse the shop or build a class set.",
+      "browse": "Shop all products",
+      "armory": "Open the Set Builder",
       "floor_progress": "Floor Progress",
-      "floor_label": "Floor {{ floor }} of 100",
-      "summit": "Summit reached: free shipping is on the Guild.",
-      "to_summit_html": "Floor {{ floor }}. <strong>{{ amount }}</strong> more reaches the Summit and free shipping.",
+      "floor_label": "Free shipping progress: {{ floor }}%",
       "set_bonus": "Set bonus",
       "set_done": "Complete: {{ percent }}% set bonus applied.",
       "set_need": {
-        "one": "{{ count }} more {{ class }} piece for {{ percent }}% off the set.",
-        "other": "{{ count }} more {{ class }} pieces for {{ percent }}% off the set."
+        "one": "{{ count }} more {{ class }} piece for {{ percent }}% off your {{ class }} items.",
+        "other": "{{ count }} more {{ class }} pieces for {{ percent }}% off your {{ class }} items."
       },
       "subtotal": "Subtotal",
       "taxes": "Taxes and shipping are worked out at checkout.",
-      "note": "Add a note for the Guild",
-      "note_placeholder": "Gift wrap, delivery notes, a message for the Quartermaster…",
-      "checkout": "Check out"
+      "note": "Add an order note",
+      "note_placeholder": "Gift wrap, delivery notes, a message for us…",
+      "checkout": "Check out",
+      "to_free_html": "<strong>{{ amount }}</strong> away from free shipping",
+      "unlocked": "Free shipping unlocked",
+      "summit_flavor": "Summit reached.",
+      "floor_flavor": "Floor {{ floor }} of 100 on the way to the Summit."
     },
     "drawer": {
       "count": {
         "one": "{{ count }} item",
         "other": "{{ count }} items"
       },
-      "close": "Close inventory",
-      "looted": "Looted",
-      "last_looted": "Last looted",
-      "also": "Also in your bag",
-      "view_full": "View full Inventory",
+      "close": "Close cart",
+      "looted": "Added",
+      "last_looted": "Just added",
+      "also": "Also in your cart",
+      "view_full": "View cart",
       "taxes": "Taxes and shipping at checkout."
     }
   },
@@ -367,33 +373,34 @@
   },
   "collections": {
     "all": {
-      "title": "The Loot Table",
-      "subtitle": "Every relic from every floor"
+      "title": "All products",
+      "subtitle": "Every item in the shop"
     },
     "general": {
       "all_floors": "All floors",
       "relics": {
-        "one": "{{ count }} relic",
-        "other": "{{ count }} relics"
+        "one": "{{ count }} item",
+        "other": "{{ count }} items"
       },
-      "relics_js_one": "[count] relic",
-      "relics_js_other": "[count] relics"
+      "relics_js_one": "[count] item",
+      "relics_js_other": "[count] items",
+      "shop": "Shop"
     },
     "classes": {
       "label": "Filter by class",
       "all": "All",
-      "guild": "Guild-wide",
-      "guild_hint": "Gear for every Climber, not tied to one class",
-      "none_title": "No gear for that class here",
-      "show_all": "Show all relics",
-      "none_text": "This floor holds nothing for that class. Try another tab, or clear your filters."
+      "guild": "General",
+      "guild_hint": "Not tied to one class",
+      "none_title": "Nothing for that class here",
+      "show_all": "Show all items",
+      "none_text": "There's nothing here for that class. Try another tab, or clear your filters."
     },
     "filters": {
       "button": "Filter",
-      "title": "Filter the loot",
+      "title": "Filter products",
       "close": "Close filters",
       "apply": "Apply filters",
-      "show_results": "Show relics",
+      "show_results": "Show results",
       "clear_all": "Clear all",
       "remove": "Remove filter: {{ label }}",
       "price_from": "From",
@@ -407,13 +414,14 @@
       "rarity": "Rarity: high to low"
     },
     "empty": {
-      "title": "No loot on this floor yet",
-      "text": "The Guild hasn't stocked these halls. Pip will light a lantern when the first relic drops.",
-      "no_match_title": "No relics match those filters",
-      "no_match_text": "Drop a filter or two and the loot table fills back up."
+      "title": "No products here yet",
+      "text": "Nothing is stocked here yet. Check back soon.",
+      "no_match_title": "No products match those filters",
+      "no_match_text": "Remove a filter or two to see more products."
     },
     "loot": {
-      "band_html": "{{ rarity }} · {{ n }}"
+      "band_html": "{{ rarity }} · {{ n }}",
+      "legend": "Rarity shows how limited an item is: Common items are everyday stock, Legendary items are small runs."
     }
   },
   "slots": {

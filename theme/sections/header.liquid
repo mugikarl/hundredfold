@@ -93,7 +93,7 @@
         {% if settings.cart_type == 'drawer' and template.name != 'cart' %}data-cart-drawer-toggle aria-haspopup="dialog"{% endif %}
       >
         {% render 'icon', name: 'cart' %}
-        <span class="cart-link__label">{{ 'sections.header.cart' | t }}</span>
+        <span class="cart-link__label" aria-hidden="true">{{ 'sections.header.cart' | t }}</span>
         <span class="cart-link__count tabular" data-cart-count aria-hidden="true">{{ cart.item_count }}</span>
         <span class="visually-hidden" data-cart-count-label>{{ 'cart.general.count_label' | t: count: cart.item_count }}</span>
       </a>

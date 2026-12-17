@@ -8,9 +8,14 @@
   <div class="page-width">
     <div class="section-head">
       <div class="section-head__text">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="quest-board__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        {%- endif -%}
         <h2 id="QuestBoard-{{ section.id }}">{{ section.settings.title | escape }}</h2>
         {%- if section.settings.subtitle != blank -%}
-          <p class="lore">{{ section.settings.subtitle | escape }}</p>
+          {%- assign count_s = settings.set_bonus_threshold | append: '' -%}
+          {%- assign percent_s = settings.set_bonus_percent | append: '' -%}
+          <p class="lore">{{ section.settings.subtitle | escape | replace: '[count]', count_s | replace: '[percent]', percent_s }}</p>
         {%- endif -%}
       </div>
       {%- if settings.armory_page != blank -%}
@@ -42,9 +47,10 @@
   "name": "Set bounties",
   "tag": "div",
   "settings": [
-    { "type": "paragraph", "content": "Each bounty asks for a full class set and pays out the set bonus. Pieces, threshold and reward come from Theme settings → Set bonus." },
-    { "type": "text", "id": "title", "label": "Title", "default": "Guild bounties" },
-    { "type": "text", "id": "subtitle", "label": "Subtitle", "default": "Pinned by the Quartermaster. Gear up as one class and the Guild pays you back." }
+    { "type": "paragraph", "content": "Each bounty shows how close the cart is to the set bonus (any [threshold] items of one class). Pieces, threshold and reward come from Theme settings → Set bonus." },
+    { "type": "text", "id": "title", "label": "Title", "default": "Set deals" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Guild bounties" },
+    { "type": "text", "id": "subtitle", "label": "Subtitle", "info": "[count] and [percent] come from Theme settings → Set bonus.", "default": "Buy [count] pieces from one class and get [percent]% off those pieces." }
   ],
   "max_blocks": 4,
   "blocks": [

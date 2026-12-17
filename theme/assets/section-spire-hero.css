@@ -205,7 +205,7 @@
   .title-screen__stage,
   .title-menu { grid-row: 1; }
   /* both panels sit on the middle floors (art rows ~105-150), hugging the citadel column */
-  .title-screen__title { grid-column: 1; justify-self: end; justify-items: start; text-align: left; padding: 0; margin-top: calc(118 * var(--u)); }
+  .title-screen__title { grid-column: 1; justify-self: end; justify-items: start; text-align: left; padding: 0; margin-top: calc(40 * var(--u)); }
   /* the logotype is sized to its gutter: "HUNDRED" is ~4.4em wide */
   .title-screen__title .title-screen__logo { font-size: clamp(2.5rem, (100vw - 320 * var(--u) - 2 * var(--gap) - 2 * var(--edge)) / 2 / 4.6, 6rem); }
   .title-screen__stage { grid-column: 2; }
@@ -242,6 +242,11 @@
   color: #e0c48a;
   text-shadow: calc(var(--px) * 0.5) calc(var(--px) * 0.5) 0 var(--c-outline);
 }
+
+.title-screen__intro { max-width: 34ch; font-family: var(--font-body); font-size: var(--fs-base); line-height: 1.5; color: var(--c-text); text-shadow: calc(var(--px) * 0.5) calc(var(--px) * 0.5) 0 var(--c-outline); }
+.title-screen__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-4); }
+@media (min-width: 1280px) { .title-screen__actions { justify-content: flex-start; gap: var(--sp-3); } }
+@media (min-width: 1280px) and (max-width: 1599px) { .title-screen__actions .btn { min-height: 2.75rem; padding: 0.5rem 0.875rem; font-size: var(--fs-base); } }
 
 .title-menu { padding: var(--sp-5) var(--sp-5) var(--sp-5) var(--sp-4); }
 .title-menu__list { list-style: none; margin: 0; padding: 0; display: grid; }

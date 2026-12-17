@@ -80,3 +80,5 @@
 @media (prefers-reduced-motion: reduce) {
   .quest__notice { transition: none; }
 }
+
+.quest-board__eyebrow { font-family: var(--font-display); font-size: var(--fs-xs); letter-spacing: 0.14em; text-transform: uppercase; color: var(--c-gold); }

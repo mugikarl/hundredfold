@@ -31,6 +31,15 @@
       {%- if section.settings.subtext != blank -%}
         <p class="title-screen__sub">{{ section.settings.subtext | escape }}</p>
       {%- endif -%}
+      {%- if section.settings.intro != blank -%}
+        <p class="title-screen__intro">{{ section.settings.intro | escape }}</p>
+      {%- endif -%}
+      <div class="title-screen__actions">
+        <a class="btn btn--primary" href="{{ routes.all_products_collection_url }}">{{ 'sections.spire_hero.shop_all' | t }}</a>
+        {%- if settings.armory_page != blank -%}
+          <a class="btn btn--ghost" href="{{ settings.armory_page.url }}">{{ 'sections.spire_hero.build_set' | t }}</a>
+        {%- endif -%}
+      </div>
     </div>
 
     <div class="title-screen__stage">
@@ -127,6 +136,7 @@
   "settings": [
     { "type": "text", "id": "heading", "label": "Logotype", "default": "Hundred|fold", "info": "Use | to break the logotype onto a second line." },
     { "type": "text", "id": "subtext", "label": "Subtitle", "default": "Official merch of the Climbers' Guild" },
+    { "type": "textarea", "id": "intro", "label": "What the shop sells", "default": "Hoodies, plushes and collectibles from the world of Hundredfold, a pixel RPG." },
     { "type": "image_picker", "id": "background", "label": "Background image", "info": "Optional. Blended into the dusk sky at low strength." }
   ],
   "blocks": [
@@ -135,7 +145,7 @@
       "name": "Menu item",
       "limit": 6,
       "settings": [
-        { "type": "text", "id": "label", "label": "Label", "default": "Browse the loot" },
+        { "type": "text", "id": "label", "label": "Label", "default": "Shop all" },
         { "type": "url", "id": "link", "label": "Link" },
         { "type": "text", "id": "tag", "label": "Tag", "info": "Short flag shown after the label, e.g. NEW" },
         { "type": "checkbox", "id": "primary", "label": "Primary action (cursor rests here)", "default": false },
@@ -169,11 +179,9 @@
     {
       "name": "Title screen hero",
       "blocks": [
-        { "type": "menu_item", "settings": { "label": "Browse the loot", "primary": true } },
-        { "type": "menu_item", "settings": { "label": "Choose your class" } },
+        { "type": "menu_item", "settings": { "label": "Choose your class", "primary": true } },
         { "type": "menu_item", "settings": { "label": "Floors of the Spire" } },
-        { "type": "menu_item", "settings": { "label": "Enter the Armory" } },
-        { "type": "menu_item", "settings": { "label": "Inventory", "show_cart_count": true } },
+        { "type": "menu_item", "settings": { "label": "Cart", "show_cart_count": true } },
         { "type": "tier", "settings": { "tier": "verdant" } },
         { "type": "tier", "settings": { "tier": "archive" } },
         { "type": "tier", "settings": { "tier": "forge" } },

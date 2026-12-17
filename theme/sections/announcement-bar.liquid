@@ -1,10 +1,14 @@
 {%- if section.settings.text != blank -%}
+  {%- liquid
+    assign free_amount = settings.free_shipping_threshold | times: 100 | money_without_trailing_zeros
+    assign bar_text = section.settings.text | escape | replace: '[amount]', free_amount
+  -%}
   <div class="announcement" role="region" aria-label="{{ 'sections.announcement.label' | t }}">
     <div class="page-width announcement__inner">
       {%- if section.settings.link != blank -%}
-        <a href="{{ section.settings.link }}" class="announcement__text">{{ section.settings.text | escape }}</a>
+        <a href="{{ section.settings.link }}" class="announcement__text">{{ bar_text }}</a>
       {%- else -%}
-        <p class="announcement__text">{{ section.settings.text | escape }}</p>
+        <p class="announcement__text">{{ bar_text }}</p>
       {%- endif -%}
     </div>
   </div>
@@ -15,7 +19,7 @@
   "name": "Announcement",
   "enabled_on": { "groups": ["header"] },
   "settings": [
-    { "type": "text", "id": "text", "label": "Text", "default": "Free shipping over ₱2,500 at the Summit." },
+    { "type": "text", "id": "text", "label": "Text", "info": "[amount] shows the free shipping threshold from Theme settings → Cart.", "default": "Free shipping on orders over [amount]" },
     { "type": "url", "id": "link", "label": "Link" }
   ]
 }

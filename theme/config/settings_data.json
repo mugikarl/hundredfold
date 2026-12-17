@@ -9,8 +9,15 @@
  */
 {
   "current": {
-    "armory_page": "the-armory",
     "cart_type": "drawer",
+    "set_bonus_threshold": 4,
+    "armory_page": "the-armory",
+    "sections": {
+      "cart-drawer": {
+        "type": "cart-drawer",
+        "settings": {}
+      }
+    },
     "content_for_index": []
   },
   "presets": {

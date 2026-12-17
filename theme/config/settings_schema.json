@@ -60,7 +60,7 @@
         "type": "select",
         "id": "cart_type",
         "label": "Cart type",
-        "info": "Drawer slides the Inventory in from the right after adding loot and from the header. Page always goes to the full Inventory.",
+        "info": "Drawer slides the cart in from the right after adding a product and from the header. Page always goes to the full cart.",
         "options": [
           { "value": "drawer", "label": "Drawer" },
           { "value": "page", "label": "Page" }
@@ -81,11 +81,11 @@
   {
     "name": "Set bonus",
     "settings": [
-      { "type": "paragraph", "content": "Shared by the Armory, Set bounties, Complete the set and the Inventory. The discount itself is an automatic discount in Shopify admin; keep these numbers matched to it." },
+      { "type": "paragraph", "content": "Shared by the Set Builder, Set bounties, Complete the set and the cart. The discount itself is an automatic discount in Shopify admin; keep these numbers matched to it." },
       { "type": "text", "id": "class_collection_prefix", "label": "Class collection handle prefix", "default": "class-", "info": "A product tagged class:vanguard belongs to the collection with handle class-vanguard." },
       { "type": "range", "id": "set_bonus_threshold", "label": "Pieces needed for the set bonus", "min": 2, "max": 6, "step": 1, "default": 4 },
       { "type": "range", "id": "set_bonus_percent", "label": "Set bonus discount", "min": 5, "max": 50, "step": 5, "unit": "%", "default": 15 },
-      { "type": "page", "id": "armory_page", "label": "Armory page", "info": "The page using the page.armory template." }
+      { "type": "page", "id": "armory_page", "label": "Set Builder page", "info": "The page using the page.armory template." }
     ]
   },
   {

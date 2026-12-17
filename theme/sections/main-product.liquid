@@ -32,6 +32,11 @@
 -%}
 
 <div class="page-width inspect" data-rarity="{{ t_rarity }}"{% if t_floor != blank %} data-tier="{{ t_floor }}"{% endif %}>
+  <a class="btn btn--quiet btn--small inspect__back" data-back-link hidden>
+    {%- render 'icon', name: 'chevron-left', class: 'icon--sm' -%}
+    {{ 'products.product.back_to_results' | t -}}
+  </a>
+
   <nav class="breadcrumbs inspect__crumbs" aria-label="{{ 'general.breadcrumbs' | t }}">
     <ol role="list">
       <li><a href="{{ routes.root_url }}">{{ 'general.home' | t }}</a></li>
@@ -58,8 +63,7 @@
                 <div class="inspect__tags" {{ block.shopify_attributes }}>
                   {% render 'rarity-badge', product: product %}
                   {%- if t_slot != blank -%}
-                    {%- assign slot_key = 'slots.' | append: t_slot -%}
-                    <span class="badge inspect__tag">{{ slot_key | t }}</span>
+                    <span class="badge inspect__tag">{% render 'slot-label', slot: t_slot, type: product.type %}</span>
                   {%- endif -%}
                   {%- if t_class != blank -%}
                     {%- assign class_key = 'classes.' | append: t_class | append: '.name' -%}

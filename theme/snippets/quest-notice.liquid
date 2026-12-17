@@ -3,25 +3,17 @@
   Objective: equip settings.set_bonus_threshold pieces of one class. Reward: the set bonus.
   Progress counts that class's pieces already in the cart (the same quantity the discount counts).
 {%- endcomment -%}
+{%- capture have_s -%}{% render 'class-cart-count', class_key: class_key %}{%- endcapture -%}
 {%- liquid
+  assign have = have_s | plus: 0
   assign threshold = settings.set_bonus_threshold
   assign name_key = 'classes.' | append: class_key | append: '.name'
   assign role_key = 'classes.' | append: class_key | append: '.role'
   assign class_name = name_key | t
-  assign class_tag = 'class:' | append: class_key
   assign icon_file = 'class-' | append: class_key | append: '.svg'
   assign set_handle = settings.class_collection_prefix | append: class_key
   assign set = collections[set_handle]
 
-  assign have = 0
-  for item in cart.items
-    for tag in item.product.tags
-      assign tg = tag | downcase | strip
-      if tg == class_tag
-        assign have = have | plus: item.quantity
-      endif
-    endfor
-  endfor
   assign shown = have
   if shown > threshold
     assign shown = threshold
@@ -54,7 +46,7 @@
         </span>
         <span class="quest__progress-text tabular">
           {%- if have >= threshold -%}
-            {{ 'sections.quest_board.complete' | t }}
+            {{ 'sections.quest_board.complete' | t: percent: settings.set_bonus_percent }}
           {%- else -%}
             {{ 'sections.quest_board.progress' | t: have: shown, count: threshold }}
           {%- endif -%}

@@ -1,0 +1,15 @@
+{%- comment -%}
+  "Body slot: Hoodie", or just "Cloak slot" when the product type only repeats the slot.
+  Accepts: slot (slot:* tag value), type (product type).
+{%- endcomment -%}
+{%- liquid
+  assign slot_key = 'slots.' | append: slot
+  assign slot_name = slot_key | t
+  assign type_match = type | downcase | strip
+  assign name_match = slot_name | downcase
+  if type_match == blank or type_match == slot or type_match == name_match
+    echo 'products.product.slot_only' | t: slot: slot_name
+  else
+    echo 'products.product.slot_type' | t: slot: slot_name, type: type
+  endif
+-%}
