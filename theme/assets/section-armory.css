@@ -65,14 +65,16 @@ armory-loadout { display: block; padding-block: var(--sp-7) var(--section-gap); 
   }
 }
 
-/* ---------- Stage: sockets | climber | sockets ---------- */
+/* ---------- Stage: sockets | climber | sockets ----------
+   The stage's width doesn't follow the viewport (the summary takes a column from 990px),
+   so its layout answers to the stage itself. */
 .armory__stage {
   --win-bg: color-mix(in srgb, var(--class-accent) 9%, var(--c-surface));
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--sp-5);
-  padding: var(--sp-6) var(--sp-5);
+  container-type: inline-size;
+  min-width: 0;
+  padding: var(--sp-6) var(--sp-4);
 }
+.armory__rig { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
 .armory__climber { display: grid; justify-items: center; gap: var(--sp-3); order: -1; }
 .armory__doll {
   position: relative;
@@ -96,26 +98,31 @@ armory-loadout { display: block; padding-block: var(--sp-7) var(--section-gap); 
 .armory__who { font-family: var(--font-display); font-size: var(--fs-sm); color: var(--c-text-muted); }
 .armory__who span { color: color-mix(in srgb, var(--class-accent) 65%, var(--c-text)); }
 
-.armory__sockets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); list-style: none; margin: 0; padding: 0; }
+.armory__sockets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4) var(--sp-3); list-style: none; margin: 0; padding: 0; align-content: start; }
+.armory__sockets li { min-width: 0; }
 .no-js .armory__sockets { display: none; }
 
-@media (min-width: 750px) {
-  .armory__stage { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; padding: var(--sp-7) var(--sp-6); }
+@container (min-width: 18rem) {
+  .armory__sockets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container (min-width: 30rem) {
+  .armory__rig { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; }
   .armory__climber { order: 0; }
-  .armory__sockets { grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
-  .no-js .armory__stage { grid-template-columns: minmax(0, 1fr); }
+  .armory__sockets { grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
+  .no-js .armory__rig { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* A socket: an inset slot plus its label; a button that unequips or points at the satchel */
 .socket {
-  display: flex; align-items: center; gap: var(--sp-4);
+  display: flex; flex-direction: column; align-items: center; gap: var(--sp-3);
   width: 100%;
   padding: var(--sp-1);
-  text-align: left;
+  text-align: center;
   color: var(--c-text);
 }
-.armory__sockets--right .socket { flex-direction: row; }
-@media (min-width: 750px) {
+/* Side labels only when the stage has room for them beside the tile */
+@container (min-width: 44rem) {
+  .socket { flex-direction: row; text-align: left; gap: var(--sp-4); }
   .armory__sockets--left .socket { flex-direction: row-reverse; text-align: right; }
 }
 .socket__plate {
@@ -135,8 +142,8 @@ armory-loadout { display: block; padding-block: var(--sp-7) var(--section-gap); 
 .socket__img { width: 100%; height: 100%; object-fit: cover; }
 .socket__glyph { width: calc(var(--px) * 12); height: calc(var(--px) * 12); color: var(--c-fog); }
 .socket.is-filled .socket__glyph { display: none; }
-.socket__text { display: grid; gap: 0.125rem; min-width: 0; }
-.socket__slot { font-family: var(--font-display); font-size: var(--fs-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--c-gold); }
+.socket__text { display: grid; gap: 0.125rem; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.socket__slot { font-family: var(--font-display); font-size: var(--fs-xs); letter-spacing: 0.04em; text-transform: uppercase; color: var(--c-gold); }
 .socket__title { font-family: var(--font-display); font-size: var(--fs-base); color: var(--c-text-muted); }
 .socket.is-filled .socket__title { color: var(--c-text); }
 .socket__meta { font-family: var(--font-display); font-size: var(--fs-xs); color: var(--rarity, var(--c-text-muted)); }
@@ -193,6 +200,7 @@ armory-loadout { display: block; padding-block: var(--sp-7) var(--section-gap); 
 .armory__estimate { margin-top: calc(var(--sp-3) * -1); font-size: var(--fs-xs); color: var(--c-text-muted); text-align: right; font-family: var(--font-display); }
 .armory__error { color: #f0a08a; font-family: var(--font-display); font-size: var(--fs-sm); }
 .armory__to-cart { justify-self: center; font-family: var(--font-display); }
+.armory__hint { text-align: center; font-family: var(--font-display); font-size: var(--fs-sm); color: var(--c-text-muted); }
 .no-js .armory__summary :is(.armory__count, .armory__meter, .armory__total) { display: none; }
 
 .armory__mini { display: none; }
@@ -210,13 +218,15 @@ armory-loadout { display: block; padding-block: var(--sp-7) var(--section-gap); 
 
 /* Phones and tablets: the summary docks to the bottom while you pick */
 @media (max-width: 989px) {
+  /* keep focused slots and pieces clear of the docked summary */
+  html:has(armory-loadout.is-enhanced) { scroll-padding-bottom: 17rem; }
   .is-enhanced .armory__summary {
     position: sticky; bottom: 0; z-index: 5;
     grid-template-columns: auto minmax(0, 1fr) auto;
     gap: var(--sp-2) var(--sp-3);
     padding: var(--sp-3) var(--sp-4);
   }
-  .is-enhanced .armory__summary > :not(.armory__count, .armory__mini, .armory__bonus, .armory__add, .armory__total, .armory__error, .armory__to-cart) { display: none; }
+  .is-enhanced .armory__summary > :not(.armory__count, .armory__mini, .armory__bonus, .armory__add, .armory__total, .armory__error, .armory__hint, .armory__to-cart) { display: none; }
   .is-enhanced .armory__count { grid-column: 1; grid-row: 1; margin: 0; white-space: nowrap; align-self: center; }
   .is-enhanced .armory__count-label { display: none; }
   .is-enhanced .armory__mini { display: flex; grid-column: 2; grid-row: 1; align-self: center; justify-self: center; gap: calc(var(--px) * 2); list-style: none; margin: 0; padding: 0; }
@@ -231,7 +241,7 @@ armory-loadout { display: block; padding-block: var(--sp-7) var(--section-gap); 
   .is-enhanced .armory__total { grid-column: 3; grid-row: 1; padding: 0; box-shadow: none; }
   .is-enhanced .armory__total-label { display: none; }
   .is-enhanced .armory__add { grid-column: 1 / -1; }
-  .is-enhanced .armory__error, .is-enhanced .armory__to-cart { grid-column: 1 / -1; }
+  .is-enhanced .armory__error, .is-enhanced .armory__hint, .is-enhanced .armory__to-cart { grid-column: 1 / -1; }
 }
 
 /* ---------- Satchel ---------- */
@@ -249,9 +259,9 @@ armory-loadout { display: block; padding-block: var(--sp-7) var(--section-gap); 
 @media (min-width: 750px) { .armory__bag { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 1200px) { .armory__bag { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 
-.bag-item { position: relative; display: grid; align-content: start; gap: var(--sp-2); }
-.bag-item__check { position: absolute; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; }
-.bag-item__pick { display: grid; gap: var(--sp-2); cursor: pointer; }
+.bag-item { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--sp-2); min-width: 0; overflow-wrap: anywhere; }
+.bag-item__check { position: absolute; top: 0; left: 0; width: 1px; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.bag-item__pick { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); cursor: pointer; }
 .bag-item__plate {
   position: relative;
   display: block;
@@ -270,8 +280,10 @@ armory-loadout { display: block; padding-block: var(--sp-7) var(--section-gap); 
 }
 .bag-item__img, .bag-item__placeholder { width: 100%; height: 100%; object-fit: cover; }
 .bag-item__placeholder { padding: 18%; fill: color-mix(in srgb, var(--rarity) 45%, var(--c-fog)); }
-.bag-item__row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-2); font-family: var(--font-display); font-size: var(--fs-xs); }
-.bag-item__slot { letter-spacing: 0.1em; text-transform: uppercase; color: var(--c-text-muted); }
+.bag-item__row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--sp-2); font-family: var(--font-display); font-size: var(--fs-xs); }
+.bag-item__slot { min-width: 0; color: var(--c-text-muted); }
+.bag-item__flag { justify-self: start; font-family: var(--font-display); font-size: var(--fs-xs); color: var(--rarity-legendary); }
+.bag-item__flag[hidden] { display: none; }
 .bag-item__state {
   display: inline-flex; align-items: center; gap: var(--sp-2);
   color: var(--c-text);

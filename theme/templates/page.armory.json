@@ -3,8 +3,8 @@
     "main": {
       "type": "main-armory",
       "settings": {
-        "heading": "Equip your Climber",
-        "lore": "Pick your class, slot your gear, and walk out of the Armory dressed for the Spire."
+        "heading": "Build your set",
+        "lore": "Pick your class, slot your gear, and walk out dressed for the Spire."
       }
     }
   },

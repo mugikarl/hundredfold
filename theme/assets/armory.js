@@ -10,7 +10,7 @@
 
   class ArmoryLoadout extends HTMLElement {
     connectedCallback() {
-      this.threshold = Number(this.dataset.threshold) || 4;
+      this.threshold = Number(this.dataset.threshold);
       this.percent = Number(this.dataset.percent) || 0;
       this.panels = Array.from(this.querySelectorAll('[data-armory-panel]'));
       this.tabs = Array.from(this.querySelectorAll('[data-armory-tab]'));
@@ -37,6 +37,10 @@
         this.update(panel, false);
       });
 
+      // Any add or change (here, the drawer, another section) re-renders the cart data: re-read it.
+      this.onCart = () => this.panels.forEach((panel) => this.update(panel, false));
+      document.addEventListener('cart:rendered', this.onCart);
+
       this.onHash = () => {
         const key = location.hash.slice(1);
         if (this.panels.some((p) => p.dataset.armoryPanel === key)) this.show(key, false);
@@ -48,6 +52,7 @@
 
     disconnectedCallback() {
       window.removeEventListener('hashchange', this.onHash);
+      document.removeEventListener('cart:rendered', this.onCart);
     }
 
     show(key, fromTab) {
@@ -57,6 +62,8 @@
         if (t.dataset.armoryTab === key) t.setAttribute('aria-current', 'true');
         else t.removeAttribute('aria-current');
       });
+      const shown = this.panels.find((p) => p.dataset.armoryPanel === key);
+      if (shown) this.update(shown, false);
       if (fromTab) history.replaceState(history.state, '', `#${key}`);
     }
 
@@ -100,7 +107,17 @@
       return Number(src?.dataset.price) || 0;
     }
 
+    readCart() {
+      try {
+        return JSON.parse(this.querySelector('[data-armory-cart]').textContent);
+      } catch {
+        return { classes: {}, products: {} };
+      }
+    }
+
     update(panel, animate = false, changedSlot = null) {
+      const cart = this.readCart();
+      const inCart = cart.classes[panel.dataset.armoryPanel] || 0;
       const items = Array.from(panel.querySelectorAll('.bag-item'));
       let count = 0;
       let total = 0;
@@ -112,15 +129,23 @@
         if (priceEl && H.formatMoney) priceEl.textContent = H.formatMoney(price);
         const on = !!box?.checked;
         item.classList.toggle('is-equipped', on);
+        const has = cart.products[item.dataset.productId] > 0;
+        item.classList.toggle('is-in-cart', has);
+        const flag = item.querySelector('[data-in-cart-flag]');
+        if (flag) flag.hidden = !has;
         const state = item.querySelector('[data-equip-state]');
-        if (state && !box.disabled) state.textContent = on ? this.dataset.strEquipped : this.dataset.strEquip;
+        if (state && !box.disabled) state.textContent = on ? this.dataset.strEquipped : has ? this.dataset.strAddAnother : this.dataset.strEquip;
         if (on) { count += 1; total += price; }
       });
+
+      // A slot shows the ticked piece, else the one already in the cart.
+      const pickIn = (slot) => panel.querySelector(`[data-equip][data-slot="${slot}"]:checked`)
+        || panel.querySelector(`.bag-item.is-in-cart [data-equip][data-slot="${slot}"]`);
 
       // Sockets and climber layers
       panel.querySelectorAll('[data-socket]').forEach((socket) => {
         const slot = socket.dataset.socket;
-        const box = panel.querySelector(`[data-equip][data-slot="${slot}"]:checked`);
+        const box = pickIn(slot);
         let img = socket.querySelector('.socket__img');
         if (!img) {
           img = document.createElement('img');
@@ -134,29 +159,32 @@
         const title = socket.querySelector('[data-socket-title]');
         const meta = socket.querySelector('[data-socket-meta]');
         const slotName = socket.querySelector('.socket__slot')?.textContent.trim() || slot;
+        if (!socket.dataset.emptyText) socket.dataset.emptyText = title.textContent;
         socket.classList.toggle('is-filled', !!box);
+        socket.classList.toggle('is-in-cart', !!box && !box.checked);
         if (box) {
           const item = box.closest('.bag-item');
           socket.dataset.rarity = item?.dataset.rarity || 'common';
           if (box.dataset.img) { img.src = box.dataset.img; img.hidden = false; } else { img.hidden = true; }
           title.textContent = box.dataset.title;
-          meta.textContent = `${box.dataset.rarityLabel} · ${H.formatMoney ? H.formatMoney(this.priceOf(item)) : ''}`;
-          socket.setAttribute('aria-label', fill(this.dataset.strSnap, { slot: slotName, title: box.dataset.title }));
+          meta.textContent = box.checked
+            ? `${box.dataset.rarityLabel} · ${H.formatMoney ? H.formatMoney(this.priceOf(item)) : ''}`
+            : this.dataset.strInCart;
+          socket.setAttribute('aria-label', fill(box.checked ? this.dataset.strSnap : this.dataset.strCartSocket, { slot: slotName, title: box.dataset.title }));
         } else {
           delete socket.dataset.rarity;
           img.hidden = true;
           img.removeAttribute('src');
-          title.textContent = socket.dataset.emptyText || title.textContent;
+          title.textContent = socket.dataset.emptyText;
           meta.textContent = '';
           socket.setAttribute('aria-label', fill(this.dataset.strUnsnap, { slot: slotName }));
         }
-        if (!socket.dataset.emptyText && !box) socket.dataset.emptyText = title.textContent;
         if (animate && slot === changedSlot && box && !reduceMotion()) this.snap(socket);
       });
 
       panel.querySelectorAll('[data-mini-socket]').forEach((mini) => {
         const slot = mini.dataset.miniSocket;
-        const box = panel.querySelector(`[data-equip][data-slot="${slot}"]:checked`);
+        const box = pickIn(slot);
         const img = mini.querySelector('img');
         mini.classList.toggle('is-filled', !!box);
         if (box) {
@@ -171,23 +199,27 @@
       });
 
       panel.querySelectorAll('[data-layer]').forEach((layer) => {
-        const on = !!panel.querySelector(`[data-equip][data-slot="${layer.dataset.layer}"]:checked`);
+        const on = !!pickIn(layer.dataset.layer);
         layer.classList.toggle('is-on', on);
         if (animate && on && layer.dataset.layer === changedSlot && !reduceMotion()) this.snap(layer);
       });
 
       // Meter and bonus copy
       const className = panel.dataset.className;
-      const unlocked = count >= this.threshold;
-      panel.querySelectorAll('.armory__pip').forEach((pip, i) => pip.classList.toggle('is-on', i < count));
+      const total_count = inCart + count;
+      const unlocked = total_count >= this.threshold;
+      const cartComplete = inCart >= this.threshold;
+      panel.querySelectorAll('.armory__pip').forEach((pip, i) => pip.classList.toggle('is-on', i < total_count));
       panel.classList.toggle('is-unlocked', unlocked);
 
       const countEl = panel.querySelector('[data-armory-count]');
-      if (countEl) countEl.textContent = fill(this.dataset.strProgress, { n: count, threshold: this.threshold });
+      if (countEl) countEl.textContent = fill(this.dataset.strProgress, { n: Math.min(total_count, this.threshold), threshold: this.threshold });
       const bonus = panel.querySelector('[data-armory-bonus]');
       if (bonus) {
-        const left = this.threshold - count;
-        const text = unlocked
+        const left = this.threshold - total_count;
+        const text = cartComplete
+          ? fill(this.dataset.strCompleteCart, { percent: this.percent })
+          : unlocked
           ? fill(this.dataset.strUnlocked, { percent: this.percent, class: className })
           : fill(left === 1 ? this.dataset.strNeedOne : this.dataset.strNeedOther, { n: left, class: className, percent: this.percent });
         const reward = fill(this.dataset.strReward, { percent: this.percent });
@@ -204,7 +236,7 @@
       const was = panel.querySelector('[data-armory-was]');
       const totalEl = panel.querySelector('[data-armory-total]');
       const estimate = panel.querySelector('[data-armory-estimate]');
-      if (unlocked && this.percent > 0) {
+      if (unlocked && count > 0 && this.percent > 0) {
         const after = Math.round(total * (100 - this.percent) / 100);
         was.textContent = money(total);
         was.hidden = false;
@@ -221,9 +253,23 @@
       if (add && !add.hasAttribute('aria-busy')) {
         add.disabled = false;
         add.setAttribute('aria-disabled', count === 0 ? 'true' : 'false');
-        label.textContent = count === 0 ? this.dataset.strEmptyButton : this.dataset.strAdd;
+        label.textContent = count > 0 ? this.dataset.strAdd : this.dataset.strEmptyButton;
       }
       panel.querySelector('[data-armory-error]')?.setAttribute('hidden', '');
+      const toCart = panel.querySelector('[data-armory-to-cart]');
+      if (toCart) toCart.hidden = !(cartComplete || panel.dataset.justAdded);
+
+      // Set already complete in the cart and nothing picked: no ₱0.00 row, just View cart and a hint.
+      const done = cartComplete && count === 0;
+      const totalRow = panel.querySelector('.armory__total');
+      const hint = panel.querySelector('[data-armory-hint]');
+      if (totalRow) totalRow.hidden = done;
+      if (hint) hint.hidden = !done;
+      if (add) {
+        const hide = done && !add.hasAttribute('aria-busy');
+        if (hide && document.activeElement === add) toCart?.focus(); // don't drop keyboard focus to <body>
+        add.hidden = hide;
+      }
     }
 
     snap(el) {
@@ -255,11 +301,14 @@
       add.setAttribute('aria-busy', 'true');
       try {
         await H.cart.add(items);
+        // The picks are in the cart now: untick them so they aren't counted twice.
+        panel.querySelectorAll('[data-equip]:checked').forEach((box) => { box.checked = false; });
+        if (!document.querySelector('cart-drawer')) panel.dataset.justAdded = 'true';
+        this.update(panel, false);
         label.textContent = this.dataset.strAdded;
-        if (!document.querySelector('cart-drawer')) toCart.hidden = false;
         H.announce?.(`${this.dataset.strAdded}. ${toCart.textContent.trim()}`);
         window.setTimeout(() => {
-          if (label.textContent === this.dataset.strAdded) label.textContent = this.dataset.strAdd;
+          if (label.textContent === this.dataset.strAdded) this.update(panel, false);
         }, 2400);
       } catch (err) {
         error.textContent = err.message || H.strings?.cartError || '';
