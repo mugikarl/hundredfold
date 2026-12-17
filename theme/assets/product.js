@@ -4,6 +4,28 @@
   const H = window.Hundredfold || {};
   const reduce = () => H.reduceMotion?.() ?? window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* ---------- Back to results: return to the filtered catalog or search view ---------- */
+  const backLink = document.querySelector('[data-back-link]');
+  if (backLink) {
+    const key = 'hundredfold:back';
+    try {
+      const ref = document.referrer ? new URL(document.referrer) : null;
+      const path = ref && ref.origin === location.origin ? ref.pathname : '';
+      // A hop between items (or a reload of one) keeps the saved view.
+      if (!path.includes('/products/')) {
+        if (/\/(collections\/[^/]+|search)/.test(path)) sessionStorage.setItem(key, path + ref.search);
+        else sessionStorage.removeItem(key);
+      }
+      const back = sessionStorage.getItem(key);
+      if (back) {
+        backLink.href = back;
+        backLink.hidden = false;
+      }
+    } catch {
+      /* Storage blocked: the breadcrumbs still work. */
+    }
+  }
+
   /* ---------- Gallery: stage + thumbnail slots (roving tabindex, arrow keys) ---------- */
   if (!customElements.get('product-gallery')) {
     class ProductGallery extends HTMLElement {

@@ -3,11 +3,14 @@
 <script src="{{ 'class-tabs.js' | asset_url }}" defer></script>
 
 {%- liquid
-  assign default_sort = collection.default_sort_by
-  assign current_sort = collection.sort_by | default: default_sort
+  # sort_by is only set when the URL carries one. Without it the grid is banded by rarity;
+  # any explicit choice, A–Z included, is a plain grid.
+  assign url_sort = collection.sort_by
+  assign current_sort = url_sort | default: collection.default_sort_by
   assign grouped = false
-  if section.settings.group_by_rarity and current_sort == default_sort
+  if section.settings.group_by_rarity and url_sort == blank
     assign grouped = true
+    assign current_sort = ''
   endif
   assign rarities = 'legendary,epic,rare,uncommon,common' | split: ','
   assign card_sizes = '(min-width: 1280px) 18vw, (min-width: 1100px) 22vw, (min-width: 750px) 30vw, 46vw'
@@ -28,7 +31,10 @@
           assign active_count = active_count | plus: filter.active_values.size
         endif
       endfor
-      assign clear_url = collection.url | append: '?sort_by=' | append: current_sort
+      assign clear_url = collection.url
+      if url_sort != blank
+        assign clear_url = clear_url | append: '?sort_by=' | append: url_sort
+      endif
     -%}
 
     {%- if section.settings.show_class_tabs -%}
@@ -184,10 +190,11 @@
           <div class="loot__sort">
             <label class="loot__sort-label" for="SortBy-{{ section.id }}">{{ 'collections.sort.label' | t }}</label>
             <select class="select loot__sort-select" id="SortBy-{{ section.id }}" name="sort_by" data-facet-sort>
+              {%- if section.settings.group_by_rarity -%}
+                <option value=""{% if grouped %} selected{% endif %}>{{ 'collections.sort.rarity' | t }}</option>
+              {%- endif -%}
               {%- for option in collection.sort_options -%}
-                <option value="{{ option.value | escape }}"{% if option.value == current_sort %} selected{% endif %}>
-                  {%- if option.value == default_sort and section.settings.group_by_rarity -%}{{ 'collections.sort.rarity' | t }}{%- else -%}{{ option.name | escape }}{%- endif -%}
-                </option>
+                <option value="{{ option.value | escape }}"{% if option.value == current_sort %} selected{% endif %}>{{ option.name | escape }}</option>
               {%- endfor -%}
             </select>
             <button type="submit" class="btn btn--ghost btn--small no-js-only">{{ 'collections.sort.submit' | t }}</button>
@@ -211,42 +218,66 @@
           {%- endif -%}
         </div>
       {%- elsif grouped -%}
-        {%- for r in rarities -%}
-          {%- liquid
-            assign band_count = 0
-            capture band_items
-              for product in collection.products
-                assign pr = 'common'
-                for tag in product.tags
-                  assign tg = tag | downcase | strip
-                  if tg contains 'rarity:'
-                    assign pr = tg | remove_first: 'rarity:' | strip
-                  endif
+        <p class="loot__legend">{{ 'collections.loot.legend' | t }}</p>
+        {%- comment -%}
+          Buyable first: bands with stock come before sold-out bands (band_pass), and inside a band
+          available pieces come before sold-out ones (stock_pass).
+        {%- endcomment -%}
+        {%- for band_pass in (1..2) -%}
+          {%- for r in rarities -%}
+            {%- liquid
+              assign band_count = 0
+              assign in_stock = 0
+              capture band_items
+                for stock_pass in (1..2)
+                  for product in collection.products
+                    assign pr = 'common'
+                    for tag in product.tags
+                      assign tg = tag | downcase | strip
+                      if tg contains 'rarity:'
+                        assign pr = tg | remove_first: 'rarity:' | strip
+                      endif
+                    endfor
+                    unless rarities contains pr
+                      assign pr = 'common'
+                    endunless
+                    assign wanted = false
+                    if stock_pass == 1 and product.available
+                      assign wanted = true
+                      assign in_stock = in_stock | plus: 1
+                    endif
+                    if stock_pass == 2 and product.available == false
+                      assign wanted = true
+                    endif
+                    if pr == r and wanted
+                      assign band_count = band_count | plus: 1
+                      echo '<li>'
+                      render 'product-card', product: product, sizes: card_sizes, lazy: true
+                      echo '</li>'
+                    elsif pr != r and stock_pass == 1 and product.available
+                      assign in_stock = in_stock | minus: 1
+                    endif
+                  endfor
                 endfor
-                unless rarities contains pr
-                  assign pr = 'common'
-                endunless
-                if pr == r
-                  assign band_count = band_count | plus: 1
-                  echo '<li>'
-                  render 'product-card', product: product, sizes: card_sizes, lazy: true
-                  echo '</li>'
-                endif
-              endfor
-            endcapture
-          -%}
-          {%- if band_count > 0 -%}
-            {%- assign rarity_key = 'products.rarity.' | append: r -%}
-            {%- assign rarity_name = rarity_key | t -%}
-            <section class="loot-band" data-rarity="{{ r }}" aria-labelledby="Band-{{ section.id }}-{{ r }}">
-              {%- capture band_n -%}<span data-band-count>{{ band_count }}</span>{%- endcapture -%}
-              <h2 class="loot-band__head" id="Band-{{ section.id }}-{{ r }}">
-                <span class="loot-band__gem" aria-hidden="true"></span>
-                <span>{{ 'collections.loot.band_html' | t: rarity: rarity_name, n: band_n }}</span>
-              </h2>
-              <ul class="card-grid loot__grid" role="list">{{ band_items }}</ul>
-            </section>
-          {%- endif -%}
+              endcapture
+              assign band_group = 2
+              if in_stock > 0
+                assign band_group = 1
+              endif
+            -%}
+            {%- if band_count > 0 and band_group == band_pass -%}
+              {%- assign rarity_key = 'products.rarity.' | append: r -%}
+              {%- assign rarity_name = rarity_key | t -%}
+              <section class="loot-band" data-rarity="{{ r }}" aria-labelledby="Band-{{ section.id }}-{{ r }}">
+                {%- capture band_n -%}<span data-band-count>{{ band_count }}</span>{%- endcapture -%}
+                <h2 class="loot-band__head" id="Band-{{ section.id }}-{{ r }}">
+                  <span class="loot-band__gem" aria-hidden="true"></span>
+                  <span>{{ 'collections.loot.band_html' | t: rarity: rarity_name, n: band_n }}</span>
+                </h2>
+                <ul class="card-grid loot__grid" role="list">{{ band_items }}</ul>
+              </section>
+            {%- endif -%}
+          {%- endfor -%}
         {%- endfor -%}
       {%- else -%}
         <h2 class="visually-hidden">{{ 'collections.general.relics' | t: count: collection.products_count }}</h2>
@@ -273,11 +304,11 @@
 
 {% schema %}
 {
-  "name": "Loot table",
+  "name": "Product grid",
   "class": "section-main-collection",
   "settings": [
-    { "type": "checkbox", "id": "show_class_tabs", "label": "Show class tabs", "info": "Vanguard · Arcanist · Warden · Chaplain · Guild-wide, read from class:* tags. Hidden when the collection holds a single class.", "default": true },
-    { "type": "checkbox", "id": "group_by_rarity", "label": "Group by rarity", "info": "Bands the grid Legendary → Common under the default sort. Any other sort shows one grid.", "default": true },
+    { "type": "checkbox", "id": "show_class_tabs", "label": "Show class tabs", "info": "Vanguard · Arcanist · Warden · Chaplain · General, read from class:* tags. Hidden when the collection holds a single class.", "default": true },
+    { "type": "checkbox", "id": "group_by_rarity", "label": "Group by rarity", "info": "Bands the grid Legendary → Common until a shopper picks a sort. Any sort shows one grid.", "default": true },
     { "type": "checkbox", "id": "enable_filtering", "label": "Enable filtering", "info": "Filters are set up in the Search & Discovery app.", "default": true },
     { "type": "checkbox", "id": "enable_sorting", "label": "Enable sorting", "default": true }
   ]

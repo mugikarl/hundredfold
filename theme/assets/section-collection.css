@@ -245,3 +245,5 @@ class-tabs { display: block; margin-bottom: var(--sp-5); }
 /* Without JS "All" is just the current page link; no tab looks selected but All. */
 .no-js .class-tab[aria-current="true"] { color: var(--c-text); box-shadow: 0 0 0 var(--px) var(--c-gold); }
 .loot-band[hidden], .loot__grid > li[hidden] { display: none; }
+
+.loot__legend { margin-bottom: var(--sp-5); font-family: var(--font-display); font-size: var(--fs-sm); color: var(--c-text-muted); }
