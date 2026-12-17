@@ -15,6 +15,27 @@
       "when": 1797210211340,
       "tag": "0001_expiring_offline_tokens",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1797462406977,
+      "tag": "0002_organic_colonel_america",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1797464959319,
+      "tag": "0003_bouncy_dorian_gray",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1797467851229,
+      "tag": "0004_salty_edwin_jarvis",
+      "breakpoints": true
     }
   ]
 }

@@ -5,7 +5,7 @@ import { DrizzleSessionStorage } from '../db/sessionStorage';
 import { shopsRepository } from '../db/shops';
 import type { AppContext } from '../lib/context';
 import { WEBHOOK_HANDLERS } from '../webhooks';
-import type { WebhookMeta } from '../webhooks/types';
+import type { AfterCommit, WebhookMeta } from '../webhooks/types';
 
 export type WebhookOutcome = 'processed' | 'duplicate' | 'ignored';
 
@@ -62,6 +62,7 @@ export async function processWebhook(
 
   const prepared = handler.prepare ? await handler.prepare({ ctx, shop, payload }) : undefined;
 
+  let afterCommit = undefined as AfterCommit | undefined;
   try {
     await db.transaction(async (tx) => {
       try {
@@ -74,7 +75,7 @@ export async function processWebhook(
         if (isDuplicateKeyError(error)) throw new AlreadyProcessed();
         throw error;
       }
-      await handler.apply({
+      const followUp = await handler.apply({
         ctx,
         scope: forShop(shop.id, tx),
         shops: shopsRepository(tx),
@@ -84,10 +85,12 @@ export async function processWebhook(
         prepared,
         meta,
       });
+      if (followUp) afterCommit = followUp;
     });
   } catch (error) {
     if (error instanceof AlreadyProcessed) return 'duplicate';
     throw error;
   }
+  afterCommit?.();
   return 'processed';
 }

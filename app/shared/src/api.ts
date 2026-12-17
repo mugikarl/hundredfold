@@ -203,14 +203,6 @@ export interface SetHealthView {
 
 /* ───────────────────────── Dashboard ───────────────────────── */
 
-export interface DashboardKpis {
-  liveDrops: number;
-  unitsSold7d: number;
-  selloutRisk: number;
-  brokenSets: number;
-  openAlerts: number;
-}
-
 export interface LeaderboardRow {
   dropItemId: number;
   dropId: number;
@@ -221,13 +213,18 @@ export interface LeaderboardRow {
   trend: Trend | null;
 }
 
-export interface Dashboard {
-  kpis: DashboardKpis;
-  alerts: AlertView[];
-  leaderboard: LeaderboardRow[];
-  setHealth: SetHealthView[];
+/**
+ * The dashboard is several small reads so each section renders when its own data
+ * arrives: these two, set health (SetHealthView[]) and alerts (AlertView[]).
+ */
+export interface DashboardOverview {
   upcomingDrops: DropSummary[];
   lastRecalculatedAt: string | null;
+}
+
+export interface DashboardDemand {
+  leaderboard: LeaderboardRow[];
+  unitsSold7d: number;
 }
 
 /* ───────────────────────── Activity, settings, jobs ───────────────────────── */
@@ -244,6 +241,8 @@ export interface ActivityEntry {
   entityType: EntityType;
   entityId: string | null;
   action: string;
+  /** What the entry is about (product title, drop name, order number), as named then. */
+  subject: string | null;
   diff: ActivityDiff | null;
   createdAt: string;
 }
@@ -269,8 +268,10 @@ export interface SetBonusDiscount {
   title: string;
   minQuantity: number;
   percent: number;
-  /** The class it names (title or collections), or null for a generic "Set bonus". */
+  /** The class it targets or names, or null for a generic "Set bonus". */
   heroClass: HeroClass | null;
+  /** Handles of the collections it applies to; empty when it targets none. */
+  collectionHandles: string[];
 }
 
 export interface SetBonusIssue {
@@ -286,7 +287,13 @@ export interface SetBonusCheck {
   state: 'in_sync' | 'drift' | 'unavailable';
   checkedAt: string;
   reason: string | null;
-  theme: { name: string; pieces: number; percent: number; fromDefaults: boolean } | null;
+  theme: {
+    name: string;
+    pieces: number;
+    percent: number;
+    collectionPrefix: string;
+    fromDefaults: boolean;
+  } | null;
   discounts: SetBonusDiscount[];
   appSetSize: number;
   issues: SetBonusIssue[];
@@ -297,7 +304,10 @@ export interface SessionInfo {
   staffUserId: string | null;
   scopes: string[];
   installedAt: string;
+  /** Last full catalog resync. */
   lastSyncedAt: string | null;
+  /** Last time a webhook or sync wrote products or stock. */
+  catalogUpdatedAt: string | null;
   /** True only in the local, development-only preview (no Shopify session). */
   devPreview: boolean;
 }

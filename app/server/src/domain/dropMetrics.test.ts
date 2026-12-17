@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { bucketHoursFor, fillBuckets, preorderWindow, salesWindow, trendOf } from './dropMetrics';
+import {
+  bucketHoursFor,
+  bucketUnits,
+  fillBuckets,
+  isAttributed,
+  preorderWindow,
+  salesWindow,
+  trendOf,
+} from './dropMetrics';
 import { HOUR_MS } from './stats';
 
 const t = (iso: string) => new Date(iso);
@@ -23,6 +31,35 @@ describe('sales attribution windows', () => {
     const late = { ...drop, createdAt: t('2026-12-12T00:00:00Z') };
     const w = preorderWindow(late);
     expect(w.from).toEqual(w.to);
+  });
+});
+
+describe('the chart and "units sold" agree', () => {
+  const drop = {
+    createdAt: t('2026-12-01T00:00:00Z'),
+    launchAt: t('2026-12-10T06:00:00Z'),
+    endAt: t('2026-12-17T06:00:00Z'),
+  };
+  const sale = (iso: string, quantity: number, isPreorder = false) => ({
+    occurredAt: t(iso),
+    quantity,
+    isPreorder,
+  });
+
+  it('buckets exactly the attributed units, edges included', () => {
+    const sales = [
+      sale('2026-11-30T23:59:59Z', 100, true), // before the drop existed
+      sale('2026-12-05T00:00:00Z', 100), // pre-launch, not a preorder
+      sale('2026-12-05T00:00:00Z', 2, true), // preorder
+      sale('2026-12-10T06:00:00Z', 3), // at launch, on a bucket boundary
+      sale('2026-12-12T00:00:00Z', 4),
+      sale('2026-12-17T06:00:00Z', 5), // at end
+      sale('2026-12-17T06:00:01Z', 100), // after end
+    ];
+    const attributed = sales.filter((s) => isAttributed(s, drop));
+    expect(attributed.reduce((n, s) => n + s.quantity, 0)).toBe(14);
+    const bars = fillBuckets(drop.createdAt, drop.endAt, 6, bucketUnits(attributed, 6));
+    expect(bars.reduce((n, b) => n + b.units, 0)).toBe(14);
   });
 });
 

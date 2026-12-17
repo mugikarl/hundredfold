@@ -17,6 +17,7 @@ export function alertsRepository(db: DbOrTx, shopId: number) {
           status: alerts.status,
           severity: alerts.severity,
           message: alerts.message,
+          subject: alerts.subject,
         })
         .from(alerts)
         .where(shopWhere(alerts, shopId, ne(alerts.status, 'resolved')));
@@ -92,6 +93,7 @@ export function alertsRepository(db: DbOrTx, shopId: number) {
           type: alert.type,
           severity: alert.severity,
           message: alert.message,
+          subject: alert.subject,
           dedupeKey: alert.dedupeKey,
           dropId: alert.dropId,
           variantId: alert.variantId,
@@ -102,12 +104,16 @@ export function alertsRepository(db: DbOrTx, shopId: number) {
       return inserted.id;
     },
 
-    async update(id: number, patch: { severity: AlertSeverity; message: string; reopen: boolean }) {
+    async update(
+      id: number,
+      patch: { severity: AlertSeverity; message: string; subject: string; reopen: boolean },
+    ) {
       await db
         .update(alerts)
         .set({
           severity: patch.severity,
           message: patch.message,
+          subject: patch.subject,
           ...(patch.reopen ? { status: 'open' as const, acknowledgedAt: null } : {}),
         })
         .where(shopWhere(alerts, shopId, eq(alerts.id, id)));

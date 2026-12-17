@@ -4,8 +4,8 @@ import { defineHandler } from './types';
 /**
  * Mandatory GDPR webhooks.
  *
- * Drop Planner stores no customer data: orders/create keeps only order id, variant,
- * quantity, price and time. So a data request has nothing to export and a customer
+ * Drop Planner stores no customer data: orders/create keeps only order id and number,
+ * variant, quantity, price and time. So a data request has nothing to export and a customer
  * redact has nothing to erase; both are acknowledged and logged as evidence.
  * shop/redact (48 h after uninstall) deletes every row the shop owns via the
  * ON DELETE CASCADE foreign keys.

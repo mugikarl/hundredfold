@@ -1,15 +1,28 @@
 import { Router } from 'express';
-import type { Dashboard, RecomputeResult } from '@drop-planner/shared';
+import type {
+  DashboardDemand,
+  DashboardOverview,
+  RecomputeResult,
+  SetHealthView,
+} from '@drop-planner/shared';
 import type { AppContext } from '../lib/context';
 import { handle } from '../middleware/validate';
-import { getDashboard } from '../services/dashboardService';
+import { getDemand, getOverview, getSetHealth } from '../services/dashboardService';
 import { runRecompute } from '../services/recomputeService';
 
 export function dashboardRouter(ctx: AppContext): Router {
   const router = Router();
   router.get(
-    '/',
-    handle({}, ({ auth }): Promise<Dashboard> => getDashboard(auth.scope, ctx.now())),
+    '/overview',
+    handle({}, ({ auth }): Promise<DashboardOverview> => getOverview(auth.scope, ctx.now())),
+  );
+  router.get(
+    '/demand',
+    handle({}, ({ auth }): Promise<DashboardDemand> => getDemand(auth.scope, ctx.now())),
+  );
+  router.get(
+    '/sets',
+    handle({}, ({ auth }): Promise<SetHealthView[]> => getSetHealth(auth.scope)),
   );
   return router;
 }

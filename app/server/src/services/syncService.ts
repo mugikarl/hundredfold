@@ -165,6 +165,7 @@ export async function syncCatalog(
     if (complete) totals.removed = await scope.catalog.pruneProducts(seen);
     await ctx.shops.markSynced(shop.id, now);
   }
+  await ctx.shops.markCatalogUpdated(shop.id, now);
   await scope.activity.record({
     actorType: 'system',
     actorId: 'sync',
@@ -174,5 +175,9 @@ export async function syncCatalog(
     diff: { before: null, after: { ...totals } },
   });
   ctx.logger.info({ shop: shop.shopDomain, mode: options.mode, ...totals }, 'catalog synced');
+  // A full sync can change any stock level: scores and set health follow straight away.
+  if (options.mode === 'full') {
+    await ctx.recomputeQueue.run(shop.id, 'sync', 'After a catalog sync');
+  }
   return totals;
 }

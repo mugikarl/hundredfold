@@ -10,7 +10,9 @@ import type { AppContext } from '../lib/context';
 export const WEBHOOK_SUBSCRIPTIONS = [
   { topic: 'ORDERS_CREATE', path: 'orders-create' },
   { topic: 'INVENTORY_LEVELS_UPDATE', path: 'inventory-levels-update' },
+  { topic: 'PRODUCTS_CREATE', path: 'products-create' },
   { topic: 'PRODUCTS_UPDATE', path: 'products-update' },
+  { topic: 'PRODUCTS_DELETE', path: 'products-delete' },
   { topic: 'APP_UNINSTALLED', path: 'app-uninstalled' },
 ] as const;
 

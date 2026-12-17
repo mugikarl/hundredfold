@@ -41,6 +41,8 @@ export interface DesiredAlert {
   /** Identity of the condition: one open alert per key, ever. */
   dedupeKey: string;
   message: string;
+  /** Short name for activity rows: "Chaplain set broken". */
+  subject: string;
   dropId: number | null;
   variantId: number | null;
   heroClass: HeroClass | null;
@@ -56,6 +58,13 @@ export interface AlertRuleInput {
   now: Date;
 }
 
+const ITEM_SUBJECTS = {
+  SELLOUT_RISK: 'sellout risk',
+  LOW_STOCK: 'low stock',
+  PREORDER_CAP_NEAR: 'preorder cap',
+  UNDERPERFORMING: 'underperforming',
+} as const;
+
 const itemKey = (type: AlertType, dropId: number, variantId: number) =>
   `${type}:drop:${dropId}:variant:${variantId}`;
 const classKey = (type: AlertType, heroClass: HeroClass) => `${type}:class:${heroClass}`;
@@ -66,8 +75,9 @@ function itemAlerts(drop: AlertDropInput, input: AlertRuleInput): DesiredAlert[]
   const windowHours = hoursBetween(drop.launchAt, drop.endAt);
   const elapsedShare = windowHours > 0 ? hoursBetween(drop.launchAt, now) / windowHours : 0;
 
-  const base = (type: AlertType, item: AlertItemInput) => ({
+  const base = (type: keyof typeof ITEM_SUBJECTS, item: AlertItemInput) => ({
     type,
+    subject: `${item.label} · ${ITEM_SUBJECTS[type]}`,
     dedupeKey: itemKey(type, drop.id, item.variantId),
     dropId: drop.id,
     variantId: item.variantId,
@@ -142,7 +152,7 @@ function setAlerts(input: AlertRuleInput): DesiredAlert[] {
     const className = CLASS_LABELS[set.heroClass];
     const message =
       set.status === 'broken'
-        ? `${className} set broken: only ${set.anyStockSlots} of 6 slots have stock, ${set.setSize} needed for a full Armory set. Blocking: ${blockers.join('; ')}.`
+        ? `${className} set broken: only ${set.anyStockSlots} of 6 slots have stock, ${set.setSize} needed for a full set in the Set Builder. Blocking: ${blockers.join('; ')}.`
         : `${className} set at risk: ${set.stockedSlots} of 6 slots are comfortably stocked, ${set.setSize} needed. Running low: ${blockers.join('; ')}.`;
     return [
       {
@@ -150,6 +160,7 @@ function setAlerts(input: AlertRuleInput): DesiredAlert[] {
         severity: set.status === 'broken' ? 'critical' : 'warning',
         dedupeKey: classKey(type, set.heroClass),
         message,
+        subject: `${className} set ${set.status === 'broken' ? 'broken' : 'at risk'}`,
         dropId: null,
         variantId: null,
         heroClass: set.heroClass,
@@ -176,6 +187,7 @@ export interface ExistingAlert {
   status: 'open' | 'acknowledged';
   severity: AlertSeverity;
   message: string;
+  subject: string | null;
 }
 
 export interface AlertReconciliation {
@@ -183,7 +195,13 @@ export interface AlertReconciliation {
   /** Condition cleared: resolve automatically (resolved_by = system). */
   resolve: number[];
   /** Same condition, new numbers or severity. `reopen` = escalated while acknowledged. */
-  update: { id: number; severity: AlertSeverity; message: string; reopen: boolean }[];
+  update: {
+    id: number;
+    severity: AlertSeverity;
+    message: string;
+    subject: string;
+    reopen: boolean;
+  }[];
 }
 
 /**
@@ -211,12 +229,18 @@ export function reconcileAlerts(
       result.open.push(alert);
       continue;
     }
-    if (current.severity !== alert.severity || current.message !== alert.message) {
+    // A missing subject (an alert opened before they were stored) is filled in once.
+    if (
+      current.severity !== alert.severity ||
+      current.message !== alert.message ||
+      current.subject === null
+    ) {
       const escalated = severityRank(alert.severity) < severityRank(current.severity);
       result.update.push({
         id: current.id,
         severity: alert.severity,
         message: alert.message,
+        subject: current.subject ?? alert.subject,
         reopen: escalated && current.status === 'acknowledged',
       });
     }

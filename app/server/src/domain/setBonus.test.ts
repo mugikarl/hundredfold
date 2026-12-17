@@ -28,10 +28,17 @@ const discount = (
   minQuantity: 4,
   percentage: 0.15,
   collectionTitles: [],
+  collectionHandles: [`class-${title.split(' ')[0]!.toLowerCase()}`],
   ...patch,
 });
 const FOUR = ['Vanguard', 'Arcanist', 'Warden', 'Chaplain'].map((c) => discount(`${c} set bonus`));
-const THEME = { name: 'Hundredfold', pieces: 4, percent: 15, fromDefaults: false };
+const THEME = {
+  name: 'Hundredfold',
+  pieces: 4,
+  percent: 15,
+  collectionPrefix: 'class-',
+  fromDefaults: false,
+};
 
 describe('readThemeSetBonus', () => {
   it('reads saved values under the comment header', () => {
@@ -39,6 +46,7 @@ describe('readThemeSetBonus', () => {
     expect(readThemeSetBonus(data, SCHEMA)).toEqual({
       pieces: 5,
       percent: 20,
+      collectionPrefix: 'class-',
       fromDefaults: false,
     });
   });
@@ -48,6 +56,7 @@ describe('readThemeSetBonus', () => {
     expect(readThemeSetBonus(preset, SCHEMA)).toEqual({
       pieces: 4,
       percent: 15,
+      collectionPrefix: 'class-',
       fromDefaults: true,
     });
   });

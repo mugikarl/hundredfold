@@ -27,6 +27,7 @@ export async function applyAlertChanges(
     (a) => !unknownKeys.has(a.dedupeKey),
   );
   const plan = reconcileAlerts(desired, existing);
+  const subjects = new Map(existing.map((a) => [a.id, a.subject]));
 
   for (const alert of plan.open) {
     const id = await tx.alerts.open(alert);
@@ -35,6 +36,7 @@ export async function applyAlertChanges(
       entityType: 'alert',
       entityId: id,
       action: 'alert.opened',
+      subject: alert.subject,
       diff: {
         before: null,
         after: { type: alert.type, severity: alert.severity, message: alert.message },
@@ -49,6 +51,7 @@ export async function applyAlertChanges(
         entityType: 'alert',
         entityId: change.id,
         action: 'alert.reopened',
+        subject: change.subject,
         diff: {
           before: { status: 'acknowledged' },
           after: { status: 'open', severity: change.severity },
@@ -63,6 +66,7 @@ export async function applyAlertChanges(
       entityType: 'alert' as const,
       entityId: id,
       action: 'alert.resolved',
+      subject: subjects.get(id) ?? null,
       diff: { before: null, after: { reason: 'Condition cleared' } },
     })),
   );
@@ -81,6 +85,7 @@ export async function acknowledgeAlert(
     throw new AppError('INVALID_TRANSITION', 'This alert is already resolved.');
   }
   if (alert.status === 'open') {
+    const subject = (await auth.scope.alerts.findById(alertId))?.subject ?? null;
     await auth.scope.transaction(async (tx) => {
       await tx.alerts.acknowledge(alertId, now);
       await tx.activity.record({
@@ -88,6 +93,7 @@ export async function acknowledgeAlert(
         entityType: 'alert',
         entityId: alertId,
         action: 'alert.acknowledged',
+        subject,
         diff: { before: { status: 'open' }, after: { status: 'acknowledged' } },
       });
     });
@@ -107,6 +113,7 @@ export async function resolveAlert(
   const alert = await auth.scope.alerts.findView(alertId);
   if (!alert) throw notFound('Alert');
   if (alert.status !== 'resolved') {
+    const subject = (await auth.scope.alerts.findById(alertId))?.subject ?? null;
     await auth.scope.transaction(async (tx) => {
       await tx.alerts.resolve([alertId], 'staff', now);
       await tx.activity.record({
@@ -114,6 +121,7 @@ export async function resolveAlert(
         entityType: 'alert',
         entityId: alertId,
         action: 'alert.resolved',
+        subject,
         diff: { before: { status: alert.status }, after: { status: 'resolved' } },
       });
     });

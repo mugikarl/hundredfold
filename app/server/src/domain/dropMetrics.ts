@@ -26,6 +26,34 @@ export function preorderWindow(drop: DropWindow): { from: Date; to: Date } {
   return { from, to: drop.launchAt };
 }
 
+export interface Sale {
+  occurredAt: Date;
+  quantity: number;
+  isPreorder: boolean;
+}
+
+/**
+ * The attribution rule above for a single sale: what the chart draws. The repository's
+ * aggregate queries state the same rule in SQL.
+ */
+export function isAttributed(sale: Sale, drop: DropWindow): boolean {
+  const at = sale.occurredAt.getTime();
+  if (at > drop.endAt.getTime()) return false;
+  if (at >= drop.launchAt.getTime()) return true;
+  return sale.isPreorder && at >= preorderWindow(drop).from.getTime();
+}
+
+/** Units per time bucket, keyed by bucket-start epoch ms (for fillBuckets). */
+export function bucketUnits(sales: readonly Sale[], bucketHours: number): Map<number, number> {
+  const step = bucketHours * HOUR_MS;
+  const units = new Map<number, number>();
+  for (const sale of sales) {
+    const key = Math.floor(sale.occurredAt.getTime() / step) * step;
+    units.set(key, (units.get(key) ?? 0) + sale.quantity);
+  }
+  return units;
+}
+
 /** Score movement worth an arrow: at least 3 points versus ~24 h ago. */
 export const TREND_THRESHOLD = 3;
 

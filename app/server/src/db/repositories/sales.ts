@@ -1,5 +1,6 @@
-import { sql } from 'drizzle-orm';
+import { eq, gte, lte } from 'drizzle-orm';
 import { isDuplicateKeyError, schema, type DbOrTx } from '../client';
+import { shopWhere } from '../scope';
 
 const { salesEvents } = schema;
 
@@ -34,30 +35,24 @@ export function salesRepository(db: DbOrTx, shopId: number) {
       return inserted;
     },
 
-    unitsByBucket(input: { variantId: number; from: Date; to: Date; bucketHours: number }) {
-      return unitsByBucket(db, shopId, input);
+    /** One variant's sales in [from, to]; drop attribution is domain/dropMetrics.ts. */
+    listForVariant(variantId: number, from: Date, to: Date) {
+      return db
+        .select({
+          occurredAt: salesEvents.occurredAt,
+          quantity: salesEvents.quantity,
+          isPreorder: salesEvents.isPreorder,
+        })
+        .from(salesEvents)
+        .where(
+          shopWhere(
+            salesEvents,
+            shopId,
+            eq(salesEvents.variantId, variantId),
+            gte(salesEvents.occurredAt, from),
+            lte(salesEvents.occurredAt, to),
+          ),
+        );
     },
   };
-}
-
-/** Units per time bucket for one variant (velocity chart). Keys are bucket-start epoch ms. */
-export async function unitsByBucket(
-  db: DbOrTx,
-  shopId: number,
-  input: { variantId: number; from: Date; to: Date; bucketHours: number },
-): Promise<Map<number, number>> {
-  const bucketSeconds = input.bucketHours * 3600;
-  const [rows] = await db.execute(sql`
-    SELECT FLOOR(UNIX_TIMESTAMP(occurred_at) / ${bucketSeconds}) * ${bucketSeconds} AS bucket,
-           SUM(quantity) AS units
-    FROM sales_events
-    WHERE shop_id = ${shopId} AND variant_id = ${input.variantId}
-      AND occurred_at >= ${input.from} AND occurred_at <= ${input.to}
-    GROUP BY bucket`);
-  return new Map(
-    (rows as unknown as { bucket: number | string; units: number | string }[]).map((r) => [
-      Number(r.bucket) * 1000,
-      Number(r.units),
-    ]),
-  );
 }

@@ -18,10 +18,14 @@ import type { DesiredAlert } from './alertRules';
 
 export const THEME_PIECES_KEY = 'set_bonus_threshold';
 export const THEME_PERCENT_KEY = 'set_bonus_percent';
+export const THEME_PREFIX_KEY = 'class_collection_prefix';
+const DEFAULT_PREFIX = 'class-';
 
 export interface ThemeSetBonus {
   pieces: number;
   percent: number;
+  /** The theme's set for a class is the collection with handle `<prefix><class>`. */
+  collectionPrefix: string;
   /** True when the merchant never changed the setting and the schema default applies. */
   fromDefaults: boolean;
 }
@@ -82,9 +86,11 @@ export function readThemeSetBonus(
   const pieces = pick(THEME_PIECES_KEY);
   const percent = pick(THEME_PERCENT_KEY);
   if (!pieces || !percent) return null;
+  const prefix = current[THEME_PREFIX_KEY] ?? defaults[THEME_PREFIX_KEY];
   return {
     pieces: pieces.value,
     percent: percent.value,
+    collectionPrefix: typeof prefix === 'string' ? prefix : DEFAULT_PREFIX,
     fromDefaults: pieces.fromDefault && percent.fromDefault,
   };
 }
@@ -97,6 +103,7 @@ export interface AutomaticDiscountInput {
   /** As returned: 0–1 (0.15). A value above 1 is read as already in percent. */
   percentage: number | null;
   collectionTitles: string[];
+  collectionHandles: string[];
 }
 
 const SET_WORD = /\bsets?\b/i;
@@ -110,17 +117,30 @@ function classNamed(text: string): HeroClass | null {
  * A discount is a class set bonus when it has the set bonus's shape (percentage off,
  * minimum item quantity) and says so: its title or collections name a class or "set".
  * The name test keeps an unrelated "buy 2, save 10%" from being read as drift.
+ * A targeted class collection (by the theme's handle) decides the class over any name.
  */
 export function recogniseSetBonusDiscounts(
   discounts: readonly AutomaticDiscountInput[],
+  collectionPrefix: string = DEFAULT_PREFIX,
 ): SetBonusDiscount[] {
   return discounts.flatMap((d): SetBonusDiscount[] => {
     if (d.minQuantity === null || d.percentage === null) return [];
     const texts = [d.title, ...d.collectionTitles];
-    const heroClass = texts.map(classNamed).find((c) => c !== null) ?? null;
+    const targeted = HERO_CLASSES.find((c) =>
+      d.collectionHandles.includes(`${collectionPrefix}${c}`),
+    );
+    const heroClass = targeted ?? texts.map(classNamed).find((c) => c !== null) ?? null;
     if (heroClass === null && !texts.some((t) => SET_WORD.test(t))) return [];
     const percent = d.percentage <= 1 ? Math.round(d.percentage * 1000) / 10 : d.percentage;
-    return [{ title: d.title, minQuantity: d.minQuantity, percent, heroClass }];
+    return [
+      {
+        title: d.title,
+        minQuantity: d.minQuantity,
+        percent,
+        heroClass,
+        collectionHandles: d.collectionHandles,
+      },
+    ];
   });
 }
 
@@ -151,7 +171,7 @@ export function compareSetBonus(input: {
   if (input.discounts.length === 0) {
     issues.push({
       severity: 'critical',
-      message: `No active set-bonus discount found. The Armory promises ${promise}, but checkout won’t apply it.`,
+      message: `No active set-bonus discount found. The Set Builder promises ${promise}, but checkout won’t apply it.`,
     });
   } else {
     const named = input.discounts.every((d) => d.heroClass !== null);
@@ -170,6 +190,13 @@ export function compareSetBonus(input: {
       });
     }
     for (const d of input.discounts) {
+      const handle = d.heroClass && `${input.theme.collectionPrefix}${d.heroClass}`;
+      if (handle && !d.collectionHandles.includes(handle)) {
+        issues.push({
+          severity: 'critical',
+          message: `“${d.title}” doesn’t apply to the “${handle}” collection, which the theme counts as that set.`,
+        });
+      }
       if (d.minQuantity !== pieces) {
         issues.push({
           severity: 'critical',
@@ -210,6 +237,7 @@ export function setBonusAlert(check: SetBonusCheck): DesiredAlert | null {
     severity: check.issues.some((i) => i.severity === 'critical') ? 'critical' : 'warning',
     dedupeKey: SET_BONUS_DEDUPE_KEY,
     message: `Set bonus out of step: ${check.issues.map((i) => i.message).join(' ')}`,
+    subject: 'Set bonus drift',
     dropId: null,
     variantId: null,
     heroClass: null,

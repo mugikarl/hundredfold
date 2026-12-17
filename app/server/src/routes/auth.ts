@@ -3,6 +3,7 @@ import { Router, type ErrorRequestHandler, type Request } from 'express';
 import { z } from 'zod';
 import type { AppContext } from '../lib/context';
 import { AppError } from '../lib/errors';
+import { missingScopes } from '../lib/scopes';
 import { completeInstall } from '../services/installService';
 
 /**
@@ -142,18 +143,17 @@ export function authRouter(ctx: AppContext): Router {
 
     // 5. Code → expiring offline access token and its refresh token.
     const tokens = await ctx.oauth.exchangeCode(shop, query.code);
-    const granted = new Set(tokens.scope.split(',').map((s) => s.trim()));
-    const missing = ctx.config.scopes.filter((s) => !granted.has(s));
+    const missing = missingScopes(ctx.config.scopes, tokens.scope);
     if (missing.length > 0) {
       throw new AppError('FORBIDDEN', `Missing required access: ${missing.join(', ')}.`);
     }
 
     // 6. Persist.
-    const { shop: installed, reinstalled } = await completeInstall(ctx, {
+    const { shop: installed, kind } = await completeInstall(ctx, {
       shopDomain: shop,
       tokens,
     });
-    req.log.info({ shop, shopId: installed.id, reinstalled }, 'oauth: installed');
+    req.log.info({ shop, shopId: installed.id, kind }, 'oauth: connected');
 
     // 7. Into the admin.
     res.redirect(embeddedAppUrl(query.host, shop, ctx.config.apiKey));

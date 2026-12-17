@@ -13,7 +13,14 @@ import {
 import type { ShopScope } from '../db/scoped';
 import type { DropRow } from '../db/repositories/drops';
 import { diffFields, diffItems, type ItemSnapshot } from '../domain/diff';
-import { bucketHoursFor, fillBuckets, preorderWindow, trendOf } from '../domain/dropMetrics';
+import {
+  bucketHoursFor,
+  bucketUnits,
+  fillBuckets,
+  isAttributed,
+  preorderWindow,
+  trendOf,
+} from '../domain/dropMetrics';
 import { assertTransition } from '../domain/dropStatus';
 import { DAY_MS } from '../domain/stats';
 import type { AppContext } from '../lib/context';
@@ -119,12 +126,14 @@ export async function getItemHistory(
   const from = preorderWindow(drop).from;
   const to = now < drop.endAt ? now : drop.endAt;
   const bucketHours = bucketHoursFor(from, to > from ? to : drop.endAt);
-  const [scores, buckets] = await Promise.all([
+  const [scores, sales] = await Promise.all([
     scope.scores.history(item.item.id),
-    to > from
-      ? scope.sales.unitsByBucket({ variantId: item.variant.id, from, to, bucketHours })
-      : Promise.resolve(new Map<number, number>()),
+    to > from ? scope.sales.listForVariant(item.variant.id, from, to) : Promise.resolve([]),
   ]);
+  const buckets = bucketUnits(
+    sales.filter((sale) => isAttributed(sale, drop)),
+    bucketHours,
+  );
   return {
     scores: scores.map((s) => ({
       computedAt: s.computedAt.toISOString(),
@@ -304,6 +313,7 @@ export async function createDrop(
       entityType: 'drop',
       entityId: id,
       action: 'drop.created',
+      subject: fields.name,
       diff: {
         before: null,
         after: {
@@ -377,6 +387,7 @@ export async function updateDrop(
         entityType: 'drop',
         entityId: dropId,
         action: 'drop.updated',
+        subject: fields.name,
         diff: {
           before: fieldDiff?.before ?? {},
           after: { ...(fieldDiff?.after ?? {}), ...(itemDiff ? { items: itemDiff } : {}) },
@@ -432,6 +443,7 @@ export async function transitionDrop(
       entityType: 'drop',
       entityId: dropId,
       action: 'drop.status_changed',
+      subject: drop.name,
       diff: { before: { status: drop.status }, after: { status: to } },
     });
   });

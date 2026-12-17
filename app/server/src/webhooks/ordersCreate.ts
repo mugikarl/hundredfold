@@ -12,6 +12,8 @@ const payloadSchema = z.object({
   id: z.union([z.number(), z.string()]),
   admin_graphql_api_id: z.string().optional(),
   created_at: z.string(),
+  /** The order number as the merchant sees it ("#1003"); not personal data. */
+  name: z.string().optional(),
   line_items: z.array(
     z.object({
       variant_id: z.number().nullable(),
@@ -69,6 +71,7 @@ export const ordersCreate = defineHandler({
       entityType: 'order',
       entityId: orderId.split('/').pop() ?? orderId,
       action: inserted > 0 ? 'order.recorded' : 'order.already_recorded',
+      subject: payload.name ?? null,
       diff: {
         before: null,
         after: {

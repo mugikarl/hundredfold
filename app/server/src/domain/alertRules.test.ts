@@ -143,6 +143,11 @@ describe('evaluateAlerts', () => {
     expect(alerts.map((a) => a.severity)).toEqual(['critical', 'warning']);
   });
 
+  it('names each alert after its subject and kind', () => {
+    const alerts = run([drop({ items: [item({ available: 0, projectedSelloutAt: null })] })]);
+    expect(alerts[0]?.subject).toBe(`${item({}).label} · low stock`);
+  });
+
   it('dedupe keys are per type and entity', () => {
     const alerts = run([drop({ items: [item({ available: 0, projectedSelloutAt: null })] })]);
     expect(alerts[0]?.dedupeKey).toBe('LOW_STOCK:drop:7:variant:10');
@@ -155,6 +160,7 @@ describe('reconcileAlerts', () => {
     severity: 'warning',
     dedupeKey: key,
     message: 'm',
+    subject: 's',
     dropId: 1,
     variantId: 1,
     heroClass: null,
@@ -170,6 +176,7 @@ describe('reconcileAlerts', () => {
     status: 'open',
     severity: 'warning',
     message: 'm',
+    subject: 's',
     ...overrides,
   });
 
@@ -189,13 +196,22 @@ describe('reconcileAlerts', () => {
     expect(result.resolve).toEqual([1]);
   });
 
+  it('keeps the subject taken at open, and fills in a missing one', () => {
+    const renamed = desired('a', { message: 'new', subject: 'renamed' });
+    expect(reconcileAlerts([renamed], [existing(1, 'a')]).update[0]?.subject).toBe('s');
+    const unnamed = existing(1, 'a', { subject: null });
+    expect(reconcileAlerts([desired('a')], [unnamed]).update[0]?.subject).toBe('s');
+  });
+
   it('collapses duplicates inside one evaluation', () => {
     expect(reconcileAlerts([desired('a'), desired('a')], []).open).toHaveLength(1);
   });
 
   it('updates the message in place when numbers change', () => {
     const result = reconcileAlerts([desired('a', { message: 'new' })], [existing(1, 'a')]);
-    expect(result.update).toEqual([{ id: 1, severity: 'warning', message: 'new', reopen: false }]);
+    expect(result.update).toEqual([
+      { id: 1, severity: 'warning', message: 'new', subject: 's', reopen: false },
+    ]);
   });
 
   it('reopens an acknowledged alert that escalates, not one that calms down', () => {

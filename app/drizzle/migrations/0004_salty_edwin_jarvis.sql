@@ -1,0 +1,1 @@
+ALTER TABLE `scheduler_runs` MODIFY COLUMN `trigger` enum('cron','manual','webhook','seed','sync') NOT NULL;

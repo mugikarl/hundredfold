@@ -79,6 +79,8 @@ export const shops = mysqlTable('shops', {
   installedAt: timestamp('installed_at').notNull(),
   uninstalledAt: timestamp('uninstalled_at'),
   lastSyncedAt: timestamp('last_synced_at'),
+  /** Last time a webhook or a sync wrote products or stock ("Updated … ago"). */
+  catalogUpdatedAt: timestamp('catalog_updated_at'),
   /**
    * Single-flight lock for the recompute job: a run claims the shop with an atomic
    * UPDATE … WHERE recompute_locked_until IS NULL OR < NOW(), so a cron tick and a
@@ -341,6 +343,8 @@ export const alerts = mysqlTable(
     type: mysqlEnum('type', ALERT_TYPES).notNull(),
     severity: mysqlEnum('severity', ALERT_SEVERITIES).notNull(),
     message: varchar('message', { length: 1000 }).notNull(),
+    /** What the alert is about, as named when it opened; activity rows repeat it. */
+    subject: varchar('subject', { length: 255 }),
     status: mysqlEnum('status', ALERT_STATUSES).notNull().default('open'),
     /** Condition identity, e.g. "LOW_STOCK:drop:7:variant:10" (domain/alertRules.ts). */
     dedupeKey: varchar('dedupe_key', { length: 191 }).notNull(),
@@ -377,6 +381,8 @@ export const activityLog = mysqlTable(
     entityType: varchar('entity_type', { length: 32 }).notNull(),
     entityId: varchar('entity_id', { length: 64 }),
     action: varchar('action', { length: 64 }).notNull(),
+    /** What the entry is about, as named at the time: a deleted product still reads right. */
+    subject: varchar('subject', { length: 255 }),
     diff: json('diff').$type<ActivityDiff>(),
     createdAt: createdAt(),
   },
@@ -407,7 +413,7 @@ export const schedulerRuns = mysqlTable(
   {
     id: int('id').autoincrement().primaryKey(),
     shopId: shopFk(),
-    trigger: mysqlEnum('trigger', ['cron', 'manual', 'webhook', 'seed']).notNull(),
+    trigger: mysqlEnum('trigger', ['cron', 'manual', 'webhook', 'seed', 'sync']).notNull(),
     status: mysqlEnum('status', ['running', 'succeeded', 'failed']).notNull(),
     startedAt: timestamp('started_at').notNull(),
     finishedAt: timestamp('finished_at'),

@@ -24,7 +24,7 @@ describe('parseTags', () => {
     });
   });
 
-  it('keeps the first valid value when a prefix repeats', () => {
-    expect(parseTags('class:arcanist, class:chaplain').heroClass).toBe('arcanist');
+  it('keeps the last valid value when a prefix repeats, as the theme does', () => {
+    expect(parseTags('class:arcanist, class:chaplain, class:paladin').heroClass).toBe('chaplain');
   });
 });

@@ -24,6 +24,8 @@ export interface ParsedTags {
  * Reads the catalog's `class:*`, `slot:*`, `rarity:*` and `floor:*` tags. Unknown values
  * are ignored rather than rejected, so a typo in admin degrades to "Guild-wide" instead
  * of breaking sync. A product with no `class:` tag is Guild-wide and never part of a set.
+ *
+ * With two tags of one kind the last wins, as in the theme's product-tags snippet.
  */
 export function parseTags(tags: readonly string[] | string): ParsedTags {
   const list = typeof tags === 'string' ? tags.split(',') : tags;
@@ -38,16 +40,16 @@ export function parseTags(tags: readonly string[] | string): ParsedTags {
     if (!value) continue;
     switch (prefix) {
       case 'class':
-        if (isOneOf(HERO_CLASSES, value)) parsed.heroClass ??= value;
+        if (isOneOf(HERO_CLASSES, value)) parsed.heroClass = value;
         break;
       case 'slot':
-        if (isOneOf(SLOTS, value)) parsed.slot ??= value;
+        if (isOneOf(SLOTS, value)) parsed.slot = value;
         break;
       case 'rarity':
-        if (isOneOf(RARITIES, value)) parsed.rarity ??= value;
+        if (isOneOf(RARITIES, value)) parsed.rarity = value;
         break;
       case 'floor':
-        if (isOneOf(FLOORS, value)) parsed.floor ??= value;
+        if (isOneOf(FLOORS, value)) parsed.floor = value;
         break;
       default:
         break;

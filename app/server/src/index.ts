@@ -48,6 +48,7 @@ async function shutdown(signal: string): Promise<void> {
   shuttingDown = true;
   ctx.logger.info({ signal }, 'shutting down');
   server.close();
+  ctx.recomputeQueue.stop();
   await scheduler?.stop();
   await closeDb();
   process.exit(0);

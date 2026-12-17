@@ -19,6 +19,7 @@ export function sessionRouter(ctx: AppContext): Router {
         scopes: shop.scopes.split(',').filter(Boolean),
         installedAt: shop.installedAt.toISOString(),
         lastSyncedAt: shop.lastSyncedAt?.toISOString() ?? null,
+        catalogUpdatedAt: shop.catalogUpdatedAt?.toISOString() ?? null,
         devPreview: auth.userId === PREVIEW_USER_ID && ctx.config.devPreviewShop !== null,
       };
     }),

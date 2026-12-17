@@ -1,5 +1,6 @@
 import type { RequestHandler } from 'express';
 import type { AppContext } from '../lib/context';
+import { missingScopes } from '../lib/scopes';
 import { SessionTokenError, verifySessionToken } from '../lib/sessionToken';
 
 /**
@@ -44,16 +45,15 @@ export function sessionTokenAuth(ctx: AppContext): RequestHandler {
     // Not installed, installed before the app asked for more access (a new scope in
     // shopify.app.toml), or Shopify revoked the stored grant (tokenService cleared it):
     // in each case the code grant runs again.
-    const granted = new Set((shop?.scopes ?? '').split(',').map((s) => s.trim()));
-    const missingScopes = shop ? ctx.config.scopes.filter((s) => !granted.has(s)) : [];
-    if (!shop || !shop.accessTokenEnc || missingScopes.length > 0) {
+    const missing = shop ? missingScopes(ctx.config.scopes, shop.scopes) : [];
+    if (!shop || !shop.accessTokenEnc || missing.length > 0) {
       const url = `${ctx.config.appUrl}/api/auth?shop=${encodeURIComponent(verified.shopDomain)}`;
       res.setHeader('X-Shopify-API-Request-Failure-Reauthorize', '1');
       res.setHeader('X-Shopify-API-Request-Failure-Reauthorize-Url', url);
       const message = !shop
         ? 'App is not installed on this shop.'
-        : missingScopes.length > 0
-          ? `The app needs updated access (${missingScopes.join(', ')}).`
+        : missing.length > 0
+          ? `The app needs updated access (${missing.join(', ')}).`
           : 'The connection to Shopify expired; reconnecting.';
       res.status(401).json({ error: { code: 'UNAUTHORIZED', message } });
       return;

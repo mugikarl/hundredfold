@@ -110,6 +110,11 @@ export function shopsRepository(db: DbOrTx) {
       await db.update(shops).set({ lastSyncedAt: at }).where(eq(shops.id, shopId));
     },
 
+    /** A webhook or sync wrote products or stock. */
+    async markCatalogUpdated(shopId: number, at: Date): Promise<void> {
+      await db.update(shops).set({ catalogUpdatedAt: at }).where(eq(shops.id, shopId));
+    },
+
     /** shop/redact: deletes the shop and, through ON DELETE CASCADE, all of its data. */
     async deleteWithAllData(shopId: number): Promise<void> {
       await db.delete(shops).where(eq(shops.id, shopId));

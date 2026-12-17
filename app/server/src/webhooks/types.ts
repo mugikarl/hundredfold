@@ -33,8 +33,11 @@ export interface WebhookHandler<TPayload, TPrepared = undefined> {
     payload: TPayload;
     prepared: TPrepared;
     meta: WebhookMeta;
-  }): Promise<void>;
+  }): Promise<void | AfterCommit>;
 }
+
+/** Work returned by `apply` that must only happen once its transaction has committed. */
+export type AfterCommit = () => void;
 
 /** Erases the generics so handlers can live in one lookup table. */
 export type AnyWebhookHandler = WebhookHandler<unknown, unknown>;

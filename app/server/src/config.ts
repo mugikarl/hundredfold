@@ -21,7 +21,7 @@ const envSchema = z.object({
   SCOPES: z
     .string()
     .min(1)
-    .default('read_products,read_inventory,read_orders,read_themes,read_discounts'),
+    .default('read_products,read_inventory,write_inventory,read_orders,read_themes,read_discounts'),
   /** Public https URL of the app. The CLI sets HOST (and APP_URL) to the tunnel. */
   HOST: z.url({ protocol: /^https?$/ }),
   PORT: z.coerce.number().int().positive().default(3000),

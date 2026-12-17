@@ -54,6 +54,7 @@ export const SET_BONUS_QUERY = /* GraphQL */ `
                   collections(first: 10) {
                     nodes {
                       title
+                      handle
                     }
                   }
                 }
@@ -81,7 +82,10 @@ export interface SetBonusQueryResult {
         minimumRequirement?: { __typename: string; greaterThanOrEqualToQuantity?: string } | null;
         customerGets?: {
           value: { __typename: string; percentage?: number };
-          items: { __typename: string; collections?: { nodes: { title: string }[] } };
+          items: {
+            __typename: string;
+            collections?: { nodes: { title: string; handle: string }[] };
+          };
         };
       };
     }[];
@@ -99,6 +103,7 @@ function toDiscountInputs(result: SetBonusQueryResult): AutomaticDiscountInput[]
         minQuantity: quantity === undefined ? null : Number(quantity),
         percentage: d.customerGets.value.percentage ?? null,
         collectionTitles: d.customerGets.items.collections?.nodes.map((c) => c.title) ?? [],
+        collectionHandles: d.customerGets.items.collections?.nodes.map((c) => c.handle) ?? [],
       },
     ];
   });
@@ -152,7 +157,7 @@ export async function checkSetBonus(
   }
   return compareSetBonus({
     theme: themeBonus,
-    discounts: recogniseSetBonusDiscounts(toDiscountInputs(result)),
+    discounts: recogniseSetBonusDiscounts(toDiscountInputs(result), themeBonus?.collectionPrefix),
     appSetSize,
     now,
   });

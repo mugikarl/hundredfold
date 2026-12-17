@@ -161,6 +161,7 @@ export async function applyDueTransitions(scope: ShopScope, now: Date): Promise<
           entityType: 'drop',
           entityId: drop.id,
           action: 'drop.status_changed',
+          subject: drop.name,
           diff: {
             before: { status: from },
             after: {

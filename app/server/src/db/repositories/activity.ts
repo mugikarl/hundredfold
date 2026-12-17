@@ -18,6 +18,8 @@ export interface ActivityInput {
   entityType: EntityType;
   entityId?: string | number | null;
   action: string;
+  /** The entity's name as of this event (ActivityEntry.subject). */
+  subject?: string | null;
   diff?: ActivityDiff | null;
 }
 
@@ -39,6 +41,7 @@ function toEntry(row: typeof activityLog.$inferSelect): ActivityEntry {
     entityType: row.entityType as EntityType,
     entityId: row.entityId,
     action: row.action,
+    subject: row.subject,
     diff: row.diff,
     createdAt: row.createdAt.toISOString(),
   };
@@ -60,6 +63,7 @@ export function activityRepository(db: DbOrTx, shopId: number) {
           entityType: e.entityType,
           entityId: e.entityId == null ? null : String(e.entityId),
           action: e.action,
+          subject: e.subject?.slice(0, 255) ?? null,
           diff: e.diff ?? null,
         })),
       );

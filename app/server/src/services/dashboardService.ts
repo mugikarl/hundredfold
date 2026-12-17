@@ -1,6 +1,7 @@
 import {
   SCORED_STATUSES,
-  type Dashboard,
+  type DashboardDemand,
+  type DashboardOverview,
   type LeaderboardRow,
   type SetHealthView,
 } from '@drop-planner/shared';
@@ -15,40 +16,26 @@ export const LEADERBOARD_SIZE = 10;
 export const UPCOMING_DAYS = 30;
 
 /**
- * One request for the whole dashboard. Everything here reads stored rows: the job did the
- * computing, so the page costs a few indexed queries however much history exists.
+ * The dashboard's reads, one per section. Everything reads stored rows: the job did the
+ * computing, so each costs a few indexed queries however much history exists.
  */
-export async function getDashboard(scope: ShopScope, now: Date): Promise<Dashboard> {
-  const [active, unitsSold7d, alertCounts, alerts, setHealth, lastRecalculatedAt, upcoming] =
-    await Promise.all([
-      scope.drops.listByStatus(SCORED_STATUSES),
-      scope.metrics.unitsSoldSince(new Date(now.getTime() - 7 * DAY_MS)),
-      scope.metrics.activeAlertCounts(),
-      scope.alerts.listActive(),
-      latestSetHealth(scope),
-      scope.runs.lastSucceededAt(),
-      scope.drops.listUpcoming(now, new Date(now.getTime() + UPCOMING_DAYS * DAY_MS)),
-    ]);
-
-  const [leaderboard, upcomingDrops] = await Promise.all([
-    buildLeaderboard(scope, active, now),
-    summarize(scope, upcoming, now),
+export async function getOverview(scope: ShopScope, now: Date): Promise<DashboardOverview> {
+  const [lastRecalculatedAt, upcoming] = await Promise.all([
+    scope.runs.lastSucceededAt(),
+    scope.drops.listUpcoming(now, new Date(now.getTime() + UPCOMING_DAYS * DAY_MS)),
   ]);
-
   return {
-    kpis: {
-      liveDrops: active.filter((d) => d.status === 'live').length,
-      unitsSold7d,
-      selloutRisk: alertCounts.selloutRisk,
-      brokenSets: setHealth.filter((s) => s.status === 'broken').length,
-      openAlerts: alertCounts.total,
-    },
-    alerts,
-    leaderboard,
-    setHealth,
-    upcomingDrops,
+    upcomingDrops: await summarize(scope, upcoming, now),
     lastRecalculatedAt: lastRecalculatedAt?.toISOString() ?? null,
   };
+}
+
+export async function getDemand(scope: ShopScope, now: Date): Promise<DashboardDemand> {
+  const [active, unitsSold7d] = await Promise.all([
+    scope.drops.listByStatus(SCORED_STATUSES),
+    scope.metrics.unitsSoldSince(new Date(now.getTime() - 7 * DAY_MS)),
+  ]);
+  return { leaderboard: await buildLeaderboard(scope, active, now), unitsSold7d };
 }
 
 async function buildLeaderboard(
@@ -88,7 +75,7 @@ async function buildLeaderboard(
  * The last stored snapshot per class. Before the first job run there is none, so the
  * grid is computed from the catalog on the spot (computedAt: null tells the UI so).
  */
-async function latestSetHealth(scope: ShopScope): Promise<SetHealthView[]> {
+export async function getSetHealth(scope: ShopScope): Promise<SetHealthView[]> {
   const stored = await scope.setHealth.latest();
   if (stored.length > 0) return stored;
   const settings = await scope.settings.get();

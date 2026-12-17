@@ -7,7 +7,13 @@ import { shopWhere } from '../scope';
 
 const { products, variants, inventorySnapshots } = schema;
 
-/** A product as read from Shopify (GraphQL sync or products/update webhook). */
+/**
+ * Sync and product webhooks carry at most this many variants. A list this long may be
+ * cut off, so a variant missing from it is not evidence that it was removed.
+ */
+const VARIANT_LIST_CAP = 100;
+
+/** A product as read from Shopify (GraphQL sync or products/* webhooks). */
 export interface CatalogProduct {
   shopifyProductId: string;
   title: string;
@@ -26,6 +32,8 @@ export interface CatalogVariant {
   price: number;
   /** null = this source does not carry stock (products/update); keep what we have. */
   available: number | null;
+  /** Stock for a variant being inserted when `available` is null. */
+  initialAvailable?: number;
 }
 
 /**
@@ -112,6 +120,36 @@ export function catalogRepository(db: DbOrTx, shopId: number) {
     }
   }
 
+  /**
+   * A variant removed in Shopify keeps its row (drop items and sales reference it) but
+   * must not go on stocking a set slot.
+   */
+  async function emptyRemovedVariants(
+    productId: number,
+    keepGids: readonly string[],
+    mode: InventoryMode,
+    changes: InventoryChange[],
+  ): Promise<void> {
+    const rows = await db
+      .select({
+        id: variants.id,
+        gid: variants.shopifyVariantId,
+        availableQty: variants.availableQty,
+        seedOverride: variants.seedOverride,
+      })
+      .from(variants)
+      .where(shopWhere(variants, shopId, eq(variants.productId, productId)));
+    for (const row of rows) {
+      if (keepGids.includes(row.gid) || row.availableQty === 0) continue;
+      if (mode === 'respect-seed' && row.seedOverride) continue;
+      await db
+        .update(variants)
+        .set({ availableQty: 0, seedOverride: false })
+        .where(shopWhere(variants, shopId, eq(variants.id, row.id)));
+      changes.push({ variantId: row.id, before: row.availableQty, after: 0 });
+    }
+  }
+
   return {
     /** Upserts products and their variants; returns stock changes (also snapshotted). */
     async upsertProducts(
@@ -188,18 +226,22 @@ export function catalogRepository(db: DbOrTx, shopId: number) {
               });
             }
           } else {
+            const initial = variant.available ?? variant.initialAvailable ?? 0;
             const [inserted] = await db
               .insert(variants)
               .values({
                 shopId,
                 shopifyVariantId: variant.shopifyVariantId,
                 ...base,
-                availableQty: variant.available ?? 0,
+                availableQty: initial,
               })
               .$returningId();
-            if (inserted)
-              changes.push({ variantId: inserted.id, before: 0, after: variant.available ?? 0 });
+            if (inserted) changes.push({ variantId: inserted.id, before: 0, after: initial });
           }
+        }
+
+        if (gids.length < VARIANT_LIST_CAP) {
+          await emptyRemovedVariants(product.id, gids, options.inventory, changes);
         }
       }
 
@@ -231,8 +273,10 @@ export function catalogRepository(db: DbOrTx, shopId: number) {
           availableQty: variants.availableQty,
           title: variants.title,
           productId: variants.productId,
+          productTitle: products.title,
         })
         .from(variants)
+        .innerJoin(products, eq(products.id, variants.productId))
         .where(shopWhere(variants, shopId, eq(variants.inventoryItemId, inventoryItemGid)));
       return row ?? null;
     },
@@ -264,6 +308,20 @@ export function catalogRepository(db: DbOrTx, shopId: number) {
         .from(products)
         .where(shopWhere(products, shopId, eq(products.shopifyProductId, gid)));
       return row ?? null;
+    },
+
+    /** Returns the product as it was, or null if unknown or already marked. */
+    async markProductDeleted(gid: string) {
+      const [row] = await db
+        .select({ id: products.id, title: products.title, status: products.status })
+        .from(products)
+        .where(shopWhere(products, shopId, eq(products.shopifyProductId, gid)));
+      if (!row || row.status === 'DELETED') return null;
+      await db
+        .update(products)
+        .set({ status: 'DELETED' })
+        .where(shopWhere(products, shopId, eq(products.id, row.id)));
+      return row;
     },
 
     /**
