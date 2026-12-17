@@ -52,6 +52,8 @@
         },
         moneyFormat: {{ shop.money_format | json }},
         cartType: {{ settings.cart_type | json }},
+        {%- capture cart_state -%}{%- for item in cart.items -%}{{ item.key }}:{{ item.quantity }},{%- endfor -%}{%- endcapture %}
+        cartState: {{ cart_state | json }},
         strings: {
           addToCart: {{ 'products.product.add_to_cart' | t | json }},
           soldOut: {{ 'products.product.sold_out' | t | json }},

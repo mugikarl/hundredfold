@@ -86,7 +86,7 @@
       this.setBackgroundInert(false);
       document.documentElement.classList.remove('has-cart-drawer');
       this.releaseTrap?.();
-      const back = this.opener && this.opener.isConnected ? this.opener : document.getElementById('CartLink');
+      const back = this.opener && this.opener.isConnected && !this.opener.hidden ? this.opener : document.getElementById('CartLink');
       back?.focus({ preventScroll: true });
     }
 
