@@ -1,5 +1,5 @@
 /* ==========================================================================
-   The Inventory: the cart as a backpack grid
+   The cart: item list first, a small backpack strip under it
    ========================================================================== */
 
 .inventory { padding-block: var(--sp-5) var(--section-gap); }
@@ -11,83 +11,50 @@ cart-inventory.is-busy { opacity: 0.6; pointer-events: none; }
 .inventory__slots { font-family: var(--font-display); color: var(--c-text-muted); }
 .inventory__continue { margin-left: auto; font-family: var(--font-display); }
 
-.inventory__form {
+.inventory__columns {
   display: grid;
   gap: var(--sp-7);
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
 }
 @media (min-width: 990px) {
-  .inventory__form { grid-template-columns: auto minmax(20rem, 1fr); gap: var(--sp-7) var(--sp-8); }
+  .inventory__columns { grid-template-columns: minmax(0, 1.6fr) minmax(20rem, 1fr); gap: var(--sp-7) var(--sp-8); }
 }
-/* Left column: the bag, then the Item list. On phones this column comes first, so the
-   order is bag, list, selected item, summary. */
 .inventory__main { display: grid; gap: var(--sp-6); min-width: 0; align-content: start; }
 
-/* ---------- Backpack ---------- */
-.inventory__bag { padding: var(--sp-6) var(--sp-5); }
+/* ---------- Backpack strip: the filled slots, padded out to a row of six ---------- */
+.inventory__bag { padding: var(--sp-5); }
 .bag-grid {
-  --cell: clamp(3.5rem, 18vw, 6.5rem);
+  --cell: 3.5rem;
   display: grid;
-  grid-template-columns: repeat(6, var(--cell));
-  gap: calc(var(--px) * 4);
+  grid-template-columns: repeat(6, minmax(0, var(--cell)));
+  gap: calc(var(--px) * 3);
   justify-content: center;
   list-style: none; margin: 0; padding: 0;
 }
-@media (min-width: 600px) { .bag-grid { grid-template-columns: repeat(6, var(--cell)); } }
-@media (min-width: 990px) { .bag-grid { --cell: clamp(4.5rem, 5.6vw, 5.5rem); } }
-
-.bag-grid__cell { position: relative; }
-.bag-grid__radio { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; pointer-events: none; }
-.bag-grid__slot {
-  position: relative;
-  display: block;
-  width: var(--cell); height: var(--cell);
-  overflow: hidden;
-}
-label.bag-grid__slot {
-  cursor: pointer;
+.bag-grid__cell { position: relative; min-width: 0; }
+.bag-grid__slot { position: relative; display: block; width: 100%; aspect-ratio: 1; }
+.bag-grid__slot.is-filled {
   background-color: var(--c-bg-deep);
   background-image: repeating-conic-gradient(color-mix(in srgb, var(--rarity) 12%, var(--c-bg-deep)) 0 25%, transparent 0 50%);
   background-size: calc(var(--px) * 2) calc(var(--px) * 2);
-  box-shadow:
-    inset var(--px) var(--px) 0 0 var(--c-outline),
-    inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 0 color-mix(in srgb, var(--rarity) 35%, var(--c-fog)),
-    0 0 0 var(--px) var(--rarity),
-    0 0 0 calc(var(--px) * 2) var(--c-outline);
-  transition: transform var(--dur-fast) var(--ease-out);
+  box-shadow: inset var(--px) var(--px) 0 0 var(--c-outline), 0 0 0 var(--px) var(--rarity);
 }
 .bag-grid__img, .bag-grid__placeholder { width: 100%; height: 100%; object-fit: contain; }
-.bag-grid__img { position: relative; z-index: 1; padding: 12%; }
+.bag-grid__img { position: relative; z-index: 1; padding: 8%; }
 .bag-grid__placeholder { padding: 18%; fill: color-mix(in srgb, var(--rarity) 45%, var(--c-fog)); }
 .bag-grid__qty {
-  position: absolute; z-index: 2; right: var(--px); bottom: var(--px);
-  min-width: calc(var(--px) * 7); padding: 0 calc(var(--px) * 1.5);
-  font-family: var(--font-display); font-size: var(--fs-xs); font-weight: 600; line-height: 1.4; text-align: center;
+  position: absolute; z-index: 2; right: 0; bottom: 0;
+  padding: 0 calc(var(--px) * 1);
+  font-family: var(--font-display); font-size: var(--fs-xs); font-weight: 600; line-height: 1.3;
   color: var(--c-text);
   background: var(--c-bg-deep);
-  box-shadow: 0 0 0 calc(var(--px) * 0.75) var(--c-outline), inset calc(var(--px) * 0.75) calc(var(--px) * 0.75) 0 var(--c-fog);
 }
-label.bag-grid__slot:hover { transform: translateY(calc(var(--px) * -1)); }
-/* Phones: the whole 6x4 bag, so the drawn room left matches "n of 24" */
-@media (max-width: 599px) {
-  .inventory__bag { padding-inline: var(--sp-4); }
-  .bag-grid { gap: calc(var(--px) * 2); --cell: calc((100vw - 2 * var(--gutter) - 2 * var(--sp-4) - 10 * var(--px)) / 6); }
-  .bag-grid__img { padding: 6%; }
-  /* the badge becomes a corner tab on the frame, clear of the art */
-  .bag-grid__qty { top: auto; right: calc(var(--px) * -1); bottom: calc(var(--px) * -1); min-width: 0; padding: 0 calc(var(--px) * 0.75); font-size: 0.625rem; line-height: 1.2; z-index: 2; }
-  .bag-grid__slot { overflow: visible; }
-  /* selection reads on all four sides: hug the frame and sit above neighbours */
-  .bag-grid__cell:has(.bag-grid__radio:checked), .bag-grid__cell:has(.bag-grid__radio:focus-visible) { z-index: 3; }
-  .bag-grid__radio:checked + .bag-grid__slot, .bag-grid__radio:focus-visible + .bag-grid__slot { outline-offset: var(--px); }
-}
-.bag-grid__radio:checked + .bag-grid__slot { outline: var(--px) solid var(--c-ember); outline-offset: calc(var(--px) * 2); }
-.bag-grid__radio:focus-visible + .bag-grid__slot { outline: var(--px) dashed var(--c-ember); outline-offset: calc(var(--px) * 2); }
 
 /* ---------- Item list: every line at a glance ---------- */
 .inventory__list { padding: var(--sp-4) var(--sp-5) var(--sp-3); }
 .item-list__count { color: var(--c-text-muted); letter-spacing: 0.06em; }
-.item-list { list-style: none; margin: var(--sp-2) 0 0; padding: 0; }
+.item-list { container-type: inline-size; list-style: none; margin: var(--sp-2) 0 0; padding: 0; }
 .item-row {
   display: grid;
   grid-template-columns: 3.5rem minmax(0, 1fr) auto 9.5rem auto;
@@ -96,26 +63,21 @@ label.bag-grid__slot:hover { transform: translateY(calc(var(--px) * -1)); }
   column-gap: var(--sp-4);
   padding: var(--sp-3) var(--sp-2);
   margin-inline: calc(var(--sp-2) * -1);
-  background: var(--row-bg, transparent);
 }
 .item-row + .item-row { box-shadow: 0 calc(-1 * var(--px)) 0 var(--c-surface-2); }
 .item-row__thumb {
   grid-area: thumb;
   position: relative; display: block;
   width: 3.5rem; height: 3.5rem;
-  cursor: pointer;
   background-color: var(--c-bg-deep);
   background-image: repeating-conic-gradient(color-mix(in srgb, var(--rarity) 12%, var(--c-bg-deep)) 0 25%, transparent 0 50%);
   background-size: calc(var(--px) * 2) calc(var(--px) * 2);
   box-shadow: inset var(--px) var(--px) 0 0 var(--c-outline), 0 0 0 var(--px) var(--rarity), 0 0 0 calc(var(--px) * 2) var(--c-outline);
-  outline: var(--px) solid var(--row-ring, transparent);
-  outline-offset: calc(var(--px) * 2);
 }
-.item-row__thumb:hover { --row-ring: color-mix(in srgb, var(--c-ember) 55%, transparent); }
 .item-row__img, .item-row__placeholder { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; padding: 8%; }
 .item-row__placeholder { fill: color-mix(in srgb, var(--rarity) 45%, var(--c-fog)); }
 .item-row__info { grid-area: info; display: grid; gap: 0.125rem; min-width: 0; }
-.item-row__title { font-family: var(--font-display); font-size: var(--fs-base); font-weight: 600; line-height: 1.2; color: var(--c-text); text-decoration: none; }
+.item-row__title { overflow-wrap: anywhere; font-family: var(--font-display); font-size: var(--fs-base); font-weight: 600; line-height: 1.2; color: var(--c-text); text-decoration: none; }
 .item-row__title:hover { color: var(--c-ember); }
 .item-row__variant { font-family: var(--font-display); font-size: var(--fs-xs); color: var(--c-text-muted); }
 .item-row__qty { grid-area: qty; }
@@ -126,48 +88,38 @@ label.bag-grid__slot:hover { transform: translateY(calc(var(--px) * -1)); }
 .item-row__remove { grid-area: remove; font-family: var(--font-display); font-size: var(--fs-sm); }
 .item-row__error { grid-area: error; margin-top: var(--sp-2); font-family: var(--font-display); font-size: var(--fs-sm); color: #f0a08a; }
 .item-list__update { margin-block: var(--sp-3) var(--sp-2); }
-/* Phones: name across the top, controls on a second line under it. */
-@media (max-width: 599px) {
-  .inventory__list { padding-inline: var(--sp-4); }
+/* Narrow list (phones, small tablets, the two-column cart): stepper under the name. Keyed to the
+   list's own width, which does not grow steadily with the viewport. */
+@container (max-width: 40rem) {
   .item-row {
     grid-template-columns: 3.5rem minmax(0, 1fr) auto;
-    grid-template-areas: "thumb info price" "thumb qty remove" "thumb error error";
+    grid-template-areas: "thumb info price" "thumb qty price" "thumb remove price" "thumb error error";
+    grid-template-rows: auto auto 1fr;
     row-gap: var(--sp-3);
     column-gap: var(--sp-3);
     align-items: start;
   }
   .item-row__qty { justify-self: start; }
+  .item-row__remove { justify-self: start; }
+  .item-row__discount { max-width: 10rem; }
+}
+/* Smallest phones: the name takes the full width and the price drops to the bottom line. */
+@container (max-width: 20rem) {
+  .item-row { grid-template-areas: "thumb info info" "thumb qty qty" "thumb price remove" "thumb error error"; grid-template-rows: none; }
+  .item-row__price { justify-self: start; justify-items: start; text-align: left; }
   .item-row__remove { align-self: center; justify-self: end; }
-  .item-row__discount { max-width: 8rem; }
+}
+@media (max-width: 599px) {
+  .inventory__list { padding-inline: var(--sp-4); }
 }
 
 /* ---------- Side column ---------- */
-.inventory__side { display: grid; gap: var(--sp-4); align-content: start; }
+.inventory__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); align-content: start; }
 
-.inventory__detail { padding: var(--sp-5) var(--sp-6); }
-.line-detail { display: none; gap: var(--sp-3); }
-@supports not selector(:has(*)) {
-  .line-detail { display: grid; }
-  .line-detail + .line-detail { margin-top: var(--sp-5); padding-top: var(--sp-5); box-shadow: 0 calc(-1 * var(--px)) 0 var(--c-surface-2); }
-}
-.line-detail__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); font-family: var(--font-display); font-size: var(--fs-xs); }
-.line-detail__slot { letter-spacing: 0.1em; text-transform: uppercase; color: var(--c-text-muted); }
-.line-detail__class { color: color-mix(in srgb, var(--class-accent) 65%, var(--c-text)); }
-.line-detail__title { font-size: var(--fs-lg); line-height: 1.2; }
-.line-detail__title a { color: var(--c-text); text-decoration: none; }
-.line-detail__title a:hover { color: var(--c-ember); }
-.line-detail__variant { font-family: var(--font-display); color: var(--c-text-muted); }
-.line-detail__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-4); margin-top: var(--sp-2); }
-.line-detail__price { display: inline-flex; align-items: baseline; gap: var(--sp-2); font-family: var(--font-display); font-size: var(--fs-lg); }
-.line-detail__was { font-size: var(--fs-sm); color: var(--c-text-muted); text-decoration-thickness: 2px; }
-.line-detail__discounts { list-style: none; margin: 0; padding: 0; font-family: var(--font-display); font-size: var(--fs-sm); color: var(--rarity-legendary); }
-.line-detail__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4); }
-.line-detail__remove { display: inline-flex; align-items: center; gap: var(--sp-2); font-family: var(--font-display); font-size: var(--fs-sm); }
-.line-detail__qty-text { font-family: var(--font-display); color: var(--c-text-muted); }
-.line-detail__error, .inventory__error { font-family: var(--font-display); font-size: var(--fs-sm); color: #f0a08a; }
+.inventory__error { font-family: var(--font-display); font-size: var(--fs-sm); color: #f0a08a; }
 
 /* ---------- Summary ---------- */
-.inventory__summary { display: grid; gap: var(--sp-3); padding: var(--sp-4) var(--sp-6) var(--sp-5); }
+.inventory__summary { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); padding: var(--sp-4) var(--sp-6) var(--sp-5); }
 .inventory__label { font-size: var(--fs-sm); letter-spacing: 0.1em; text-transform: uppercase; color: var(--c-gold); text-shadow: none; }
 .inventory__summary .floor-progress { gap: var(--sp-2); }
 .inventory__summary .floor-progress__text { font-size: var(--fs-sm); }
@@ -177,8 +129,8 @@ label.bag-grid__slot:hover { transform: translateY(calc(var(--px) * -1)); }
 .inventory__armory { font-family: var(--font-display); font-size: var(--fs-sm); }
 
 .inventory__totals { display: grid; gap: var(--sp-2); margin: 0; padding-top: var(--sp-3); box-shadow: 0 calc(-1 * var(--px)) 0 var(--c-surface-2); font-family: var(--font-display); }
-.inventory__total-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-4); }
-.inventory__total-row dd { margin: 0; }
+.inventory__total-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-4); }
+.inventory__total-row dd { margin: 0 0 0 auto; }
 .inventory__total-row--save { color: var(--rarity-legendary); font-size: var(--fs-sm); }
 .inventory__total-row--sub dt { color: var(--c-text-muted); }
 .inventory__total-row--sub dd { font-size: var(--fs-xl); color: var(--c-text); white-space: nowrap; }
@@ -199,6 +151,25 @@ label.bag-grid__slot:hover { transform: translateY(calc(var(--px) * -1)); }
 .inventory__empty-text { max-width: 34ch; font-family: var(--font-body); color: var(--c-text-muted); }
 .inventory__empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-3); margin-top: var(--sp-2); }
 
+/* ---------- Phones and tablets: Check out stays on screen ---------- */
+.inventory__bar { display: none; }
+@media (max-width: 989px) {
+  .inventory__bar {
+    position: sticky; bottom: 0; z-index: 5;
+    display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4);
+    margin-top: var(--sp-5);
+    padding: var(--sp-3) var(--sp-4) calc(var(--sp-3) + env(safe-area-inset-bottom));
+    background: var(--c-bg-deep);
+    box-shadow: 0 0 0 var(--px) var(--c-surface-2);
+    font-family: var(--font-display);
+  }
+  .inventory__bar-total { display: grid; margin: 0; font-size: var(--fs-lg); }
+  .inventory__bar-label { font-size: var(--fs-xs); color: var(--c-text-muted); }
+  .inventory__bar-checkout { flex: 1; max-width: 16rem; }
+  .inventory__summary .inventory__checkout { display: none; }
+  html:has(.inventory__bar) { scroll-padding-bottom: 6rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  cart-inventory, label.bag-grid__slot { transition: none; }
+  cart-inventory { transition: none; }
 }

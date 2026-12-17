@@ -1,33 +1,22 @@
-/* Hundredfold: <cart-inventory>. The backpack cart.
-   Without JS: slot radios + :has() show the selected line, and the /cart form posts updates[].
-   With JS: steppers, typed quantities and Remove (in the Item list and the detail panel alike) go
-   through H.cart.change; the section re-renders in place (data-cart-section) and the selected slot
-   and focused control are restored. */
+/* Hundredfold: <cart-inventory>. The cart page.
+   Without JS the /cart form posts updates[]. With JS: steppers, typed quantities and Remove go
+   through H.cart.change; the section re-renders in place (data-cart-section) and focus is restored. */
 (() => {
   if (customElements.get('cart-inventory')) return;
   const H = window.Hundredfold || {};
-  let selectedKey = null;
   let refocusId = null;
 
   class CartInventory extends HTMLElement {
     connectedCallback() {
       this.timers = new Map();
 
-      // Restore the slot that was selected before a re-render (line keys survive quantity changes).
-      if (selectedKey) {
-        const radio = this.querySelector(`[data-line-key="${CSS.escape(selectedKey)}"]`);
-        if (radio) radio.checked = true;
-      }
       if (refocusId) {
-        document.getElementById(refocusId)?.focus();
+        // After Remove the row may be gone: fall back to the row above, then the page title.
+        (document.getElementById(refocusId) || this.querySelector('.item-row:last-child .item-row__remove') || document.getElementById('CartTitle'))?.focus();
         refocusId = null;
       }
 
       this.addEventListener('change', (e) => {
-        if (e.target.matches('.bag-grid__radio')) {
-          selectedKey = e.target.dataset.lineKey;
-          return;
-        }
         if (e.target.matches('[data-qty-input]')) {
           const qty = Math.max(0, parseInt(e.target.value, 10) || 0);
           this.queue(Number(e.target.dataset.line), qty, e.target.id, 0, e.target);
@@ -46,8 +35,7 @@
         const remove = e.target.closest('[data-remove-line]');
         if (remove) {
           e.preventDefault();
-          selectedKey = null;
-          refocusId = 'Slot-1';
+          refocusId = `RowRemove-${remove.dataset.removeLine}`;
           this.commit(Number(remove.dataset.removeLine), 0, remove);
         }
       });
@@ -69,14 +57,14 @@
       clearTimeout(this.timers.get(line));
       this.timers.set(line, setTimeout(() => {
         refocusId = focusId;
-        if (qty === 0) { selectedKey = null; refocusId = 'Slot-1'; }
+        if (qty === 0) refocusId = `RowRemove-${line}`;
         this.commit(line, qty, origin);
       }, wait));
     }
 
     async commit(line, qty, origin) {
-      // Errors show where the change was made: the list row or the detail panel.
-      const scope = origin?.closest('[data-line-row], [data-line-detail]') || this.querySelector(`[data-line-detail="${line}"]`);
+      // Errors show in the row where the change was made.
+      const scope = origin?.closest('[data-line-row]') || this.querySelector(`[data-line-row="${line}"]`);
       const error = scope?.querySelector('[data-line-error]');
       this.querySelectorAll('[data-line-error]').forEach((el) => { el.hidden = true; });
       this.classList.add('is-busy');

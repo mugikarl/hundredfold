@@ -2,94 +2,33 @@
 <script src="{{ 'cart.js' | asset_url }}" defer></script>
 
 {%- comment -%}
-  The Inventory: the cart as a backpack.
-  Each line is a rarity-framed slot. Choosing a slot (a radio, so it works without JS) shows its
-  detail panel: variant, quantity, line price, set-bonus savings, remove. Under the bag, the
-  Item list shows every line at a glance with its own stepper and remove. The list's inputs are
-  the only ones named updates[], so the whole thing is one /cart form (updates[] + note +
-  checkout) that works without JS; cart.js adds instant quantity changes through the AJAX Cart
-  API and re-renders this section in place. The detail stepper drives the same line.
+  The cart. The item list is the main view; under it a small backpack strip mirrors the filled
+  slots (decoration only). The list's inputs are the only ones named updates[], so the page is one
+  /cart form (updates[] + note + checkout) that works without JS; cart.js adds instant quantity
+  changes through the AJAX Cart API and re-renders this section in place. Below 990px Check out
+  moves to a bar stuck to the bottom of the screen.
 {%- endcomment -%}
 {%- liquid
   assign line_count = cart.items.size
-  assign slot_rows = line_count | plus: 5 | divided_by: 6
-  assign slot_total = slot_rows | times: 6
-  if slot_total < 24
-    assign slot_total = 24
-  endif
-  assign empty_slots = slot_total | minus: line_count
+  assign empty_slots = 6 | minus: line_count | modulo: 6 | plus: 6 | modulo: 6
 -%}
 
 <div class="inventory page-width" data-cart-section="{{ section.id }}">
   <cart-inventory class="inventory__inner" data-section-id="{{ section.id }}">
     <header class="inventory__head">
-      <h1 class="inventory__title">{{ 'cart.general.title' | t }}</h1>
-      <p class="inventory__slots tabular">{{ 'cart.inventory.slots_used' | t: used: line_count, total: slot_total }}</p>
+      <h1 class="inventory__title" id="CartTitle" tabindex="-1">{{ 'cart.general.title' | t }}</h1>
       {%- if cart.item_count > 0 -%}
+        <p class="inventory__slots tabular">{{ 'cart.inventory.list_count' | t: count: cart.item_count }}</p>
         <a class="link inventory__continue" href="{{ routes.all_products_collection_url }}">{{ 'cart.inventory.keep_browsing' | t }}</a>
       {%- endif -%}
     </header>
 
     <form class="inventory__form" action="{{ routes.cart_url }}" method="post" id="CartForm" novalidate>
-      {%- if line_count > 0 -%}
-        <style>
-          {%- for item in cart.items -%}
-            .inventory__form:has(#Slot-{{ forloop.index }}:checked) [data-line-detail="{{ forloop.index }}"] { display: grid; }
-            .inventory__form:has(#Slot-{{ forloop.index }}:checked) [data-line-row="{{ forloop.index }}"] { --row-bg: color-mix(in srgb, var(--c-ember) 9%, transparent); --row-ring: var(--c-ember); }
-          {%- endfor -%}
-        </style>
-      {%- endif -%}
-
+      <div class="inventory__columns">
       <div class="inventory__main">
-      <section class="inventory__bag window window--rivets" aria-labelledby="BagTitle">
-        <h2 class="visually-hidden" id="BagTitle">{{ 'cart.inventory.bag' | t }}</h2>
-        <ul class="bag-grid" role="list">
-          {%- for item in cart.items -%}
-            {%- liquid
-              assign rarity = 'common'
-              for tag in item.product.tags
-                assign tg = tag | downcase | strip
-                if tg contains 'rarity:'
-                  assign rarity = tg | remove_first: 'rarity:' | strip
-                endif
-              endfor
-              assign img = item.image
-              assign slot_label = item.product.title | escape
-              unless item.product.has_only_default_variant
-                assign slot_label = slot_label | append: ', ' | append: item.variant.title
-              endunless
-            -%}
-            <li class="bag-grid__cell" data-rarity="{{ rarity }}">
-              <input
-                class="bag-grid__radio"
-                type="radio"
-                name="inventory_slot"
-                id="Slot-{{ forloop.index }}"
-                value="{{ item.key }}"
-                form="InventorySelect"
-                data-line-key="{{ item.key }}"
-                {% if forloop.first %}checked{% endif %}
-              >
-              <label class="bag-grid__slot" for="Slot-{{ forloop.index }}">
-                {%- if img -%}
-                  {{ img | image_url: width: 240 | image_tag: widths: '120, 180, 240', sizes: '(min-width: 990px) 7rem, 22vw', loading: 'lazy', alt: '', class: 'bag-grid__img' }}
-                {%- else -%}
-                  {{ 'product-1' | placeholder_svg_tag: 'bag-grid__placeholder' }}
-                {%- endif -%}
-                <span class="bag-grid__qty tabular" aria-hidden="true">{{ item.quantity }}</span>
-                <span class="visually-hidden">{{ 'cart.inventory.slot_label' | t: title: slot_label, count: item.quantity }}</span>
-              </label>
-            </li>
-          {%- endfor -%}
-          {%- for i in (1..empty_slots) -%}
-            <li class="bag-grid__cell bag-grid__cell--empty" aria-hidden="true"><span class="bag-grid__slot slot"></span></li>
-          {%- endfor -%}
-        </ul>
-      </section>
-
       {%- if line_count > 0 -%}
         <section class="inventory__list window" aria-labelledby="ListTitle">
-          <h2 class="inventory__label item-list__title" id="ListTitle">{{ 'cart.inventory.list_title' | t }} <span class="item-list__count tabular">· {{ 'cart.inventory.list_count' | t: count: cart.item_count }}</span></h2>
+          <h2 class="inventory__label item-list__title" id="ListTitle">{{ 'cart.inventory.list_title' | t }}</h2>
           <ul class="item-list" role="list">
             {%- for item in cart.items -%}
               {%- liquid
@@ -103,14 +42,13 @@
                 assign title = item.product.title | escape
               -%}
               <li class="item-row" data-rarity="{{ rarity }}" data-line-row="{{ forloop.index }}">
-                <label class="item-row__thumb" for="Slot-{{ forloop.index }}">
+                <span class="item-row__thumb" aria-hidden="true">
                   {%- if item.image -%}
                     {{ item.image | image_url: width: 160 | image_tag: widths: '80, 120, 160', sizes: '3.5rem', loading: 'lazy', alt: '', class: 'item-row__img' }}
                   {%- else -%}
                     {{ 'product-1' | placeholder_svg_tag: 'item-row__placeholder' }}
                   {%- endif -%}
-                  <span class="visually-hidden">{{ 'cart.inventory.select_a11y' | t: title: title }}</span>
-                </label>
+                </span>
                 <div class="item-row__info">
                   <a class="item-row__title" href="{{ item.url }}">{{ title }}</a>
                   {%- unless item.product.has_only_default_variant -%}
@@ -133,10 +71,10 @@
                   {%- endif -%}
                   <span class="item-row__now">{{ item.final_line_price | money }}</span>
                   {%- for allocation in item.line_level_discount_allocations -%}
-                    <span class="item-row__discount">{{ allocation.discount_application.title | escape }}</span>
+                    <span class="item-row__discount">{{ allocation.discount_application.title | escape }} −{{ allocation.amount | money }}</span>
                   {%- endfor -%}
                 </p>
-                <a class="link item-row__remove" href="{{ item.url_to_remove }}" data-remove-line="{{ forloop.index }}">
+                <a class="link item-row__remove" id="RowRemove-{{ forloop.index }}" href="{{ item.url_to_remove }}" data-remove-line="{{ forloop.index }}">
                   <span aria-hidden="true">{{ 'cart.inventory.remove_short' | t }}</span><span class="visually-hidden">{{ 'cart.inventory.remove_a11y' | t: title: title }}</span>
                 </a>
                 <p class="item-row__error" role="alert" data-line-error hidden></p>
@@ -146,85 +84,40 @@
           <button type="submit" class="btn btn--ghost btn--small no-js-only item-list__update">{{ 'cart.inventory.update' | t }}</button>
         </section>
       {%- endif -%}
-      </div>
-
-      <div class="inventory__side">
-        {%- if line_count > 0 -%}
-          <section class="inventory__detail window" aria-labelledby="DetailTitle" aria-live="polite">
-            <h2 class="visually-hidden" id="DetailTitle">{{ 'cart.inventory.selected' | t }}</h2>
+      {%- if line_count > 0 -%}
+        <div class="inventory__bag window window--rivets" aria-hidden="true">
+          <ul class="bag-grid" role="list">
             {%- for item in cart.items -%}
               {%- liquid
                 assign rarity = 'common'
-                assign slot = ''
-                assign p_class = ''
                 for tag in item.product.tags
                   assign tg = tag | downcase | strip
                   if tg contains 'rarity:'
                     assign rarity = tg | remove_first: 'rarity:' | strip
-                  elsif tg contains 'slot:'
-                    assign slot = tg | remove_first: 'slot:' | strip
-                  elsif tg contains 'class:'
-                    assign p_class = tg | remove_first: 'class:' | strip
                   endif
                 endfor
-                assign rarity_key = 'products.rarity.' | append: rarity
               -%}
-              <article class="line-detail" data-line-detail="{{ forloop.index }}" data-rarity="{{ rarity }}" data-line="{{ forloop.index }}" data-key="{{ item.key }}">
-                <p class="line-detail__meta">
-                  <span class="badge rarity-badge" data-rarity="{{ rarity }}">{{ rarity_key | t }}</span>
-                  {%- if slot != blank -%}
-                    {%- assign slot_key = 'slots.' | append: slot -%}
-                    <span class="line-detail__slot">{{ slot_key | t }}</span>
+              <li class="bag-grid__cell" data-rarity="{{ rarity }}">
+                <span class="bag-grid__slot is-filled">
+                  {%- if item.image -%}
+                    {{ item.image | image_url: width: 160 | image_tag: widths: '80, 120, 160', sizes: '3.5rem', loading: 'lazy', alt: '', class: 'bag-grid__img' }}
+                  {%- else -%}
+                    {{ 'product-1' | placeholder_svg_tag: 'bag-grid__placeholder' }}
                   {%- endif -%}
-                  {%- if p_class != blank -%}
-                    {%- assign c_key = 'classes.' | append: p_class | append: '.name' -%}
-                    <span class="line-detail__class" data-class="{{ p_class }}">{{ c_key | t }}</span>
-                  {%- endif -%}
-                </p>
-                <h3 class="line-detail__title"><a href="{{ item.url }}">{{ item.product.title | escape }}</a></h3>
-                {%- unless item.product.has_only_default_variant -%}
-                  <p class="line-detail__variant">
-                    {%- for option in item.options_with_values -%}
-                      {{ option.name | escape }}: {{ option.value | escape }}{% unless forloop.last %} · {% endunless %}
-                    {%- endfor -%}
-                  </p>
-                {%- endunless -%}
-
-                <div class="line-detail__row">
-                  <p class="line-detail__qty-text no-js-only">{{ 'cart.inventory.quantity_count' | t: count: item.quantity }}</p>
-                  <div class="qty js-only" data-qty>
-                    <button type="button" class="qty__btn" id="QtyBtn-{{ forloop.index }}-dec" data-qty-step="-1" aria-label="{{ 'cart.inventory.decrease' | t: title: item.product.title | escape }}">{% render 'icon', name: 'minus', class: 'icon--sm' %}</button>
-                    <label class="visually-hidden" for="Qty-{{ forloop.index }}">{{ 'cart.inventory.quantity' | t: title: item.product.title | escape }}</label>
-                    <input class="qty__input" type="number" inputmode="numeric" id="Qty-{{ forloop.index }}" value="{{ item.quantity }}" min="0" data-qty-input data-line="{{ forloop.index }}">
-                    <button type="button" class="qty__btn" id="QtyBtn-{{ forloop.index }}-inc" data-qty-step="1" aria-label="{{ 'cart.inventory.increase' | t: title: item.product.title | escape }}">{% render 'icon', name: 'plus', class: 'icon--sm' %}</button>
-                  </div>
-                  <span class="line-detail__price tabular">
-                    {%- if item.original_line_price > item.final_line_price -%}
-                      <s class="line-detail__was">{{ item.original_line_price | money }}</s>
-                    {%- endif -%}
-                    {{ item.final_line_price | money }}
-                  </span>
-                </div>
-
-                {%- if item.line_level_discount_allocations.size > 0 -%}
-                  <ul class="line-detail__discounts" role="list">
-                    {%- for allocation in item.line_level_discount_allocations -%}
-                      <li>{{ allocation.discount_application.title | escape }} · −{{ allocation.amount | money }}</li>
-                    {%- endfor -%}
-                  </ul>
-                {%- endif -%}
-
-                <div class="line-detail__actions">
-                  <a class="link line-detail__remove" href="{{ item.url_to_remove }}" data-remove-line="{{ forloop.index }}">
-                    {% render 'icon', name: 'trash', class: 'icon--sm' %}<span aria-hidden="true">{{ 'cart.inventory.remove' | t }}</span><span class="visually-hidden">{{ 'cart.inventory.remove_a11y' | t: title: item.product.title | escape }}</span>
-                  </a>
-                </div>
-                <p class="line-detail__error" role="alert" data-line-error hidden></p>
-              </article>
+                  <span class="bag-grid__qty tabular">{{ item.quantity }}</span>
+                </span>
+              </li>
             {%- endfor -%}
-          </section>
-        {%- endif -%}
+            {%- for i in (1..6) -%}
+              {%- if i > empty_slots -%}{%- break -%}{%- endif -%}
+              <li class="bag-grid__cell bag-grid__cell--empty"><span class="bag-grid__slot slot"></span></li>
+            {%- endfor -%}
+          </ul>
+        </div>
+      {%- endif -%}
+      </div>
 
+      <div class="inventory__side">
         <section class="inventory__summary window" aria-labelledby="SummaryTitle">
           <h2 class="visually-hidden" id="SummaryTitle">{{ 'cart.inventory.summary' | t }}</h2>
 
@@ -286,14 +179,24 @@
           {%- endif -%}
         </section>
       </div>
+      </div>
+
+      {%- if line_count > 0 -%}
+        <div class="inventory__bar">
+          <p class="inventory__bar-total">
+            <span class="inventory__bar-label">{{ 'cart.inventory.subtotal' | t }}</span>
+            <span class="tabular">{{ cart.total_price | money }}</span>
+          </p>
+          <button type="submit" name="checkout" class="btn btn--primary inventory__bar-checkout">{{ 'cart.inventory.checkout' | t }}</button>
+        </div>
+      {%- endif -%}
     </form>
-    <form id="InventorySelect" hidden></form>
   </cart-inventory>
 </div>
 
 {% schema %}
 {
-  "name": "Inventory",
+  "name": "Cart",
   "class": "section-main-cart",
   "settings": [
     { "type": "paragraph", "content": "Floor Progress, notes and the set bonus are set in Theme settings → Cart and Set bonus." }

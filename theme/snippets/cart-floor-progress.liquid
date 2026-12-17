@@ -28,10 +28,12 @@
   </div>
   <p class="floor-progress__text">
     {%- if progress >= 1 -%}
-      <strong>{{ 'cart.inventory.summit' | t }}</strong>
+      <strong>{{ 'cart.inventory.unlocked' | t }}</strong>
+      <span class="floor-progress__flavor">{{ 'cart.inventory.summit_flavor' | t }}</span>
     {%- else -%}
       {%- assign remaining_money = remaining | money -%}
-      {{ 'cart.inventory.to_summit_html' | t: amount: remaining_money, floor: floor }}
+      {{ 'cart.inventory.to_free_html' | t: amount: remaining_money }}
+      <span class="floor-progress__flavor">{{ 'cart.inventory.floor_flavor' | t: floor: floor }}</span>
     {%- endif -%}
   </p>
 </div>
