@@ -9,7 +9,8 @@
  *
  *  Marked so it can always be told apart and removed:
  *    drops.is_seed = true · order ids "gid://hundredfold-seed/Order/…"
- *    variants.seed_override = true (a full "Resync catalog" restores real stock)
+ *    variants.seed_override = true (a full "Resync catalog" restores real stock, unless
+ *    --sync-store wrote the demo levels to Shopify: see syncStore.ts)
  *    activity actor_id = "seed"
  * ─────────────────────────────────────────────────────────────────────────────────────
  */
@@ -502,6 +503,7 @@ export async function seedDemoData(db: Db, options: SeedOptions): Promise<SeedSu
             entityType: 'drop',
             entityId: String(dropId),
             action,
+            subject: spec.name,
             diff,
             createdAt: at,
           },

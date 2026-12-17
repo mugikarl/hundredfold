@@ -1,8 +1,10 @@
 # Express API: OAuth, session-token-protected /api routes, webhooks, scheduler.
 name = "server"
 roles = ["backend"]
-# Where `shopify app dev` delivers the test app/uninstalled webhook.
-webhooks_path = "/api/webhooks/app-uninstalled"
+# No `webhooks_path` on purpose. On a first run or `--reset`, `shopify app dev` posts a
+# simulated, correctly signed app/uninstalled to that path, which would mark the dev shop
+# uninstalled and resync over the demo stock. Without it the CLI posts to /api/webhooks,
+# which handles nothing (it logs "APP_UNINSTALLED webhook delivery failed"; that is fine).
 # Lets the CLI add the tunnel's callback URL to the app's allowed redirect URLs.
 auth_callback_path = "/api/auth/callback"
 
