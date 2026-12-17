@@ -9,7 +9,8 @@ import { formatPercent, formatVelocity } from './format';
 export function describeFactor(factor: DemandFactor, item: DropItemView): string {
   switch (factor.key) {
     case 'sellThrough':
-      return `${formatPercent(factor.raw)} of stock sold`;
+      // Of what was sold plus what is still in stock, which is not the stock cap.
+      return `${formatPercent(factor.raw)} of sold + in-stock units`;
     case 'velocity': {
       if (factor.raw <= 0) return 'No sales in the last 3 days';
       // normalized = velocity / (2 × the drop's median), so ×2 is "times the median".

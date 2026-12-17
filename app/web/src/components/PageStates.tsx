@@ -53,6 +53,34 @@ export function PageError({
   );
 }
 
+/** Placeholder bars in the shape of content that is on its way. */
+export function Skeleton({ label, lines = 4 }: { label: string; lines?: number }) {
+  return (
+    <div className="dp-skeleton" role="status" aria-label={label}>
+      {Array.from({ length: lines }, (_, i) => (
+        <span key={i} />
+      ))}
+    </div>
+  );
+}
+
+/** One section's own loading / error / content, so a slow one holds back no other. */
+export function SectionBody<T>({
+  query,
+  label,
+  lines,
+  children,
+}: {
+  query: { data: T | undefined; error: unknown; isPending: boolean; refetch: () => unknown };
+  label: string;
+  lines?: number;
+  children: (data: T) => ReactNode;
+}) {
+  if (query.data !== undefined) return <>{children(query.data)}</>;
+  if (query.isPending) return <Skeleton label={label} {...(lines ? { lines } : {})} />;
+  return <PageError error={query.error} onRetry={() => void query.refetch()} />;
+}
+
 /** Loading / error / content in one place, so every screen handles all three. */
 export function QueryBoundary<T>({
   query,

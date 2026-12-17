@@ -35,7 +35,7 @@ export function DropItemsTable({ drop }: { drop: DropDetail }) {
             <th scope="col">Item</th>
             <th scope="col">Demand</th>
             <th scope="col" className="dp-num">
-              Left / cap
+              In stock / cap
             </th>
             <th scope="col">Sells out</th>
             <th scope="col" className="dp-num">
@@ -76,7 +76,7 @@ export function DropItemsTable({ drop }: { drop: DropDetail }) {
                       <s-text color="subdued">Not scored</s-text>
                     )}
                   </td>
-                  <td className="dp-num" data-label="Left / cap">
+                  <td className="dp-num" data-label="In stock / cap">
                     <s-text tone={item.variant.available === 0 ? 'critical' : 'auto'}>
                       {`${formatNumber(item.variant.available)} / ${formatNumber(item.stockCap)}`}
                     </s-text>

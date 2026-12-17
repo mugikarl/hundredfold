@@ -1214,3 +1214,33 @@ body {
 .dp-bonus__issues li[data-severity='warning'] {
   border-inline-start-color: var(--dp-caution-border);
 }
+
+/* Section placeholders while its own data loads. */
+.dp-skeleton {
+  display: grid;
+  gap: 12px;
+  padding-block: 4px;
+}
+
+.dp-skeleton span {
+  block-size: 16px;
+  border-radius: 4px;
+  background: var(--dp-line);
+  animation: dp-skeleton-pulse 1.2s ease-in-out infinite alternate;
+}
+
+.dp-skeleton span:nth-child(even) {
+  inline-size: 72%;
+}
+
+@keyframes dp-skeleton-pulse {
+  to {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dp-skeleton span {
+    animation: none;
+  }
+}

@@ -205,7 +205,7 @@ function SettingsPage({ saved }: { saved: SettingsView }) {
 
         <Group
           heading="Set bonus"
-          description="The Armory and cart promise a discount for a full class set; four automatic discounts in Shopify admin apply it at checkout. Set health uses the same size."
+          description={`The Set Builder and cart promise a discount for ${Number(form.setSize) > 0 ? form.setSize : 4}+ items of one class; four automatic discounts in Shopify admin apply it at checkout. Set health uses the same size.`}
         >
           <div className="dp-form-grid">
             <Threshold
@@ -308,15 +308,26 @@ function Threshold({
   );
 }
 
+/** "Updated 1 minute ago · last full resync 3 days ago". */
+function catalogStatus(resyncedAt: string | null, updatedAt: string | null): string {
+  const resync = resyncedAt ? `last full resync ${formatRelative(resyncedAt)}` : null;
+  // ISO strings from the same server compare as times. A resync writes both at once.
+  if (updatedAt && (!resyncedAt || updatedAt > resyncedAt)) {
+    const updated = `Updated ${formatRelative(updatedAt)}`;
+    return resync ? `${updated} · ${resync}` : updated;
+  }
+  return resync ? `L${resync.slice(1)}` : 'Not synced yet';
+}
+
 /**
  * Resync pulls products, tags and stock from Shopify again. It replaces any synthetic
  * seed stock with the store's real numbers, so it is confirmed first.
  */
 function CatalogGroup() {
-  const session = useSession();
+  const session = useSession({ live: true });
   const resync = useResyncCatalog();
   const modal = useRef<HTMLElementTagNameMap['s-modal']>(null);
-  const lastSynced = session.data?.lastSyncedAt;
+  const { lastSyncedAt = null, catalogUpdatedAt = null } = session.data ?? {};
 
   const run = () =>
     resync.mutate(undefined, {
@@ -338,9 +349,7 @@ function CatalogGroup() {
       description="Products, class and slot tags, and stock come from Shopify. Webhooks keep them current; resync if something looks out of date."
     >
       <s-stack direction="inline" gap="base" alignItems="center" justifyContent="space-between">
-        <s-text color="subdued">
-          {lastSynced ? `Last synced ${formatRelative(lastSynced)}` : 'Not synced yet'}
-        </s-text>
+        <s-text color="subdued">{catalogStatus(lastSyncedAt, catalogUpdatedAt)}</s-text>
         <s-button commandFor="resync-modal" command="--show">
           Resync catalog
         </s-button>

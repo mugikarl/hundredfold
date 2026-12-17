@@ -9,6 +9,7 @@ const entry = (patch: Partial<ActivityEntry>): ActivityEntry => ({
   entityType: 'drop',
   entityId: '6',
   action: 'drop.created',
+  subject: null,
   diff: null,
   createdAt: '2026-12-14T00:00:00Z',
   ...patch,
@@ -27,7 +28,26 @@ describe('describeActivity', () => {
           },
         }),
       ),
-    ).toEqual({ title: 'Scheduled → Live', detail: 'Launch time reached' });
+    ).toEqual({ title: 'Scheduled → Live', subject: null, detail: 'Launch time reached' });
+  });
+
+  it('names what a row is about', () => {
+    expect(
+      describeActivity(entry({ action: 'product.added', subject: 'ZZ Test Pin' })),
+    ).toMatchObject({ title: 'Product added', subject: 'ZZ Test Pin' });
+    expect(describeActivity(entry({ action: 'order.recorded', subject: '#1003' }))).toMatchObject({
+      title: 'Order recorded',
+      subject: '#1003',
+    });
+    const ended = entry({
+      action: 'drop.status_changed',
+      subject: 'Sunken Archive Reprint',
+      diff: { before: { status: 'live' }, after: { status: 'ended' } },
+    });
+    expect(describeActivity(ended)).toMatchObject({
+      title: 'Drop ended',
+      subject: 'Sunken Archive Reprint',
+    });
   });
 
   it('lists the fields an edit changed', () => {
@@ -37,7 +57,11 @@ describe('describeActivity', () => {
         diff: { before: { launchAt: 'a', items: [] }, after: { launchAt: 'b', items: [1] } },
       }),
     );
-    expect(result).toEqual({ title: 'Drop edited', detail: 'Changed: launch, items' });
+    expect(result).toEqual({
+      title: 'Drop edited',
+      subject: null,
+      detail: 'Changed: launch, items',
+    });
   });
 
   it('shows alert messages and tells a system clear from a staff resolve', () => {
@@ -46,6 +70,38 @@ describe('describeActivity', () => {
       describeActivity(entry({ action: 'alert.resolved', actorType: 'system', diff })).title,
     ).toBe('Alert cleared');
     expect(describeActivity(entry({ action: 'alert.resolved', diff })).detail).toBe('Low stock');
+  });
+
+  it('names what an alert row is about', () => {
+    const cleared = entry({
+      action: 'alert.resolved',
+      actorType: 'system',
+      entityType: 'alert',
+      subject: 'Chaplain set broken',
+    });
+    expect(describeActivity(cleared)).toMatchObject({
+      title: 'Alert cleared',
+      subject: 'Chaplain set broken',
+    });
+    const opened = entry({
+      action: 'alert.opened',
+      actorType: 'system',
+      entityType: 'alert',
+      subject: 'Frostcrown Wyrm Plush · preorder cap',
+    });
+    expect(describeActivity(opened)).toMatchObject({
+      title: 'Alert opened',
+      subject: 'Frostcrown Wyrm Plush · preorder cap',
+    });
+  });
+
+  it('words a sign-in and a recalculation', () => {
+    expect(describeActivity(entry({ action: 'app.reauthorized' })).title).toBe('Signed in again');
+    const diff = { before: null, after: { reason: 'After a catalog sync' } };
+    expect(describeActivity(entry({ action: 'scores.recalculated', diff }))).toMatchObject({
+      title: 'Scores recalculated',
+      detail: 'After a catalog sync',
+    });
   });
 
   it('falls back to a readable action name', () => {

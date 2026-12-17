@@ -8,7 +8,6 @@ import {
 } from '@tanstack/react-query';
 import type {
   AlertView,
-  Dashboard,
   DropInputDraft,
   DropStatus,
   HeroClass,
@@ -24,7 +23,12 @@ import { endpoints, type ActivityParams, type DropListParams } from './endpoints
  */
 export const keys = {
   session: ['session'] as const,
+  /** Prefix of the dashboard's section reads, so one invalidation covers them all. */
   dashboard: ['dashboard'] as const,
+  overview: ['dashboard', 'overview'] as const,
+  alerts: ['dashboard', 'alerts'] as const,
+  setHealth: ['dashboard', 'sets'] as const,
+  demand: ['dashboard', 'demand'] as const,
   drops: (params?: DropListParams) =>
     params ? (['drops', params] as const) : (['drops'] as const),
   drop: (id: number) => ['drop', id] as const,
@@ -61,11 +65,23 @@ function useInvalidate() {
 
 /* ── Reads ── */
 
-export const useSession = () =>
-  useQuery({ queryKey: keys.session, queryFn: endpoints.session, staleTime: Infinity });
+/** `live` for screens showing timestamps webhooks move: refetch on open and every minute. */
+export const useSession = ({ live = false } = {}) =>
+  useQuery({
+    queryKey: keys.session,
+    queryFn: endpoints.session,
+    staleTime: live ? 0 : Infinity,
+    refetchInterval: live ? 60_000 : false,
+  });
 
-export const useDashboard = () =>
-  useQuery({ queryKey: keys.dashboard, queryFn: endpoints.dashboard, refetchInterval: 60_000 });
+/** Every dashboard section refreshes each minute. */
+const useLive = <T>(queryKey: QueryKey, queryFn: () => Promise<T>) =>
+  useQuery({ queryKey, queryFn, refetchInterval: 60_000 });
+
+export const useOverview = () => useLive(keys.overview, endpoints.dashboardOverview);
+export const useActiveAlerts = () => useLive(keys.alerts, () => endpoints.alerts());
+export const useSetHealth = () => useLive(keys.setHealth, endpoints.setHealth);
+export const useDemand = () => useLive(keys.demand, endpoints.dashboardDemand);
 
 export const useDrops = (params: DropListParams) =>
   useQuery({
@@ -159,19 +175,19 @@ function useAlertAction(
   return useMutation({
     mutationFn,
     onMutate: async (id: number) => {
-      await client.cancelQueries({ queryKey: keys.dashboard });
-      const previous = client.getQueryData<Dashboard>(keys.dashboard);
+      await client.cancelQueries({ queryKey: keys.alerts });
+      const previous = client.getQueryData<AlertView[]>(keys.alerts);
       if (previous) {
         const at = new Date().toISOString();
-        client.setQueryData<Dashboard>(keys.dashboard, {
-          ...previous,
-          alerts: previous.alerts.flatMap((a) => (a.id === id ? (patch(a, at) ?? []) : [a])),
-        });
+        client.setQueryData<AlertView[]>(
+          keys.alerts,
+          previous.flatMap((a) => (a.id === id ? (patch(a, at) ?? []) : [a])),
+        );
       }
       return { previous };
     },
     onError: (_error, _id, context) => {
-      if (context?.previous) client.setQueryData(keys.dashboard, context.previous);
+      if (context?.previous) client.setQueryData(keys.alerts, context.previous);
     },
     onSettled: () => invalidate(DERIVED),
   });

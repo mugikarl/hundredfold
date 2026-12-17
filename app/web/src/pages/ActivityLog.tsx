@@ -188,7 +188,7 @@ export function ActivityLog() {
 }
 
 function LogEntry({ entry, showLink }: { entry: ActivityEntry; showLink: boolean }) {
-  const { title, detail } = describeActivity(entry);
+  const { title, subject, detail } = describeActivity(entry);
   const link = showLink ? entityLink(entry) : null;
   const time = new Date(entry.createdAt);
 
@@ -203,7 +203,14 @@ function LogEntry({ entry, showLink }: { entry: ActivityEntry; showLink: boolean
       </time>
       <div className="dp-log__body">
         <div className="dp-log__headline">
-          <s-text type="strong">{title}</s-text>
+          {subject ? (
+            <s-text>
+              {`${title}: `}
+              <strong>{subject}</strong>
+            </s-text>
+          ) : (
+            <s-text type="strong">{title}</s-text>
+          )}
           <s-badge tone={entry.actorType === 'staff' ? 'info' : 'neutral'}>
             {ACTOR_LABELS[entry.actorType]}
           </s-badge>
@@ -316,11 +323,7 @@ function actionOptions(current: string | null): [string, string][] {
 /** The drop's name when any loaded entry carries it, else its number. */
 function entityName(type: EntityType | null, id: string, entries: ActivityEntry[]): string {
   if (type === 'drop') {
-    for (const entry of entries) {
-      const name = entry.diff?.after?.name ?? entry.diff?.before?.name;
-      if (typeof name === 'string') return name;
-    }
-    return `drop #${id}`;
+    return entries.find((e) => e.subject)?.subject ?? `drop #${id}`;
   }
   return `${type ? ENTITY_LABELS[type].toLowerCase() : 'item'} #${id}`;
 }
@@ -336,11 +339,8 @@ const SUMMARIZED = new Set([
 
 function entityLink(entry: ActivityEntry): { href: string; label: string } | null {
   if (entry.entityType === 'drop' && entry.entityId) {
-    const name = entry.diff?.after?.name ?? entry.diff?.before?.name;
-    return {
-      href: `/drops/${entry.entityId}`,
-      label: typeof name === 'string' ? `Open ${name}` : 'Open the drop',
-    };
+    // The row already names the drop.
+    return { href: `/drops/${entry.entityId}`, label: 'Open the drop' };
   }
   if (entry.entityType === 'settings') return { href: '/settings', label: 'Open settings' };
   return null;

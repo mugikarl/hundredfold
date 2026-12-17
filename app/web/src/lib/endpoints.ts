@@ -4,7 +4,8 @@ import type {
   AlertStatus,
   AlertView,
   CursorPage,
-  Dashboard,
+  DashboardDemand,
+  DashboardOverview,
   DropDetail,
   DropInputDraft,
   DropStatus,
@@ -17,6 +18,7 @@ import type {
   Page,
   RecomputeResult,
   SessionInfo,
+  SetHealthView,
   Settings,
   SettingsView,
   VariantRef,
@@ -56,7 +58,9 @@ export interface SyncResult {
 
 export const endpoints = {
   session: () => api<SessionInfo>('/session'),
-  dashboard: () => api<Dashboard>('/dashboard'),
+  dashboardOverview: () => api<DashboardOverview>('/dashboard/overview'),
+  dashboardDemand: () => api<DashboardDemand>('/dashboard/demand'),
+  setHealth: () => api<SetHealthView[]>('/dashboard/sets'),
 
   drops: (params: DropListParams = {}) =>
     api<Page<DropSummary>>(`/drops${toQueryString({ ...params })}`),

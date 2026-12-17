@@ -1,31 +1,40 @@
 import { QueryBoundary } from '../components/PageStates';
 import { ClassSetCard } from '../components/ClassSetCard';
-import { formatRelative } from '../lib/format';
-import { useDashboard } from '../lib/queries';
+import { PageActions } from '../components/PageActions';
+import { RecalculatedLine } from '../components/RecalculatedLine';
+import { useSetHealth } from '../lib/queries';
+import { useRecalculate } from '../lib/useRecalculate';
 
 /**
- * Class sets (decision 3: class cards). Set health already arrives with the dashboard,
- * so this page reads the same cached query instead of adding an endpoint: going from
- * the dashboard's compact grid to here is instant and both always agree.
+ * Class sets (decision 3: class cards). Reads the same cached query as the dashboard's
+ * compact grid: going from there to here is instant and both always agree.
  */
 export function ClassSets() {
-  const query = useDashboard();
+  const query = useSetHealth();
+  const { recalculate, isPending } = useRecalculate();
   return (
     <s-page heading="Class sets">
+      <PageActions>
+        <s-button
+          slot="primary-action"
+          variant="primary"
+          onClick={recalculate}
+          loading={isPending || undefined}
+        >
+          Recalculate now
+        </s-button>
+      </PageActions>
       <QueryBoundary query={query} loadingLabel="Loading class sets">
-        {(data) => {
-          const setSize = data.setHealth[0]?.setSize ?? 4;
-          const computedAt = data.setHealth[0]?.computedAt ?? null;
+        {(sets) => {
+          const setSize = sets[0]?.setSize ?? 4;
+          const computedAt = sets[0]?.computedAt ?? null;
           return (
             <s-stack gap="base">
+              <RecalculatedLine at={computedAt} now={query.dataUpdatedAt} />
               <s-text color="subdued">
-                {`The set bonus needs ${setSize} pieces of one class, and shoppers build sets in the Armory one piece per slot. ${
-                  computedAt
-                    ? `Checked ${formatRelative(computedAt, query.dataUpdatedAt)}.`
-                    : 'Checked live; the next recalculation stores it.'
-                }`}
+                {`The set bonus needs ${setSize} pieces of one class, and shoppers build sets in the Set Builder one piece per slot.`}
               </s-text>
-              {data.setHealth.length === 0 ? (
+              {sets.length === 0 ? (
                 <s-section>
                   <s-paragraph>
                     No class products yet. Products need class: and slot: tags; resync the catalog
@@ -35,7 +44,7 @@ export function ClassSets() {
               ) : (
                 <div className="dp-set-cards-wrap">
                   <div className="dp-set-cards">
-                    {data.setHealth.map((set) => (
+                    {sets.map((set) => (
                       <ClassSetCard key={set.heroClass} set={set} />
                     ))}
                   </div>

@@ -24,9 +24,35 @@
     <!-- Polaris web components, pinned to the major version @shopify/polaris-types@2 describes. -->
     <script src="https://cdn.shopify.com/shopifycloud/polaris-2.js"></script>
     <title>Drop Planner</title>
+    <style>
+      /* The first paint, before any app script has arrived. React replaces it. */
+      .boot {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 16px;
+      }
+      .boot div {
+        height: 120px;
+        margin-bottom: 16px;
+        border-radius: 12px;
+        background: #ebebeb;
+      }
+      .boot div:first-child {
+        width: 35%;
+        height: 28px;
+        border-radius: 6px;
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot" role="status" aria-label="Loading Drop Planner">
+        <div></div>
+        <div></div>
+        <div></div>
+        <div></div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -38,7 +38,7 @@ describe('describeFactor', () => {
     const [sell, velocity, preorder, proximity, setPull] = HOODIE.map((f) =>
       describeFactor(f, item()),
     );
-    expect(sell).toBe('85% of stock sold');
+    expect(sell).toBe('85% of sold + in-stock units');
     expect(velocity).toBe('6.3/day · 1.6× the drop median');
     expect(preorder).toBe('Preorders off');
     expect(proximity).toBe('Drop has launched');

@@ -17,7 +17,8 @@ export function ActivityTimeline({
   return (
     <ol className="dp-timeline">
       {entries.map((entry) => {
-        const { title, detail } = describeActivity(entry);
+        // The drop page's own history: naming the drop on every line would only repeat it.
+        const { title, detail } = describeActivity({ ...entry, subject: null });
         return (
           <li key={entry.id} className="dp-timeline__item">
             <span className="dp-timeline__dot" aria-hidden="true" />

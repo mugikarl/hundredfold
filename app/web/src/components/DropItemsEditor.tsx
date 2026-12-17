@@ -100,8 +100,8 @@ export function DropItemsEditor({
           heading={`${CLASS_LABELS[c.heroClass]}: ${c.covered.length} of 6 slots in this drop`}
         >
           {c.missing.length === 0
-            ? 'Shoppers can build a full Armory loadout from this drop.'
-            : `Not in this drop: ${c.missing.map((s) => SLOT_LABELS[s]).join(', ')}. Shoppers can still reach the set bonus with several pieces, but not a full loadout.`}
+            ? 'Shoppers can build a full set in the Set Builder from this drop.'
+            : `Not in this drop: ${c.missing.map((s) => SLOT_LABELS[s]).join(', ')}. Shoppers can still reach the set bonus with several pieces, but not a full set.`}
         </s-banner>
       ))}
 
@@ -146,8 +146,8 @@ export function DropItemsEditor({
 
           {items.length === 0 ? (
             <s-text color="subdued">
-              No items yet. Add products, or add a whole class set to cover every Armory slot at
-              once.
+              No items yet. Add products, or add a whole class set to cover every Set Builder slot
+              at once.
             </s-text>
           ) : (
             <div className="dp-lanes">
