@@ -22,6 +22,12 @@ export interface FakeAdmin {
   refusedTopics: Set<string>;
   /** Theme files and automatic discounts. Unset = the app lacks read_themes access. */
   setBonus?: SetBonusQueryResult;
+  /** Locations each inventory item is stocked at. */
+  locations: string[];
+  /** What shop.plan.partnerDevelopment answers. */
+  developmentStore: boolean;
+  /** userErrors returned by inventorySetQuantities. */
+  stockErrors: { message: string }[];
 }
 
 export function loadCsvCatalog(): CatalogProduct[] {
@@ -58,6 +64,9 @@ export function fakeAdmin(products: CatalogProduct[] = []): FakeAdmin {
     refusedTopics: new Set(),
     products: products.map(toGqlProduct),
     inventory: new Map(),
+    locations: ['gid://shopify/Location/1'],
+    developmentStore: true,
+    stockErrors: [],
     factory: () => Promise.resolve(api),
   };
   let subSeq = 0;
@@ -141,6 +150,30 @@ export function fakeAdmin(products: CatalogProduct[] = []): FakeAdmin {
             return product ? { id, product: { id: product.id } } : null;
           }),
         };
+      }
+      case 'SeedStockTargets':
+        return {
+          shop: { plan: { partnerDevelopment: fake.developmentStore } },
+          nodes: (v.ids as string[]).map((id) => ({
+            id,
+            inventoryLevels: { nodes: fake.locations.map((loc) => ({ location: { id: loc } })) },
+          })),
+        };
+      case 'SeedSetStock': {
+        const { quantities } = v.input as {
+          quantities: { inventoryItemId: string; quantity: number }[];
+        };
+        if (fake.stockErrors.length === 0) {
+          const totals = new Map<string, number>();
+          for (const q of quantities) {
+            totals.set(q.inventoryItemId, (totals.get(q.inventoryItemId) ?? 0) + q.quantity);
+          }
+          for (const variant of fake.products.flatMap((p) => p.variants.nodes)) {
+            variant.inventoryQuantity =
+              totals.get(variant.inventoryItem.id) ?? variant.inventoryQuantity;
+          }
+        }
+        return { inventorySetQuantities: { userErrors: fake.stockErrors } };
       }
       case 'SetBonusCheck':
         if (!fake.setBonus) throw new Error('Access denied for themes field.');

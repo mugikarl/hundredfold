@@ -7,7 +7,9 @@ import type {
   ApiErrorBody,
   ApiSuccess,
   CursorPage,
-  Dashboard,
+  DashboardDemand,
+  DashboardOverview,
+  SetHealthView,
   DropDetail,
   DropInputDraft,
   RecomputeResult,
@@ -152,7 +154,11 @@ beforeEach(async () => {
   harness = buildTestApp({ adminApi: fake.factory });
   shopId = await createShop(SHOP);
   await harness.ctx.scopeFor(shopId).settings.ensureDefaults();
+  // Each test starts from a synced shop that has never been recalculated.
+  const queue = harness.ctx.recomputeQueue;
+  harness.ctx.recomputeQueue = { ...queue, run: () => Promise.resolve() };
   await syncCatalog(harness.ctx, { id: shopId, shopDomain: SHOP }, { mode: 'full' });
+  harness.ctx.recomputeQueue = queue;
   await stockEverything();
   token = sessionTokenFor(SHOP);
 });
@@ -314,7 +320,12 @@ describe('set bonus drift', () => {
       },
       customerGets: {
         value: { __typename: 'DiscountPercentage', percentage },
-        items: { __typename: 'AllDiscountItems' },
+        items: {
+          __typename: 'DiscountCollections',
+          collections: {
+            nodes: [{ title: `${heroClass} set`, handle: `class-${heroClass.toLowerCase()}` }],
+          },
+        },
       },
     },
   });
@@ -434,10 +445,17 @@ describe('POST /api/jobs/recompute', () => {
   });
 });
 
-describe('GET /api/dashboard', () => {
+describe('GET /api/dashboard/*', () => {
+  const dashboard = async () => ({
+    ...data<DashboardOverview>(await api('get', '/dashboard/overview')),
+    ...data<DashboardDemand>(await api('get', '/dashboard/demand')),
+    setHealth: data<SetHealthView[]>(await api('get', '/dashboard/sets')),
+    alerts: data<AlertView[]>(await api('get', '/alerts')),
+  });
+
   it('before any run: set health computed from the catalog, nothing recalculated yet', async () => {
     await setStock(BROKEN_CHAPLAIN, 0);
-    const dash = data<Dashboard>(await api('get', '/dashboard'));
+    const dash = await dashboard();
     expect(dash.lastRecalculatedAt).toBeNull();
     expect(dash.setHealth.map((s) => [s.heroClass, s.status, s.computedAt])).toEqual([
       ['vanguard', 'healthy', null],
@@ -445,7 +463,8 @@ describe('GET /api/dashboard', () => {
       ['warden', 'healthy', null],
       ['chaplain', 'broken', null],
     ]);
-    expect(dash.kpis).toMatchObject({ brokenSets: 1, openAlerts: 0, liveDrops: 0 });
+    expect(dash.alerts).toEqual([]);
+    expect(dash.leaderboard).toEqual([]);
   });
 
   it('after a run: KPIs, a sorted leaderboard and the upcoming timeline', async () => {
@@ -455,9 +474,8 @@ describe('GET /api/dashboard', () => {
     await sell('vanguard-guild-hoodie', 'M', 2, 24 * 9); // older than 7 days, not in the KPI
     await recompute();
 
-    const dash = data<Dashboard>(await api('get', '/dashboard'));
-    expect(dash.kpis).toMatchObject({ liveDrops: 1, unitsSold7d: 6, brokenSets: 1 });
-    expect(dash.kpis.openAlerts).toBe(dash.alerts.length);
+    const dash = await dashboard();
+    expect(dash.unitsSold7d).toBe(6);
     expect(dash.alerts[0]?.severity).toBe('critical');
     expect(dash.leaderboard.map((r) => r.variant.product.handle)).toEqual([
       'vanguard-guild-hoodie',

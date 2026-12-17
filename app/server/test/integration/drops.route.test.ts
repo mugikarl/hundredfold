@@ -430,6 +430,29 @@ describe('sales attribution and history', () => {
     expect(history.velocity.reduce((n, b) => n + b.units, 0)).toBe(5);
   });
 
+  it('the chart total matches units sold: pre-launch sales count only as preorders', async () => {
+    const drop = await createDrop({ launchAt: at(2), endAt: at(5) });
+    const hoodie = drop.items.find((i) => i.variant.product.handle === 'vanguard-guild-hoodie');
+    const sale = (orderId: string, quantity: number, isPreorder: boolean) => ({
+      shopId,
+      variantId: hoodie?.variant.id ?? 0,
+      orderId,
+      quantity,
+      isPreorder,
+      occurredAt: new Date(),
+    });
+    await getDb()
+      .insert(schema.salesEvents)
+      .values([sale('p1', 2, true), sale('p2', 7, false)]);
+
+    const detail = data<DropDetail>(await api('get', `/drops/${drop.id}`));
+    const history = data<ItemHistory>(
+      await api('get', `/drops/${drop.id}/items/${hoodie?.id ?? 0}/history`),
+    );
+    expect(detail.items.find((i) => i.id === hoodie?.id)?.unitsSold).toBe(2);
+    expect(history.velocity.reduce((n, b) => n + b.units, 0)).toBe(2);
+  });
+
   it('404s for an item from another drop', async () => {
     const a = await createDrop();
     const b = await createDrop({

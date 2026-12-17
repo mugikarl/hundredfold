@@ -9,6 +9,7 @@ import {
   type OAuthClient,
   type TokenSet,
 } from '../../../src/services/oauthClient';
+import { createRecomputeQueue } from '../../../src/services/recomputeQueue';
 import { fakeAdmin } from './fakeAdmin';
 
 export const TEST_API_KEY = 'test-client-id';
@@ -86,6 +87,8 @@ export function buildTestApp(overrides: Partial<AppContext> = {}) {
     adminApi: fakeAdmin().factory,
     ...overrides,
   });
+  // Long enough that a queued recalculation only runs when a test flushes it.
+  ctx.recomputeQueue = createRecomputeQueue(ctx, { delayMs: 60_000 });
   return { ctx, app: createApp(ctx) };
 }
 

@@ -1,11 +1,12 @@
 import { eq } from 'drizzle-orm';
+import request from 'supertest';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { closeDb, getDb, schema } from '../../src/db/client';
 import { syncCatalog } from '../../src/services/syncService';
 import { buildTestApp } from './helpers/app';
 import { countRows, createShop, resetData } from './helpers/db';
 import { fakeAdmin, loadCsvCatalog, type FakeAdmin } from './helpers/fakeAdmin';
-import { deliver } from './helpers/webhooks';
+import { deliver, signWebhook } from './helpers/webhooks';
 
 const SHOP = 'webhook-shop.myshopify.com';
 const numericId = (gid: string) => Number(gid.split('/').pop());
@@ -141,6 +142,14 @@ describe('orders/create', () => {
     expect(await salesRows()).toHaveLength(2);
     const log = await harness.ctx.scopeFor(shopId).activity.list({ limit: 50, actor: 'webhook' });
     expect(log.items.map((e) => e.action)).toEqual(['order.recorded']);
+    expect(log.items[0]?.subject).toBeNull();
+  });
+
+  it('names the order by its number', async () => {
+    const payload = { ...order(103, [['ironjaw-plush', 'Default Title', 1]]), name: '#1003' };
+    await deliver(harness.app, { topic: 'orders/create', shop: SHOP, payload });
+    const [entry] = (await harness.ctx.scopeFor(shopId).activity.list({ limit: 1 })).items;
+    expect(entry).toMatchObject({ action: 'order.recorded', subject: '#1003' });
   });
 
   it('concurrent duplicate deliveries record the order once', async () => {
@@ -273,8 +282,10 @@ describe('inventory_levels/update', () => {
     const [entry] = (await harness.ctx.scopeFor(shopId).activity.list({ limit: 1 })).items;
     expect(entry).toMatchObject({
       action: 'inventory.updated',
+      subject: 'Warden Fletcher Cap',
       diff: { before: { available: 25 }, after: { available: 3 } },
     });
+    expect((await harness.ctx.shops.findById(shopId))?.catalogUpdatedAt).toBeInstanceOf(Date);
   });
 
   it('a Shopify outage is not marked processed, so the retry works', async () => {
@@ -329,7 +340,80 @@ describe('products/update', () => {
   });
 });
 
+describe('products/create and products/delete', () => {
+  const id = () =>
+    numericId(catalog.find((p) => p.handle === 'ironjaw-plush')?.shopifyProductId ?? '');
+
+  it('a delete keeps the name it had and moves "catalog updated", not the resync time', async () => {
+    const before = await harness.ctx.shops.findById(shopId);
+    const later = new Date(Date.now() + 60_000);
+    harness = buildTestApp({ adminApi: admin.factory, now: () => later });
+    await deliver(harness.app, { topic: 'products/delete', shop: SHOP, payload: { id: id() } });
+
+    const [entry] = (await harness.ctx.scopeFor(shopId).activity.list({ limit: 1 })).items;
+    expect(entry).toMatchObject({ action: 'product.deleted', subject: 'Ironjaw Plush' });
+    const after = await harness.ctx.shops.findById(shopId);
+    expect(after?.catalogUpdatedAt).toEqual(later);
+    expect(after?.lastSyncedAt).toEqual(before?.lastSyncedAt);
+  });
+
+  it('a replayed delete is applied and logged once; an unknown product is a no-op', async () => {
+    const options = { topic: 'products/delete', shop: SHOP, payload: { id: id() } };
+    const first = await deliver(harness.app, { ...options, webhookId: 'del-1' });
+    const replay = await deliver(harness.app, { ...options, webhookId: 'del-1' });
+    expect([first.body, replay.body]).toEqual([
+      { data: { outcome: 'processed' } },
+      { data: { outcome: 'duplicate' } },
+    ]);
+    await deliver(harness.app, { topic: 'products/delete', shop: SHOP, payload: { id: 1 } });
+    const log = await harness.ctx.scopeFor(shopId).activity.list({ limit: 20 });
+    expect(log.items.filter((e) => e.action === 'product.deleted')).toHaveLength(1);
+  });
+
+  it('a create names the product and moves "catalog updated"', async () => {
+    const before = await harness.ctx.shops.findById(shopId);
+    const later = new Date(Date.now() + 60_000);
+    harness = buildTestApp({ adminApi: admin.factory, now: () => later });
+    const payload = {
+      id: 999001,
+      title: 'ZZ Test Pin',
+      handle: 'zz-test-pin',
+      tags: '',
+      status: 'active',
+      variants: [{ id: 999002, title: 'Default Title', price: '100.00' }],
+    };
+    await deliver(harness.app, { topic: 'products/create', shop: SHOP, payload });
+
+    const [entry] = (await harness.ctx.scopeFor(shopId).activity.list({ limit: 1 })).items;
+    expect(entry).toMatchObject({ action: 'product.added', subject: 'ZZ Test Pin' });
+    const after = await harness.ctx.shops.findById(shopId);
+    expect(after?.catalogUpdatedAt).toEqual(later);
+    expect(after?.lastSyncedAt).toEqual(before?.lastSyncedAt);
+  });
+
+  it('ignores a malformed payload on either topic', async () => {
+    for (const topic of ['products/create', 'products/delete']) {
+      const res = await deliver(harness.app, { topic, shop: SHOP, payload: { nope: true } });
+      expect(res.body).toEqual({ data: { outcome: 'ignored' } });
+    }
+  });
+});
+
 describe('app lifecycle and compliance', () => {
+  it('ignores the CLI’s simulated uninstall, posted to the bare webhooks path', async () => {
+    const body = '{}';
+    const res = await request(harness.app)
+      .post('/api/webhooks')
+      .set('Content-Type', 'application/json')
+      .set('X-Shopify-Topic', 'app/uninstalled')
+      .set('X-Shopify-Shop-Domain', SHOP)
+      .set('X-Shopify-Webhook-Id', 'cli-sample')
+      .set('X-Shopify-Hmac-Sha256', signWebhook(body))
+      .send(body);
+    expect(res.status).toBe(401);
+    expect((await harness.ctx.shops.findById(shopId))?.uninstalledAt).toBeNull();
+  });
+
   it('app/uninstalled clears the token and sessions; later order webhooks are ignored', async () => {
     await deliver(harness.app, { topic: 'app/uninstalled', shop: SHOP, payload: { domain: SHOP } });
     const shop = await harness.ctx.shops.findByDomain(SHOP);

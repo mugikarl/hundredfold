@@ -5,10 +5,11 @@ import { closeDb, getDb, schema } from '../../src/db/client';
 import { forShop } from '../../src/db/scoped';
 import { createLogger } from '../../src/lib/logger';
 import { SEED_ORDER_PREFIX, seedDemoData } from '../../src/seed/demoData';
+import { pushDemoStockToStore } from '../../src/seed/syncStore';
 import { syncCatalog } from '../../src/services/syncService';
 import { buildTestApp } from './helpers/app';
 import { createShop, resetData } from './helpers/db';
-import { fakeAdmin, loadCsvCatalog } from './helpers/fakeAdmin';
+import { fakeAdmin, loadCsvCatalog, type FakeAdmin } from './helpers/fakeAdmin';
 
 const SHOP = 'seed-shop.myshopify.com';
 const csv = () => readFileSync(new URL('../../../../products.csv', import.meta.url), 'utf8');
@@ -82,6 +83,12 @@ describe('db:seed (synthetic demo data)', () => {
     expect(
       open.find((a) => a.type === 'SELLOUT_RISK' && a.severity === 'critical')?.message,
     ).toMatch(/^Vanguard Guild Hoodie \/ M is projected to sell out/);
+
+    // Activity names each alert's subject.
+    const opened = await scope.activity.list({ action: 'alert.opened', limit: 100 });
+    expect(opened.items.map((e) => e.subject)).toEqual(
+      expect.arrayContaining(['Chaplain set broken', 'Warden set at risk']),
+    );
   });
 
   it('builds score history for the trend charts', async () => {
@@ -179,6 +186,90 @@ describe('db:seed (synthetic demo data)', () => {
 
     const sets = await forShop(shopId).metrics.setProducts();
     expect(sets.filter((p) => p.heroClass === 'chaplain').every((p) => p.available > 0)).toBe(true);
+  });
+
+  describe('--sync-store', () => {
+    /** An installed, synced shop with write access, then seeded. */
+    async function installed(scopes = 'read_products,write_inventory') {
+      const shopId = await createShop(SHOP, scopes);
+      const admin = fakeAdmin(
+        loadCsvCatalog().map((p, i) => ({
+          ...p,
+          shopifyProductId: `gid://shopify/Product/${8_000_000_000_000 + i}`,
+          variants: p.variants.map((v, j) => ({
+            ...v,
+            shopifyVariantId: `gid://shopify/ProductVariant/${8_100_000_000_000 + i * 10 + j}`,
+          })),
+        })),
+      );
+      const { ctx } = buildTestApp({ adminApi: admin.factory });
+      await forShop(shopId).settings.ensureDefaults();
+      await syncCatalog(ctx, { id: shopId, shopDomain: SHOP }, { mode: 'full' });
+      await seed();
+      admin.calls.length = 0;
+      return { shopId, admin };
+    }
+    const push = (admin: FakeAdmin, nodeEnv = 'development') =>
+      pushDemoStockToStore(getDb(), { shopDomain: SHOP, adminApi: admin.factory, nodeEnv });
+    const wrote = (admin: FakeAdmin) => admin.calls.some((c) => c.operation === 'SeedSetStock');
+    const overridden = async (shopId: number) =>
+      (await db().select().from(schema.variants).where(eq(schema.variants.shopId, shopId))).filter(
+        (v) => v.seedOverride,
+      );
+
+    it('sets the demo levels in Shopify and can be re-run', async () => {
+      const { shopId, admin } = await installed();
+      admin.locations = ['gid://shopify/Location/1', 'gid://shopify/Location/2'];
+      const expected = await overridden(shopId);
+
+      expect(await push(admin)).toBe(expected.length);
+
+      const call = admin.calls.find((c) => c.operation === 'SeedSetStock');
+      const input = call?.variables.input as {
+        name: string;
+        quantities: { inventoryItemId: string; quantity: number; changeFromQuantity: null }[];
+      };
+      expect(input.name).toBe('available');
+      expect(input.quantities).toHaveLength(expected.length * 2);
+      for (const variant of expected) {
+        const set = input.quantities.filter((q) => q.inventoryItemId === variant.inventoryItemId);
+        expect(set.map((q) => [q.quantity, q.changeFromQuantity])).toEqual([
+          [variant.availableQty, null],
+          [0, null],
+        ]);
+      }
+      expect(await overridden(shopId)).toHaveLength(0);
+
+      await seed();
+      expect(await push(admin)).toBe(expected.length);
+    });
+
+    it('refuses production, a live store and a missing scope', async () => {
+      const { shopId, admin } = await installed();
+      await expect(push(admin, 'production')).rejects.toThrow(/production/);
+      admin.developmentStore = false;
+      await expect(push(admin)).rejects.toThrow(/not a development store/);
+      admin.developmentStore = true;
+      await db()
+        .update(schema.shops)
+        .set({ scopes: 'read_products,read_inventory' })
+        .where(eq(schema.shops.id, shopId));
+      await expect(push(admin)).rejects.toThrow(/write_inventory/);
+      expect(wrote(admin)).toBe(false);
+    });
+
+    it('refuses placeholder products, and keeps the overrides when Shopify says no', async () => {
+      const { shopId, admin } = await installed();
+      admin.stockErrors = [{ message: 'nope' }];
+      await expect(push(admin)).rejects.toThrow(/nope/);
+      expect((await overridden(shopId)).length).toBeGreaterThan(0);
+
+      await db()
+        .update(schema.variants)
+        .set({ shopifyVariantId: 'gid://shopify/ProductVariant/9200001' })
+        .where(eq(schema.variants.id, (await overridden(shopId))[0]?.id ?? 0));
+      await expect(push(admin)).rejects.toThrow(/placeholders/);
+    });
   });
 
   it('refuses an ambiguous target', async () => {

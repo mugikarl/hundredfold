@@ -100,13 +100,19 @@ describe('GET /api/auth/callback', () => {
     const scope = ctx.scopeFor(shop?.id ?? 0);
     expect(await scope.settings.find()).not.toBeNull();
     const log = await scope.activity.list({ limit: 10 });
-    expect(log.items.map((e) => e.action)).toEqual(['catalog.synced', 'app.installed']);
+    expect(log.items.map((e) => e.action)).toEqual([
+      'scores.recalculated',
+      'catalog.synced',
+      'app.installed',
+    ]);
 
-    // Post-install: the four operational webhooks point at this app, and the catalog is in.
+    // Post-install: the operational webhooks point at this app, and the catalog is in.
     expect([...admin.subscriptions.entries()].map(([topic, s]) => [topic, s.uri])).toEqual([
       ['ORDERS_CREATE', 'https://drop-planner.test/api/webhooks/orders-create'],
       ['INVENTORY_LEVELS_UPDATE', 'https://drop-planner.test/api/webhooks/inventory-levels-update'],
+      ['PRODUCTS_CREATE', 'https://drop-planner.test/api/webhooks/products-create'],
       ['PRODUCTS_UPDATE', 'https://drop-planner.test/api/webhooks/products-update'],
+      ['PRODUCTS_DELETE', 'https://drop-planner.test/api/webhooks/products-delete'],
       ['APP_UNINSTALLED', 'https://drop-planner.test/api/webhooks/app-uninstalled'],
     ]);
     expect(await scope.catalog.countProducts()).toBe(29);
@@ -223,12 +229,53 @@ describe('GET /api/auth/callback', () => {
     const actions = (await ctx.scopeFor(again?.id ?? 0).activity.list({ limit: 10 })).items.map(
       (e) => e.action,
     );
-    expect(actions).toEqual([
+    expect(actions.filter((a) => /^(app|catalog)\./.test(a))).toEqual([
       'catalog.synced',
       'app.reinstalled',
       'catalog.synced',
       'app.installed',
     ]);
     expect(await getDb().select().from(schema.shopSettings)).toHaveLength(1);
+  });
+
+  it('signing in again is not a reinstall: no sync, stock and install date kept', async () => {
+    const admin = fakeAdmin(loadCsvCatalog());
+    const { app, ctx } = buildTestApp({ oauth: fakeOAuth(), adminApi: admin.factory });
+    const signIn = async (code: string) => {
+      const { state, cookie } = await beginAuth(app);
+      await request(app)
+        .get(`/api/auth/callback?${callback(state, { code })}`)
+        .set('Cookie', cookie);
+    };
+    await signIn('first');
+    const before = await ctx.shops.findByDomain(SHOP);
+    const shopId = before?.id ?? 0;
+    await getDb().update(schema.variants).set({ availableQty: 3, seedOverride: true });
+    // A refused refresh token clears the grant but leaves the shop installed.
+    await ctx.shops.clearTokens(shopId);
+    admin.calls.length = 0;
+
+    await signIn('second');
+
+    expect(admin.calls.map((c) => c.operation)).not.toContain('SyncProducts');
+    expect(admin.calls.map((c) => c.operation)).toContain('WebhookSubscriptions');
+    const [latest] = (await ctx.scopeFor(shopId).activity.list({ limit: 1 })).items;
+    expect(latest?.action).toBe('app.reauthorized');
+    const stock = await getDb().select().from(schema.variants);
+    expect(stock.every((v) => v.availableQty === 3)).toBe(true);
+    const after = await ctx.shops.findByDomain(SHOP);
+    expect(after?.installedAt).toEqual(before?.installedAt);
+    expect(ctx.cipher.decrypt(after?.accessTokenEnc ?? '')).toBe('shpat_test_second');
+  });
+
+  it('accepts a grant where write access stands in for read access', async () => {
+    const oauth = fakeOAuth();
+    oauth.scope = 'read_products,write_inventory,read_orders';
+    const { app } = buildTestApp({ oauth });
+    const { state, cookie } = await beginAuth(app);
+    const res = await request(app)
+      .get(`/api/auth/callback?${callback(state)}`)
+      .set('Cookie', cookie);
+    expect(res.status).toBe(302);
   });
 });

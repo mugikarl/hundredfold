@@ -11,6 +11,7 @@ const lowStock = (key: string): DesiredAlert => ({
   type: 'LOW_STOCK',
   severity: 'warning',
   dedupeKey: key,
+  subject: 'Test item · low stock',
   message: 'Low',
   dropId: null,
   variantId: null,
@@ -85,7 +86,12 @@ describe('alert dedupe is enforced by the database', () => {
     const scope = forShop(await createShop());
     const id = await scope.alerts.open(lowStock('LOW_STOCK:z'));
     await scope.alerts.acknowledge(id, new Date());
-    await scope.alerts.update(id, { severity: 'critical', message: 'Sold out', reopen: true });
+    await scope.alerts.update(id, {
+      severity: 'critical',
+      message: 'Sold out',
+      subject: 'Test item · low stock',
+      reopen: true,
+    });
     const row = await scope.alerts.findById(id);
     expect(row).toMatchObject({ status: 'open', severity: 'critical', acknowledgedAt: null });
   });
