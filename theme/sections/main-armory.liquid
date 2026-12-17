@@ -14,6 +14,8 @@
   assign left_slots = 'head,body,cloak' | split: ','
   assign right_slots = 'weapon,trinket,companion' | split: ','
   assign layer_order = 'cloak,body,head,weapon,trinket,companion' | split: ','
+  # Class layers that exist in assets/ (Liquid can't test for a file). Others use layer-<slot>.svg.
+  assign layer_files = 'vanguard-head,vanguard-body,vanguard-cloak,vanguard-weapon,vanguard-trinket,vanguard-companion,arcanist-head,arcanist-body,arcanist-cloak,arcanist-weapon,arcanist-trinket,arcanist-companion,warden-head,warden-body,warden-cloak,warden-weapon,warden-trinket,warden-companion,chaplain-head,chaplain-body,chaplain-cloak,chaplain-weapon,chaplain-trinket' | split: ','
   assign threshold = settings.set_bonus_threshold
   assign percent = settings.set_bonus_percent
   assign item_index = 0
@@ -145,7 +147,13 @@
                 <div class="armory__doll slot" data-armory-doll>
                   <img class="armory__layer armory__layer--base pixel" src="{{ 'climber-base.svg' | asset_url }}" alt="" width="192" height="240">
                   {%- for layer in layer_order -%}
-                    {%- assign layer_file = 'layer-' | append: layer | append: '.svg' -%}
+                    {%- liquid
+                      assign layer_name = key | append: '-' | append: layer
+                      unless layer_files contains layer_name
+                        assign layer_name = layer
+                      endunless
+                      assign layer_file = 'layer-' | append: layer_name | append: '.svg'
+                    -%}
                     <img class="armory__layer pixel" src="{{ layer_file | asset_url }}" alt="" width="192" height="240" data-layer="{{ layer }}" loading="lazy">
                   {%- endfor -%}
                 </div>
